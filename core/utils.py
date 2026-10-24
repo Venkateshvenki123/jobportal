@@ -11,8 +11,11 @@ def unique_slugify(instance, text, slug_field_name="slug"):
     ``python-developer-2``, and so on.
     """
     base_slug = slugify(text) or "item"
-    slug = base_slug
     model_class = instance.__class__
+    max_length = model_class._meta.get_field(slug_field_name).max_length
+    if max_length:
+        base_slug = base_slug[:max_length]
+    slug = base_slug
 
     for counter in itertools.count(1):
         queryset = model_class.objects.filter(**{slug_field_name: slug})
@@ -22,4 +25,8 @@ def unique_slugify(instance, text, slug_field_name="slug"):
         if not queryset.exists():
             return slug
 
-        slug = f"{base_slug}-{counter}"
+        suffix = f"-{counter}"
+        slug_base = base_slug
+        if max_length:
+            slug_base = slug_base[: max_length - len(suffix)]
+        slug = f"{slug_base}{suffix}"
