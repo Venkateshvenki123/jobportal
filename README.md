@@ -106,7 +106,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 
 ### 7. Configure local settings
 
-`config/settings/local.py` imports the shared settings and reads `DEBUG`, `SECRET_KEY`, and allowed hosts from the environment. Local development uses SQLite. `SECRET_KEY` is required; do not use a hardcoded development key as a fallback.
+`config/settings/local.py` imports the shared settings and reads `DEBUG`, `SECRET_KEY`, allowed hosts, and `DATABASE_URL` from the environment. Local development defaults to SQLite. `SECRET_KEY` is required; do not use a hardcoded development key as a fallback.
 
 ### 8. Configure production settings
 
@@ -153,6 +153,51 @@ git push
 
 - **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.
 - **`ImproperlyConfigured: Set the SECRET_KEY environment variable`** — ensure the project-root `.env` exists and contains a non-empty `SECRET_KEY=...` line without spaces around `=`.
+
+## Day 4: PostgreSQL Integration and Database Mechanics
+
+Django reads the database connection from `DATABASE_URL`. Local development defaults to `sqlite:///db.sqlite3`, so no database server is needed to run migrations. For PostgreSQL, use a URL such as `postgres://USER:PASSWORD@HOST:5432/jobportal_db`; hosting providers should supply this value through their environment settings. PostgreSQL is suitable for production workloads that need concurrent reads and writes and database features beyond SQLite.
+
+The Python environment uses `psycopg2-binary` as Django's PostgreSQL adapter. Install and freeze dependencies with:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip freeze
+```
+
+Set `DATABASE_URL` in the ignored local `.env` file. For local SQLite:
+
+```dotenv
+DATABASE_URL=sqlite:///db.sqlite3
+```
+
+For PostgreSQL, use the actual connection URL supplied by your database provider. Do not put real database credentials in `.env.example` or commit them. The example file defaults to SQLite and includes a commented PostgreSQL URL format.
+
+Run the migrations and verify the project:
+
+```powershell
+python manage.py check
+python manage.py migrate
+python manage.py showmigrations
+```
+
+The foundational Django migrations have already been applied to the local SQLite database. Create an administrative account interactively when ready:
+
+```powershell
+python manage.py createsuperuser
+```
+
+Choose and enter your own username, email, and strong password in the terminal; credentials are not stored in project files. Then start the local server with `python manage.py runserver` and open `http://127.0.0.1:8000/admin/`.
+
+Before committing the database setup, confirm `.env` is ignored and not staged:
+
+```powershell
+git add .
+git status
+git diff --cached --name-only
+git commit -m "feat: configure dynamic database url parsing and PostgreSQL adapter"
+git push
+```
 
 ## Local Development Setup
 
