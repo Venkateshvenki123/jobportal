@@ -38,3 +38,17 @@ class SEOModel(models.Model):
 
     class Meta:
         abstract = True
+
+
+class NewsletterSubscriber(TimeStampedModel):
+    """Stores an email address submitted through the newsletter signup form."""
+
+    email = models.EmailField(unique=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Newsletter Subscriber"
+        verbose_name_plural = "Newsletter Subscribers"
+
+    def __str__(self):
+        return self.email

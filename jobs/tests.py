@@ -2,6 +2,7 @@ import json
 import re
 from io import StringIO
 
+from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.template import Context, Template
 from django.test import TestCase
@@ -141,6 +142,12 @@ class JobModelTests(TestCase):
             second_job.slug,
             "software-engineer-cloud-services-at-microsoft-1",
         )
+
+    def test_application_url_rejects_non_http_protocols(self):
+        job = Job(**{**self.job_attributes, "application_url": "javascript:alert(1)"})
+
+        with self.assertRaises(ValidationError):
+            job.full_clean()
 
     def test_slug_and_collision_suffix_respect_maximum_length(self):
         long_title = "A" * 255
@@ -453,6 +460,23 @@ class JobDetailViewTests(TestCase):
     def test_apply_redirect_rejects_non_published_job(self):
         self.job.status = Job.Status.DRAFT
         self.job.save()
+        response = self.client.get(
+            reverse("jobs:job_apply", kwargs={"slug": self.job.slug})
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("jobs:job_detail", kwargs={"slug": self.job.slug}),
+            fetch_redirect_response=False,
+        )
+        self.job.refresh_from_db()
+        self.assertEqual(self.job.application_clicks, 0)
+
+    def test_apply_redirect_rejects_unsafe_stored_protocol(self):
+        Job.objects.filter(pk=self.job.pk).update(
+            application_url="javascript:alert(1)"
+        )
+
         response = self.client.get(
             reverse("jobs:job_apply", kwargs={"slug": self.job.slug})
         )

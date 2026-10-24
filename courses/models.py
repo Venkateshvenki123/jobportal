@@ -1,4 +1,5 @@
 from django.db import models
+from django.core.validators import URLValidator
 
 from core.models import SEOModel, TimeStampedModel
 from core.utils import unique_slugify
@@ -115,6 +116,7 @@ class Course(TimeStampedModel, SEOModel):
     )
     course_url = models.URLField(
         max_length=1000,
+        validators=[URLValidator(schemes=("http", "https"))],
         help_text="Direct enrollment URL or affiliate tracking link",
     )
 

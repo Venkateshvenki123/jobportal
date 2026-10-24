@@ -6,6 +6,7 @@ from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import strip_tags
 
+from core.utils import is_safe_http_url
 from .models import Course, CourseCategory
 
 
@@ -154,7 +155,7 @@ def course_enroll_redirect(request, slug):
         slug=slug,
         status=Course.Status.PUBLISHED,
     )
-    if not course.course_url:
+    if not is_safe_http_url(course.course_url):
         return redirect("courses:course_detail", slug=slug)
 
     Course.objects.filter(pk=course.pk).update(

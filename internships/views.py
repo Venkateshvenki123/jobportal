@@ -3,6 +3,7 @@ from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import strip_tags
 
+from core.utils import is_safe_http_url
 from .models import Internship, InternshipCategory
 
 
@@ -163,7 +164,7 @@ def internship_apply_redirect(request, slug):
     if (
         internship.status != Internship.Status.PUBLISHED
         or internship.is_expired
-        or not internship.application_url
+        or not is_safe_http_url(internship.application_url)
     ):
         return redirect("internships:internship_detail", slug=slug)
 

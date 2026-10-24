@@ -1,11 +1,15 @@
 from django.db.models import Q
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
+from django.views.decorators.http import require_POST
 
 from articles.models import CareerArticle
 from courses.models import Course
+from core.forms import NewsletterSubscriptionForm
+from core.models import NewsletterSubscriber
 from core.utils import query_debugger
 from internships.models import Internship
-from jobs.models import Job
+from jobs.models import Job, JobCategory
 
 
 @query_debugger
@@ -16,6 +20,14 @@ def home_view(request):
         "company",
         "category",
     )
+    category_icons = {
+        "software-development": "💻",
+        "software-testing-qa": "🧪",
+        "cloud-devops": "☁️",
+        "data-analytics": "📊",
+        "cybersecurity": "🛡️",
+        "technical-support": "🎧",
+    }
 
     context = {
         "featured_jobs": active_jobs.featured().order_by("-created_at")[:4],
@@ -41,22 +53,31 @@ def home_view(request):
         ],
         "popular_categories": [
             {
-                "name": "Software Development",
-                "slug": "software-development",
-                "icon": "💻",
-            },
-            {
-                "name": "Software Testing / QA",
-                "slug": "software-testing-qa",
-                "icon": "🧪",
-            },
-            {"name": "Cloud & DevOps", "slug": "cloud-devops", "icon": "☁️"},
-            {"name": "Data & Analytics", "slug": "data-analytics", "icon": "📊"},
-            {"name": "Cybersecurity", "slug": "cybersecurity", "icon": "🛡️"},
-            {"name": "Technical Support", "slug": "technical-support", "icon": "🎧"},
+                "name": category.name,
+                "slug": category.slug,
+                "icon": category_icons.get(category.slug, "💼"),
+            }
+            for category in JobCategory.objects.order_by("name")[:8]
         ],
     }
     return render(request, "pages/home.html", context)
+
+
+@require_POST
+def newsletter_subscribe(request):
+    form = NewsletterSubscriptionForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Enter a valid email address to subscribe.")
+        return redirect("core:home")
+
+    _subscriber, created = NewsletterSubscriber.objects.get_or_create(
+        email=form.cleaned_data["email"]
+    )
+    if created:
+        messages.success(request, "Thanks for subscribing to career updates!")
+    else:
+        messages.info(request, "This email is already subscribed.")
+    return redirect("core:home")
 
 
 @query_debugger

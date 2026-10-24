@@ -213,6 +213,16 @@ content creation, uploaded media, application links, and layouts at mobile,
 tablet, and desktop widths. The SEO endpoints are available at `/robots.txt`
 and `/sitemap.xml`.
 
+The homepage newsletter form stores normalized, validated email addresses in
+the `NewsletterSubscriber` admin list. Apply migrations after updating the
+project. Email delivery is not configured; the form currently captures
+subscribers only.
+
+Company websites, job and internship application links, and course enrollment
+links accept only HTTP(S) URLs. Application and enrollment redirects also
+recheck stored URLs before redirecting, and companies with linked jobs or
+internships are protected from deletion.
+
 ## Common Errors & Fixes
 
 - **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.

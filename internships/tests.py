@@ -1,6 +1,7 @@
 import json
 import re
 
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 from django.urls import reverse
@@ -73,6 +74,17 @@ class InternshipModelTests(TestCase):
 
         internship.deadline = timezone.localdate() - timezone.timedelta(days=1)
         self.assertTrue(internship.is_expired)
+
+    def test_application_url_rejects_non_http_protocols(self):
+        internship = Internship(
+            **{
+                **self.internship_attributes,
+                "application_url": "javascript:alert(1)",
+            }
+        )
+
+        with self.assertRaises(ValidationError):
+            internship.full_clean()
 
 
 class InternshipViewTests(TestCase):
@@ -201,6 +213,29 @@ class InternshipViewTests(TestCase):
         self.assertRedirects(response, self.internship.application_url, fetch_redirect_response=False)
         self.internship.refresh_from_db()
         self.assertEqual(self.internship.application_clicks, 1)
+
+    def test_application_redirect_rejects_unsafe_stored_protocol(self):
+        Internship.objects.filter(pk=self.internship.pk).update(
+            application_url="javascript:alert(1)"
+        )
+
+        response = self.client.get(
+            reverse(
+                "internships:internship_apply",
+                kwargs={"slug": self.internship.slug},
+            )
+        )
+
+        self.assertRedirects(
+            response,
+            reverse(
+                "internships:internship_detail",
+                kwargs={"slug": self.internship.slug},
+            ),
+            fetch_redirect_response=False,
+        )
+        self.internship.refresh_from_db()
+        self.assertEqual(self.internship.application_clicks, 0)
 
         expired = self.create_internship(
             title="Expired Apply Internship",

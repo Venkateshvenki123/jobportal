@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -85,7 +86,7 @@ class Job(TimeStampedModel, SEOModel):
 
     company = models.ForeignKey(
         Company,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="jobs",
         help_text="Select hiring organization",
     )
@@ -149,6 +150,7 @@ class Job(TimeStampedModel, SEOModel):
 
     application_url = models.URLField(
         max_length=1000,
+        validators=[URLValidator(schemes=("http", "https"))],
         help_text="Direct link to company application page",
     )
     deadline = models.DateField(

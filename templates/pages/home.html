@@ -21,11 +21,21 @@
             Discover curated private-sector developer, testing, cloud, and analytics opportunities, plus practical learning resources.
         </p>
 
-        <form action="/jobs/" method="get" class="mx-auto mt-10 flex max-w-4xl flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl shadow-indigo-100/50 md:flex-row">
+        <form action="{% url 'jobs:job_list' %}" method="get" class="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl shadow-indigo-100/50 md:flex-row">
             <label class="flex w-full flex-1 items-center px-3">
                 <span class="sr-only">Search job titles and skills</span>
                 <svg class="h-5 w-5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 <input type="search" name="q" placeholder="Job title or skills (e.g. Python, Selenium, AWS)..." class="w-full px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+            </label>
+            <span class="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true"></span>
+            <label class="flex w-full flex-1 items-center px-3">
+                <span class="sr-only">Filter by job category</span>
+                <select name="category" class="w-full bg-transparent px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All categories</option>
+                    {% for category in popular_categories %}
+                    <option value="{{ category.slug }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
             </label>
             <span class="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true"></span>
             <label class="flex w-full flex-1 items-center px-3">
@@ -184,13 +194,14 @@
     <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Never Miss An Opportunity</span>
         <h2 id="newsletter-heading" class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Get Daily Verified Tech Hiring Alerts</h2>
-        <p class="mx-auto mt-4 max-w-xl text-sm text-slate-400">A newsletter signup will be available soon. We’ll share direct links to active jobs, internships, and useful learning resources.</p>
-        <div class="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+        <p class="mx-auto mt-4 max-w-xl text-sm text-slate-400">Join the subscriber list for updates about active jobs, internships, and useful learning resources.</p>
+        <form action="{% url 'core:newsletter_subscribe' %}" method="post" class="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+            {% csrf_token %}
             <label class="sr-only" for="newsletter-email">Email address</label>
-            <input id="newsletter-email" type="email" placeholder="Newsletter signup coming soon" disabled class="flex-1 rounded-xl px-4 py-3 text-sm text-slate-900 disabled:cursor-not-allowed disabled:bg-slate-200">
-            <button type="button" disabled class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white opacity-60">Coming Soon</button>
-        </div>
-        <p class="mt-3 text-xs text-slate-500">No subscription is collected yet.</p>
+            <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address" class="flex-1 rounded-xl px-4 py-3 text-sm text-slate-900">
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">Subscribe</button>
+        </form>
+        <p class="mt-3 text-xs text-slate-500">Your address is saved to the subscriber list. Email delivery is not configured yet.</p>
     </div>
 </section>
 {% endblock %}

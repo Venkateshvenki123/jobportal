@@ -1,6 +1,7 @@
 import json
 import re
 
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
 
@@ -46,6 +47,14 @@ class CourseModelTests(TestCase):
 
         self.assertEqual(free_course.price_text, "Free")
         self.assertEqual(paid_course.price_text, "$49/month")
+
+    def test_course_url_rejects_non_http_protocols(self):
+        course = Course(
+            **{**self.course_attributes, "course_url": "javascript:alert(1)"}
+        )
+
+        with self.assertRaises(ValidationError):
+            course.full_clean()
 
     def test_queryset_filters_only_published_courses(self):
         published_free = Course.objects.create(**self.course_attributes)
@@ -214,6 +223,23 @@ class CourseViewTests(TestCase):
             reverse("courses:course_enroll", kwargs={"slug": draft.slug})
         )
         self.assertEqual(response.status_code, 404)
+
+    def test_enrollment_redirect_rejects_unsafe_stored_protocol(self):
+        Course.objects.filter(pk=self.course.pk).update(
+            course_url="javascript:alert(1)"
+        )
+
+        response = self.client.get(
+            reverse("courses:course_enroll", kwargs={"slug": self.course.slug})
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("courses:course_detail", kwargs={"slug": self.course.slug}),
+            fetch_redirect_response=False,
+        )
+        self.course.refresh_from_db()
+        self.assertEqual(self.course.enrollment_clicks, 0)
 
     def test_detail_recommends_only_other_published_courses_in_category(self):
         related = self.create_course(title="Related Django Course")

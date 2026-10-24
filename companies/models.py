@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from django.db import models
 
 from core.models import TimeStampedModel
@@ -27,6 +28,7 @@ class Company(TimeStampedModel):
     website = models.URLField(
         max_length=500,
         blank=True,
+        validators=[URLValidator(schemes=("http", "https"))],
         help_text="Official website URL (e.g., https://www.microsoft.com)",
     )
     location = models.CharField(

@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
@@ -63,7 +64,7 @@ class Internship(TimeStampedModel, SEOModel):
 
     company = models.ForeignKey(
         Company,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="internships",
         help_text="Organization offering the internship",
     )
@@ -120,6 +121,7 @@ class Internship(TimeStampedModel, SEOModel):
 
     application_url = models.URLField(
         max_length=1000,
+        validators=[URLValidator(schemes=("http", "https"))],
         help_text="Direct application link or Google Form",
     )
     deadline = models.DateField(null=True, blank=True)

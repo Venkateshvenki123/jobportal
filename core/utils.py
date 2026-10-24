@@ -3,8 +3,22 @@ import time
 from functools import wraps
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import URLValidator
 from django.db import connection
 from django.utils.text import slugify
+
+
+HTTP_URL_VALIDATOR = URLValidator(schemes=("http", "https"))
+
+
+def is_safe_http_url(value):
+    """Return whether a stored URL uses the allowed HTTP(S) protocols."""
+    try:
+        HTTP_URL_VALIDATOR(value)
+    except ValidationError:
+        return False
+    return True
 
 
 def query_debugger(func):

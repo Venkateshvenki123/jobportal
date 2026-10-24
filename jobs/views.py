@@ -3,7 +3,7 @@ from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.utils.html import strip_tags
 
-from core.utils import query_debugger
+from core.utils import is_safe_http_url, query_debugger
 from companies.models import Company
 from jobs.models import Job, JobCategory
 
@@ -196,7 +196,11 @@ def job_apply_redirect(request, slug):
         Job.objects.only("pk", "slug", "status", "deadline", "application_url"),
         slug=slug,
     )
-    if job.status != Job.Status.PUBLISHED or job.is_expired or not job.application_url:
+    if (
+        job.status != Job.Status.PUBLISHED
+        or job.is_expired
+        or not is_safe_http_url(job.application_url)
+    ):
         return redirect("jobs:job_detail", slug=slug)
 
     Job.objects.filter(pk=job.pk).update(

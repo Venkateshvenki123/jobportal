@@ -12,6 +12,7 @@ from django.utils import timezone
 from articles.models import CareerArticle, ResourceCategory
 from companies.models import Company
 from courses.models import Course, CourseCategory
+from core.models import NewsletterSubscriber
 from core.views import home_view
 from core.utils import query_debugger
 from internships.models import Internship, InternshipCategory
@@ -20,7 +21,7 @@ from jobs.models import Job, JobCategory
 
 class HomePageTests(TestCase):
     def test_homepage_renders_base_layout_and_seo_metadata(self):
-        with self.assertNumQueries(6):
+        with self.assertNumQueries(7):
             response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
@@ -32,6 +33,13 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'href="/portal-admin/"', html=False)
         self.assertContains(response, "CareerPortal. All rights reserved.")
         self.assertContains(response, 'action="/jobs/"', html=False)
+        self.assertContains(
+            response,
+            f'action="{reverse("core:newsletter_subscribe")}"',
+            html=False,
+        )
+        self.assertContains(response, 'name="category"', html=False)
+        self.assertContains(response, 'name="location"', html=False)
 
     def test_homepage_shows_published_vertical_feeds_and_excludes_inactive(self):
         company = Company.objects.create(name="Home Page Company")
@@ -99,7 +107,7 @@ class HomePageTests(TestCase):
             status=CareerArticle.Status.DRAFT,
         )
 
-        with self.assertNumQueries(6):
+        with self.assertNumQueries(7):
             response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
@@ -114,11 +122,19 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Top Hubs:")
         self.assertContains(response, "Explore by Category")
 
-    def test_homepage_feed_uses_six_queries(self):
-        with self.assertNumQueries(6):
+    def test_homepage_feed_uses_seven_queries(self):
+        with self.assertNumQueries(7):
             response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
+
+    def test_homepage_category_filter_uses_database_categories(self):
+        category = JobCategory.objects.create(name="Software Development")
+
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, f'value="{category.slug}"', html=False)
+        self.assertContains(response, category.name)
 
     def test_mobile_menu_has_accessible_initial_state_and_script(self):
         response = self.client.get(reverse("core:home"))
@@ -143,6 +159,49 @@ class HomePageTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Admin Access")
         self.assertNotContains(response, "Portal Management")
+
+
+class NewsletterSubscriptionTests(TestCase):
+    def test_valid_email_is_saved_normalized_and_confirmation_is_shown(self):
+        response = self.client.post(
+            reverse("core:newsletter_subscribe"),
+            {"email": "  NEWSLETTER@Example.COM "},
+            follow=True,
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            NewsletterSubscriber.objects.get().email,
+            "newsletter@example.com",
+        )
+        self.assertContains(response, "Thanks for subscribing to career updates!")
+
+    def test_duplicate_subscription_does_not_create_another_record(self):
+        NewsletterSubscriber.objects.create(email="reader@example.com")
+
+        response = self.client.post(
+            reverse("core:newsletter_subscribe"),
+            {"email": "READER@example.com"},
+            follow=True,
+        )
+
+        self.assertEqual(NewsletterSubscriber.objects.count(), 1)
+        self.assertContains(response, "This email is already subscribed.")
+
+    def test_invalid_email_is_rejected_without_saving(self):
+        response = self.client.post(
+            reverse("core:newsletter_subscribe"),
+            {"email": "not-an-email"},
+            follow=True,
+        )
+
+        self.assertEqual(NewsletterSubscriber.objects.count(), 0)
+        self.assertContains(response, "Enter a valid email address to subscribe.")
+
+    def test_subscription_endpoint_rejects_get_requests(self):
+        response = self.client.get(reverse("core:newsletter_subscribe"))
+
+        self.assertEqual(response.status_code, 405)
 
 
 class MessagesComponentTests(TestCase):
