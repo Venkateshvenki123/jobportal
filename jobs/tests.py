@@ -393,6 +393,17 @@ class JobDetailViewTests(TestCase):
         self.assertEqual(schema["jobLocationType"], "TELECOMMUTE")
         self.assertIn("validThrough", schema)
         self.assertNotIn("baseSalary", schema)
+        self.assertContains(response, 'data-track-click="job_apply_click"', html=False)
+        self.assertContains(
+            response,
+            f'data-target-name="{self.job.title} ({self.company.name})"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'data-destination-url="{self.job.application_url}"',
+            html=False,
+        )
 
     def test_job_queryset_company_helper_joins_company(self):
         with self.assertNumQueries(1):

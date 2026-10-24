@@ -21,6 +21,22 @@
     <meta name="twitter:description" content="{% block twitter_description %}Find opportunities, courses, and practical career resources.{% endblock %}">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
 
+    {% if GOOGLE_SITE_VERIFICATION %}
+    <meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">
+    {% endif %}
+    {% if GA_TRACKING_ID %}
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ GA_TRACKING_ID }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ GA_TRACKING_ID }}', {
+            anonymize_ip: true,
+            send_page_view: true
+        });
+    </script>
+    {% endif %}
+
     <script>
         tailwind = {
             config: {
@@ -101,6 +117,22 @@
             }
         });
     </script>
+    {% if GA_TRACKING_ID %}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            document.querySelectorAll("a[data-track-click]").forEach(function (link) {
+                link.addEventListener("click", function () {
+                    gtag("event", link.dataset.trackClick, {
+                        event_category: "Outbound Lead",
+                        event_label: link.dataset.targetName,
+                        destination_url: link.dataset.destinationUrl || link.href,
+                        transport_type: "beacon"
+                    });
+                });
+            });
+        });
+    </script>
+    {% endif %}
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

@@ -137,6 +137,31 @@ class HomePageTests(TestCase):
         self.assertContains(response, f'value="{category.slug}"', html=False)
         self.assertContains(response, category.name)
 
+    @override_settings(GA_TRACKING_ID="", GOOGLE_SITE_VERIFICATION="")
+    def test_analytics_and_verification_scripts_are_absent_without_configuration(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertNotContains(response, "googletagmanager.com/gtag/js")
+        self.assertNotContains(response, 'name="google-site-verification"')
+        self.assertNotContains(response, 'a[data-track-click]')
+        self.assertNotContains(response, 'event_category: "Outbound Lead"')
+
+    @override_settings(
+        GA_TRACKING_ID="G-TEST123456",
+        GOOGLE_SITE_VERIFICATION="verification-token-123",
+    )
+    def test_analytics_and_verification_are_injected_from_settings(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(response, "googletagmanager.com/gtag/js?id=G-TEST123456")
+        self.assertContains(
+            response,
+            '<meta name="google-site-verification" content="verification-token-123">',
+            html=False,
+        )
+        self.assertContains(response, "gtag('config', 'G-TEST123456'")
+        self.assertContains(response, 'event_category: "Outbound Lead"')
+
     def test_mobile_menu_has_accessible_initial_state_and_script(self):
         response = self.client.get(reverse("core:home"))
 

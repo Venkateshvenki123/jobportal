@@ -174,6 +174,16 @@ class CourseViewTests(TestCase):
         self.assertEqual(schema["educationalLevel"], "Beginner")
         self.assertEqual(schema["offers"]["price"], "0")
         self.assertNotIn("<script>", schema["description"])
+        self.assertContains(
+            response,
+            'data-track-click="course_affiliate_click"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'data-destination-url="{self.course.course_url}"',
+            html=False,
+        )
 
     def test_paid_course_schema_uses_numeric_price_when_available(self):
         paid_course = self.create_course(

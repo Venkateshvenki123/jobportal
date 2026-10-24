@@ -174,6 +174,16 @@ class InternshipViewTests(TestCase):
         self.assertEqual(schema["title"], self.internship.title)
         self.assertNotIn("<script>", schema["description"])
         self.assertContains(response, "Stipend:")
+        self.assertContains(
+            response,
+            'data-track-click="internship_apply_click"',
+            html=False,
+        )
+        self.assertContains(
+            response,
+            f'data-destination-url="{self.internship.application_url}"',
+            html=False,
+        )
 
     def test_expired_detail_remains_available_without_apply_link_or_schema(self):
         expired = self.create_internship(

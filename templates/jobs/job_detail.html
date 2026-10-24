@@ -68,7 +68,7 @@
 
                 <div class="mt-8 flex flex-col items-center gap-4 border-t border-slate-100 pt-6 sm:flex-row">
                     {% if not is_expired %}
-                    <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" class="w-full rounded-xl bg-indigo-600 px-8 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 sm:w-auto">Apply on Company Website &rarr;</a>
+                    <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" data-track-click="job_apply_click" data-target-name="{{ job.title }} ({{ job.company.name }})" data-destination-url="{{ job.application_url }}" class="w-full rounded-xl bg-indigo-600 px-8 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 sm:w-auto">Apply on Company Website &rarr;</a>
                     {% else %}
                     <button disabled class="w-full cursor-not-allowed rounded-xl bg-slate-200 px-8 py-3.5 text-sm font-bold text-slate-400 sm:w-auto">Application Closed</button>
                     {% endif %}
@@ -117,7 +117,7 @@
                     <div class="flex justify-between gap-3 py-1"><dt class="text-slate-500">Company</dt><dd class="text-right font-bold text-emerald-600">{% if job.company.is_verified %}✓ Verified{% else %}Private Sector{% endif %}</dd></div>
                 </dl>
                 {% if not is_expired %}
-                <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" class="block rounded-lg bg-indigo-600 py-2.5 text-center text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700">Proceed to Apply &rarr;</a>
+                <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" data-track-click="job_apply_click" data-target-name="{{ job.title }} ({{ job.company.name }})" data-destination-url="{{ job.application_url }}" class="block rounded-lg bg-indigo-600 py-2.5 text-center text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700">Proceed to Apply &rarr;</a>
                 {% endif %}
             </section>
 

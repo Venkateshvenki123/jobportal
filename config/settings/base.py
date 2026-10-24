@@ -3,6 +3,7 @@ Base settings shared across local and production environments.
 """
 
 from pathlib import Path
+import re
 
 import environ
 from django.core.exceptions import ImproperlyConfigured
@@ -55,6 +56,12 @@ def normalize_admin_url(value):
 
 
 ADMIN_URL = normalize_admin_url(env("DJANGO_ADMIN_URL", default="portal-admin/"))
+GA_TRACKING_ID = env("GA_TRACKING_ID", default="").strip()
+GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION", default="").strip()
+if GA_TRACKING_ID and not re.fullmatch(r"G-[A-Z0-9]+", GA_TRACKING_ID):
+    raise ImproperlyConfigured(
+        "GA_TRACKING_ID must be a valid Google Analytics 4 measurement ID."
+    )
 
 ROOT_URLCONF = "config.urls"
 
@@ -69,6 +76,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "core.context_processors.analytics_context",
             ],
         },
     },
