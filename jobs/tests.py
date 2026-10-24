@@ -290,6 +290,20 @@ class JobListViewTests(TestCase):
         self.assertEqual(response.context["total_count"], 0)
         self.assertContains(response, "No matching jobs found")
 
+    def test_jobs_directory_query_count_does_not_grow_with_company_count(self):
+        for index in range(12):
+            company = Company.objects.create(name=f"Directory Company {index}")
+            self.create_job(
+                f"Directory Engineer {index}",
+                company=company,
+            )
+
+        with self.assertNumQueries(3):
+            response = self.client.get(reverse("jobs:job_list"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.context["jobs"]), 10)
+
     def test_legacy_case_insensitive_filter_values_are_accepted(self):
         remote_fresher = self.create_job(
             "Remote Fresher Engineer",
@@ -372,6 +386,21 @@ class JobDetailViewTests(TestCase):
         self.assertEqual(schema["jobLocationType"], "TELECOMMUTE")
         self.assertIn("validThrough", schema)
         self.assertNotIn("baseSalary", schema)
+
+    def test_job_queryset_company_helper_joins_company(self):
+        with self.assertNumQueries(1):
+            result = Job.objects.with_company().get(pk=self.job.pk)
+            company_name = result.company.name
+
+        self.assertEqual(company_name, self.company.name)
+
+    def test_performance_indexes_cover_common_job_filters(self):
+        index_names = {index.name for index in Job._meta.indexes}
+
+        self.assertIn("job_st_deadline_created_idx", index_names)
+        self.assertIn("job_st_feat_created_idx", index_names)
+        self.assertIn("job_cat_st_created_idx", index_names)
+        self.assertIn("job_status_mode_deadline_idx", index_names)
 
     def test_expired_job_keeps_detail_page_and_disables_applications(self):
         self.job.deadline = timezone.localdate() - timezone.timedelta(days=1)

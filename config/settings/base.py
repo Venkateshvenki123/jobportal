@@ -5,6 +5,7 @@ Base settings shared across local and production environments.
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -37,6 +38,19 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
+
+
+def normalize_admin_url(value):
+    """Normalize an admin route and reject malformed URL path segments."""
+    path = value.strip().strip("/")
+    if not path or any(segment in {"", ".", ".."} for segment in path.split("/")):
+        raise ImproperlyConfigured("DJANGO_ADMIN_URL must be a valid URL path.")
+    if any(character in path for character in "?#"):
+        raise ImproperlyConfigured("DJANGO_ADMIN_URL must be a valid URL path.")
+    return f"{path}/"
+
+
+ADMIN_URL = normalize_admin_url(env("DJANGO_ADMIN_URL", default="portal-admin/"))
 
 ROOT_URLCONF = "config.urls"
 

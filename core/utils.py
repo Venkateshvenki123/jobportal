@@ -1,6 +1,46 @@
 import itertools
+import time
+from functools import wraps
 
+from django.conf import settings
+from django.db import connection
 from django.utils.text import slugify
+
+
+def query_debugger(func):
+    """Print per-call SQL query count and timings in development only."""
+
+    @wraps(func)
+    def inner_func(*args, **kwargs):
+        if not settings.DEBUG:
+            return func(*args, **kwargs)
+
+        query_stats = {"count": 0, "duration": 0.0}
+
+        def track_query(execute, sql, params, many, context):
+            started_at = time.perf_counter()
+            try:
+                return execute(sql, params, many, context)
+            finally:
+                query_stats["count"] += 1
+                query_stats["duration"] += time.perf_counter() - started_at
+
+        started_at = time.perf_counter()
+        try:
+            with connection.execute_wrapper(track_query):
+                return func(*args, **kwargs)
+        finally:
+            elapsed = time.perf_counter() - started_at
+            print(
+                f"\n{'=' * 50}\n"
+                f"FUNCTION: {func.__name__}\n"
+                f"TOTAL QUERIES: {query_stats['count']}\n"
+                f"QUERY TIME: {query_stats['duration']:.4f} seconds\n"
+                f"EXECUTION TIME: {elapsed:.4f} seconds\n"
+                f"{'=' * 50}\n"
+            )
+
+    return inner_func
 
 
 def unique_slugify(instance, text, slug_field_name="slug"):

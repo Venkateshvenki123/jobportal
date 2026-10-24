@@ -18,19 +18,16 @@ from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
-from django.views.generic import RedirectView
+
+from core.views import global_search_view
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path(
-        'portal-admin/',
-        RedirectView.as_view(url='/admin/', permanent=False),
-        name='portal-admin',
-    ),
+    path(settings.ADMIN_URL, admin.site.urls, name='admin_entry'),
     path('jobs/', include('jobs.urls')),
     path('internships/', include('internships.urls')),
     path('courses/', include('courses.urls')),
     path('career-resources/', include('articles.urls')),
+    path('search/', global_search_view, name='global_search'),
     path('', include('core.urls')),
 ]
 

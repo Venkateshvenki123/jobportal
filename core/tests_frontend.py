@@ -1,6 +1,11 @@
+from contextlib import redirect_stdout
+from io import StringIO
+
 from django.contrib import messages
 from django.contrib.messages.storage.fallback import FallbackStorage
-from django.test import RequestFactory, TestCase
+from django.core.management import call_command
+from django.conf import settings
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -8,13 +13,15 @@ from articles.models import CareerArticle, ResourceCategory
 from companies.models import Company
 from courses.models import Course, CourseCategory
 from core.views import home_view
+from core.utils import query_debugger
 from internships.models import Internship, InternshipCategory
 from jobs.models import Job, JobCategory
 
 
 class HomePageTests(TestCase):
     def test_homepage_renders_base_layout_and_seo_metadata(self):
-        response = self.client.get(reverse("core:home"))
+        with self.assertNumQueries(6):
+            response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "<title>CareerPortal | Verified Tech Jobs", html=False)
@@ -92,7 +99,8 @@ class HomePageTests(TestCase):
             status=CareerArticle.Status.DRAFT,
         )
 
-        response = self.client.get(reverse("core:home"))
+        with self.assertNumQueries(6):
+            response = self.client.get(reverse("core:home"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Featured Backend Engineer")
@@ -120,12 +128,21 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'event.key === "Escape"', html=False)
 
     def test_portal_admin_link_redirects_to_existing_admin(self):
-        response = self.client.get("/portal-admin/")
+        admin_url = reverse("admin:index")
+        self.assertEqual(admin_url, f"/{settings.ADMIN_URL}")
+        response = self.client.get(admin_url)
 
-        self.assertRedirects(response, "/admin/", fetch_redirect_response=False)
-        admin_response = self.client.get("/admin/")
-        self.assertEqual(admin_response.status_code, 302)
-        self.assertTrue(admin_response["Location"].startswith("/admin/login/"))
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(response["Location"].startswith(f"{admin_url}login/"))
+        self.assertEqual(self.client.get("/admin/").status_code, 404)
+
+    @override_settings(DEBUG=False)
+    def test_admin_route_is_not_advertised_in_production_navigation(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "Admin Access")
+        self.assertNotContains(response, "Portal Management")
 
 
 class MessagesComponentTests(TestCase):
@@ -140,3 +157,247 @@ class MessagesComponentTests(TestCase):
         self.assertContains(response, "Job published!")
         self.assertContains(response, 'data-dismiss-toast', html=False)
         self.assertContains(response, 'role="alert"', html=False)
+
+
+class GlobalSearchTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name="Global Search Company")
+        self.job_category = JobCategory.objects.create(name="Search Software Jobs")
+        self.internship_category = InternshipCategory.objects.create(
+            name="Search Software Internships"
+        )
+        self.course_category = CourseCategory.objects.create(
+            name="Search Software Courses"
+        )
+        self.resource_category = ResourceCategory.objects.create(
+            name="Search Software Resources"
+        )
+        self.job = Job.objects.create(
+            company=self.company,
+            category=self.job_category,
+            title="Python Platform Engineer",
+            location="Remote",
+            skills="Python, SearchTerm",
+            description="Build search infrastructure.",
+            application_url="https://example.com/job",
+        )
+        self.internship = Internship.objects.create(
+            company=self.company,
+            category=self.internship_category,
+            title="Platform Engineering Intern",
+            location="Remote",
+            duration="3 Months",
+            stipend="₹10,000",
+            eligibility="Python SearchTerm",
+            skills="Python",
+            description="Learn platform engineering.",
+            application_url="https://example.com/internship",
+        )
+        self.course = Course.objects.create(
+            title="Python Course",
+            provider="SearchTerm Academy",
+            category=self.course_category,
+            duration="6 Weeks",
+            description="Learn Python.",
+            skills_covered="Python",
+            course_url="https://example.com/course",
+        )
+        self.article = CareerArticle.objects.create(
+            title="Python Interview Guide",
+            category=self.resource_category,
+            summary="Prepare with SearchTerm interview topics.",
+            content="Python interview questions.",
+        )
+
+    def test_search_returns_matches_across_all_content_types(self):
+        response = self.client.get(reverse("global_search"), {"q": "SearchTerm"})
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_results"], 4)
+        self.assertEqual(response.context["counts"], {
+            "jobs": 1,
+            "internships": 1,
+            "courses": 1,
+            "guides": 1,
+        })
+        self.assertEqual(response.context["jobs"], [self.job])
+        self.assertEqual(response.context["internships"], [self.internship])
+        self.assertEqual(response.context["courses"], [self.course])
+        self.assertEqual(response.context["resources"], [self.article])
+        self.assertContains(response, "Search All Listings")
+
+    def test_search_excludes_expired_drafts_and_archived_content(self):
+        yesterday = timezone.localdate() - timezone.timedelta(days=1)
+        Job.objects.create(
+            company=self.company,
+            category=self.job_category,
+            title="Expired SearchTerm Job",
+            location="Remote",
+            skills="SearchTerm",
+            description="Expired role",
+            application_url="https://example.com/expired-job",
+            deadline=yesterday,
+        )
+        Internship.objects.create(
+            company=self.company,
+            category=self.internship_category,
+            title="Expired SearchTerm Internship",
+            location="Remote",
+            duration="3 Months",
+            stipend="Unpaid",
+            skills="SearchTerm",
+            description="Expired internship",
+            application_url="https://example.com/expired-internship",
+            deadline=yesterday,
+        )
+        Job.objects.create(
+            company=self.company,
+            category=self.job_category,
+            title="Draft SearchTerm Job",
+            location="Remote",
+            skills="SearchTerm",
+            description="Draft role",
+            application_url="https://example.com/draft-job",
+            status=Job.Status.DRAFT,
+        )
+        Course.objects.create(
+            title="Archived SearchTerm Course",
+            provider="Archive",
+            category=self.course_category,
+            duration="1 Hour",
+            description="Archived.",
+            skills_covered="SearchTerm",
+            course_url="https://example.com/archived-course",
+            status=Course.Status.ARCHIVED,
+        )
+
+        response = self.client.get(reverse("global_search"), {"q": "SearchTerm"})
+
+        self.assertEqual(response.context["total_results"], 4)
+        self.assertEqual(response.context["counts"]["jobs"], 1)
+        self.assertEqual(response.context["counts"]["internships"], 1)
+        self.assertNotContains(response, "Expired SearchTerm")
+        self.assertNotContains(response, "Draft SearchTerm")
+        self.assertNotContains(response, "Archived SearchTerm")
+
+    def test_search_tab_limits_displayed_module_and_invalid_tab_defaults_to_all(self):
+        jobs_tab = self.client.get(
+            reverse("global_search"),
+            {"q": "SearchTerm", "tab": "jobs"},
+        )
+
+        self.assertEqual(jobs_tab.context["active_tab"], "jobs")
+        self.assertEqual(jobs_tab.context["jobs"], [self.job])
+        self.assertEqual(jobs_tab.context["internships"], [])
+        self.assertEqual(jobs_tab.context["counts"]["internships"], 1)
+        self.assertNotContains(jobs_tab, "Platform Engineering Intern")
+
+        invalid_tab = self.client.get(
+            reverse("global_search"),
+            {"q": "SearchTerm", "tab": "unknown"},
+        )
+        self.assertEqual(invalid_tab.context["active_tab"], "all")
+
+    def test_empty_search_renders_without_results(self):
+        response = self.client.get(reverse("global_search"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_results"], 0)
+        self.assertContains(response, "Explore across all tracks")
+
+
+class ExpireListingsCommandTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name="Expiration Test Company")
+        self.job_category = JobCategory.objects.create(name="Expiration Test Jobs")
+        self.internship_category = InternshipCategory.objects.create(
+            name="Expiration Test Internships"
+        )
+        today = timezone.localdate()
+        job_attributes = {
+            "company": self.company,
+            "category": self.job_category,
+            "location": "Remote",
+            "skills": "Python",
+            "description": "Role description",
+            "application_url": "https://example.com/job",
+        }
+        internship_attributes = {
+            "company": self.company,
+            "category": self.internship_category,
+            "location": "Remote",
+            "duration": "3 Months",
+            "stipend": "₹10,000",
+            "skills": "Python",
+            "description": "Internship description",
+            "application_url": "https://example.com/internship",
+        }
+        self.expired_job = Job.objects.create(
+            **job_attributes,
+            title="Past Deadline Job",
+            deadline=today - timezone.timedelta(days=1),
+        )
+        self.active_job = Job.objects.create(
+            **job_attributes,
+            title="Current Deadline Job",
+            deadline=today,
+        )
+        self.draft_job = Job.objects.create(
+            **job_attributes,
+            title="Draft Past Deadline Job",
+            deadline=today - timezone.timedelta(days=1),
+            status=Job.Status.DRAFT,
+        )
+        self.expired_internship = Internship.objects.create(
+            **internship_attributes,
+            title="Past Deadline Internship",
+            deadline=today - timezone.timedelta(days=1),
+        )
+        self.active_internship = Internship.objects.create(
+            **internship_attributes,
+            title="Open Deadline Internship",
+            deadline=None,
+        )
+
+    def test_command_expires_only_published_listings_past_deadline(self):
+        output = StringIO()
+        call_command("expire_listings", stdout=output)
+
+        self.expired_job.refresh_from_db()
+        self.active_job.refresh_from_db()
+        self.draft_job.refresh_from_db()
+        self.expired_internship.refresh_from_db()
+        self.active_internship.refresh_from_db()
+        self.assertEqual(self.expired_job.status, Job.Status.EXPIRED)
+        self.assertEqual(self.active_job.status, Job.Status.PUBLISHED)
+        self.assertEqual(self.draft_job.status, Job.Status.DRAFT)
+        self.assertEqual(self.expired_internship.status, Internship.Status.EXPIRED)
+        self.assertEqual(self.active_internship.status, Internship.Status.PUBLISHED)
+        self.assertIn("Successfully expired 1 job(s) and 1 internship(s)", output.getvalue())
+
+    def test_command_dry_run_leaves_records_unchanged(self):
+        output = StringIO()
+        call_command("expire_listings", dry_run=True, stdout=output)
+
+        self.expired_job.refresh_from_db()
+        self.expired_internship.refresh_from_db()
+        self.assertEqual(self.expired_job.status, Job.Status.PUBLISHED)
+        self.assertEqual(self.expired_internship.status, Internship.Status.PUBLISHED)
+        self.assertIn("[DRY-RUN] Found 1 job(s) and 1 internship(s)", output.getvalue())
+
+
+class QueryDebuggerTests(TestCase):
+    @override_settings(DEBUG=True)
+    def test_query_debugger_reports_database_query_count_and_timing(self):
+        @query_debugger
+        def count_jobs():
+            return Job.objects.count()
+
+        output = StringIO()
+        with redirect_stdout(output):
+            result = count_jobs()
+
+        self.assertEqual(result, 0)
+        self.assertIn("FUNCTION: count_jobs", output.getvalue())
+        self.assertIn("TOTAL QUERIES: 1", output.getvalue())
+        self.assertIn("QUERY TIME:", output.getvalue())

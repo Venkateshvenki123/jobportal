@@ -19,6 +19,10 @@ class JobQuerySet(models.QuerySet):
     def featured(self):
         return self.active().filter(is_featured=True)
 
+    def with_company(self):
+        """Join the company relation for listing and detail displays."""
+        return self.select_related("company")
+
     def expired(self):
         today = timezone.localdate()
         return self.filter(
@@ -180,6 +184,22 @@ class Job(TimeStampedModel, SEOModel):
             models.Index(fields=["status", "deadline"]),
             models.Index(fields=["work_mode"]),
             models.Index(fields=["experience_level"]),
+            models.Index(
+                fields=["status", "deadline", "-created_at"],
+                name="job_st_deadline_created_idx",
+            ),
+            models.Index(
+                fields=["status", "is_featured", "-created_at"],
+                name="job_st_feat_created_idx",
+            ),
+            models.Index(
+                fields=["category", "status", "-created_at"],
+                name="job_cat_st_created_idx",
+            ),
+            models.Index(
+                fields=["status", "work_mode", "deadline"],
+                name="job_status_mode_deadline_idx",
+            ),
         ]
 
     def __str__(self):

@@ -14,10 +14,11 @@
             </nav>
 
             <div class="hidden items-center space-x-4 md:flex">
-                <a href="/jobs/" class="p-2 text-slate-500 transition-colors hover:text-indigo-600" aria-label="Search opportunities">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </a>
-                <a href="/portal-admin/" class="rounded-md bg-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors hover:bg-slate-200">Admin Access</a>
+                <form action="{% url 'global_search' %}" method="get" role="search">
+                    <label for="navbar-search" class="sr-only">Search all opportunities and resources</label>
+                    <input id="navbar-search" type="search" name="q" placeholder="Quick search..." class="w-44 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3 text-xs text-slate-800 placeholder-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-56">
+                </form>
+                {% if debug %}<a href="{% url 'admin:index' %}" class="rounded-md bg-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors hover:bg-slate-200">Admin Access</a>{% endif %}
             </div>
 
             <button type="button" id="mobile-menu-btn" class="rounded-md p-2 text-slate-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden" aria-label="Toggle navigation" aria-controls="mobile-menu" aria-expanded="false">
@@ -33,8 +34,8 @@
         <a href="/courses/" class="block py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Courses</a>
         <a href="/career-resources/" class="block py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Career Resources</a>
         <div class="flex flex-col space-y-3 border-t border-slate-100 pt-4">
-            <a href="/jobs/" class="py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Search Listings</a>
-            <a href="/portal-admin/" class="block rounded-lg bg-indigo-50 px-4 py-2.5 text-center text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Portal Management</a>
+            <a href="{% url 'global_search' %}" class="py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Search All Listings</a>
+            {% if debug %}<a href="{% url 'admin:index' %}" class="block rounded-lg bg-indigo-50 px-4 py-2.5 text-center text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Portal Management</a>{% endif %}
         </div>
     </nav>
 </header>

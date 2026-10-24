@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block meta_title %}{% if query %}Search Results for "{{ query }}"{% else %}Search CareerPortal{% endif %}{% endblock %}
+{% block meta_description %}Search jobs, internships, courses, and career guides in one place.{% endblock %}
+
+{% block content %}
+<header class="border-b border-slate-800 bg-slate-900 py-10 text-white">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <form action="{% url 'global_search' %}" method="get" role="search" class="flex max-w-2xl gap-2">
+            <label for="global-search-query" class="sr-only">Search jobs, internships, courses, and guides</label>
+            <input id="global-search-query" type="search" name="q" value="{{ query }}" placeholder="Search jobs, internships, courses, roadmaps..." class="w-full min-w-0 rounded-xl px-4 py-3 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-indigo-500">Search</button>
+        </form>
+        <p class="mt-4 text-xs text-slate-400">
+            {% if query %}Found <strong class="text-white">{{ total_results }}</strong> results matching <strong class="text-indigo-300">“{{ query }}”</strong> across all sections.
+            {% else %}Enter a keyword to search jobs, internships, courses, and career guides.{% endif %}
+        </p>
+    </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+    {% if query %}
+    <nav class="mb-8 flex flex-wrap gap-2 border-b border-slate-200 pb-4" aria-label="Search result categories">
+        <a href="?q={{ query|urlencode }}&amp;tab=all" {% if active_tab == "all" %}aria-current="page"{% endif %} class="rounded-full px-4 py-2 text-xs font-bold {% if active_tab == 'all' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 hover:bg-slate-100{% endif %}">All Results <span class="ml-1">{{ total_results }}</span></a>
+        <a href="?q={{ query|urlencode }}&amp;tab=jobs" {% if active_tab == "jobs" %}aria-current="page"{% endif %} class="rounded-full px-4 py-2 text-xs font-bold {% if active_tab == 'jobs' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 hover:bg-slate-100{% endif %}">Jobs <span class="ml-1">{{ counts.jobs }}</span></a>
+        <a href="?q={{ query|urlencode }}&amp;tab=internships" {% if active_tab == "internships" %}aria-current="page"{% endif %} class="rounded-full px-4 py-2 text-xs font-bold {% if active_tab == 'internships' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 hover:bg-slate-100{% endif %}">Internships <span class="ml-1">{{ counts.internships }}</span></a>
+        <a href="?q={{ query|urlencode }}&amp;tab=courses" {% if active_tab == "courses" %}aria-current="page"{% endif %} class="rounded-full px-4 py-2 text-xs font-bold {% if active_tab == 'courses' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 hover:bg-slate-100{% endif %}">Courses <span class="ml-1">{{ counts.courses }}</span></a>
+        <a href="?q={{ query|urlencode }}&amp;tab=guides" {% if active_tab == "guides" %}aria-current="page"{% endif %} class="rounded-full px-4 py-2 text-xs font-bold {% if active_tab == 'guides' %}bg-indigo-600 text-white{% else %}bg-white text-slate-600 hover:bg-slate-100{% endif %}">Guides <span class="ml-1">{{ counts.guides }}</span></a>
+    </nav>
+    {% endif %}
+
+    {% if not query %}
+    <div class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center">
+        <div class="mb-3 text-4xl" aria-hidden="true">🔎</div>
+        <h1 class="text-lg font-bold text-slate-800">Explore across all tracks</h1>
+        <p class="mt-1 text-sm text-slate-500">Search by skills such as Python, QA, Docker, or AWS to find opportunities, courses, and guides.</p>
+    </div>
+    {% elif total_results == 0 %}
+    <div class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center">
+        <h1 class="text-lg font-bold text-slate-800">No results found for “{{ query }}”</h1>
+        <p class="mt-1 text-sm text-slate-500">Try a broader keyword or check your spelling.</p>
+    </div>
+    {% else %}
+    <div class="space-y-12">
+        {% if active_tab == "all" or active_tab == "jobs" %}
+        {% if jobs %}
+        <section aria-labelledby="search-jobs">
+            <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2"><h2 id="search-jobs" class="flex items-center gap-2 text-lg font-extrabold text-slate-900">💼 Jobs <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">{{ counts.jobs }}</span></h2><a href="{% url 'jobs:job_list' %}?q={{ query|urlencode }}" class="text-xs font-semibold text-indigo-600 hover:underline">View all matching jobs &rarr;</a></div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{% for job in jobs %}{% include "components/_job_card.html" with job=job %}{% endfor %}</div>
+        </section>
+        {% elif active_tab == "jobs" %}<p class="rounded-xl bg-white p-8 text-center text-sm text-slate-500">No matching jobs found.</p>{% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "internships" %}
+        {% if internships %}
+        <section aria-labelledby="search-internships">
+            <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2"><h2 id="search-internships" class="flex items-center gap-2 text-lg font-extrabold text-slate-900">🎓 Internships <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-bold text-emerald-700">{{ counts.internships }}</span></h2><a href="{% url 'internships:internship_list' %}?q={{ query|urlencode }}" class="text-xs font-semibold text-emerald-700 hover:underline">View all matching internships &rarr;</a></div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{% for internship in internships %}{% include "components/_internship_card.html" with internship=internship %}{% endfor %}</div>
+        </section>
+        {% elif active_tab == "internships" %}<p class="rounded-xl bg-white p-8 text-center text-sm text-slate-500">No matching internships found.</p>{% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "courses" %}
+        {% if courses %}
+        <section aria-labelledby="search-courses">
+            <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2"><h2 id="search-courses" class="flex items-center gap-2 text-lg font-extrabold text-slate-900">📚 Courses <span class="rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-700">{{ counts.courses }}</span></h2><a href="{% url 'courses:course_list' %}?q={{ query|urlencode }}" class="text-xs font-semibold text-indigo-600 hover:underline">View all matching courses &rarr;</a></div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{% for course in courses %}{% include "components/_course_card.html" with course=course %}{% endfor %}</div>
+        </section>
+        {% elif active_tab == "courses" %}<p class="rounded-xl bg-white p-8 text-center text-sm text-slate-500">No matching courses found.</p>{% endif %}
+        {% endif %}
+
+        {% if active_tab == "all" or active_tab == "guides" %}
+        {% if resources %}
+        <section aria-labelledby="search-guides">
+            <div class="mb-4 flex items-center justify-between border-b border-slate-200 pb-2"><h2 id="search-guides" class="flex items-center gap-2 text-lg font-extrabold text-slate-900">💡 Guides &amp; Roadmaps <span class="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-700">{{ counts.guides }}</span></h2><a href="{% url 'resources:hub' %}" class="text-xs font-semibold text-indigo-600 hover:underline">Explore resources &rarr;</a></div>
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{% for article in resources %}{% include "components/_article_card.html" with article=article %}{% endfor %}</div>
+        </section>
+        {% elif active_tab == "guides" %}<p class="rounded-xl bg-white p-8 text-center text-sm text-slate-500">No matching guides found.</p>{% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

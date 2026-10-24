@@ -3,10 +3,12 @@ from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.utils.html import strip_tags
 
+from core.utils import query_debugger
 from companies.models import Company
 from jobs.models import Job, JobCategory
 
 
+@query_debugger
 def job_list_view(request):
     """Search and filter published jobs that have not passed their deadline."""
     query = request.GET.get("q", "").strip()
@@ -19,7 +21,8 @@ def job_list_view(request):
 
     queryset = (
         Job.objects.active()
-        .select_related("company", "category")
+        .with_company()
+        .select_related("category")
         .order_by("-created_at", "-pk")
     )
 
@@ -101,13 +104,13 @@ def job_list_view(request):
     return render(request, "jobs/job_list.html", context)
 
 
+@query_debugger
 def job_detail_view(request, slug):
     """Render published and expired job details, preserving expired URLs."""
     job = get_object_or_404(
-        Job.objects.exclude(status=Job.Status.DRAFT).select_related(
-            "company",
-            "category",
-        ),
+        Job.objects.exclude(status=Job.Status.DRAFT)
+        .with_company()
+        .select_related("category"),
         slug=slug,
     )
 
@@ -119,7 +122,8 @@ def job_detail_view(request, slug):
         Job.objects.active()
         .filter(category=job.category)
         .exclude(pk=job.pk)
-        .select_related("company", "category")
+        .with_company()
+        .select_related("category")
         .order_by("-created_at")[:3]
     )
     skills_list = [skill.strip() for skill in job.skills.split(",") if skill.strip()]
