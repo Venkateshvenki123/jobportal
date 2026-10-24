@@ -386,6 +386,33 @@ class ExpireListingsCommandTests(TestCase):
         self.assertIn("[DRY-RUN] Found 1 job(s) and 1 internship(s)", output.getvalue())
 
 
+class SeedCategoriesCommandTests(TestCase):
+    def test_seed_categories_creates_defaults_and_is_idempotent(self):
+        first_output = StringIO()
+        call_command("seed_categories", stdout=first_output)
+
+        self.assertEqual(JobCategory.objects.count(), 13)
+        self.assertEqual(InternshipCategory.objects.count(), 8)
+        self.assertEqual(CourseCategory.objects.count(), 12)
+        self.assertEqual(ResourceCategory.objects.count(), 9)
+        self.assertTrue(
+            JobCategory.objects.filter(
+                name="Software Development",
+                slug="software-development",
+            ).exists()
+        )
+        self.assertIn("42 created, 0 already existed", first_output.getvalue())
+
+        second_output = StringIO()
+        call_command("seed_categories", stdout=second_output)
+
+        self.assertEqual(JobCategory.objects.count(), 13)
+        self.assertEqual(InternshipCategory.objects.count(), 8)
+        self.assertEqual(CourseCategory.objects.count(), 12)
+        self.assertEqual(ResourceCategory.objects.count(), 9)
+        self.assertIn("0 created, 42 already existed", second_output.getvalue())
+
+
 class QueryDebuggerTests(TestCase):
     @override_settings(DEBUG=True)
     def test_query_debugger_reports_database_query_count_and_timing(self):

@@ -27,7 +27,8 @@ ALLOWED_HOSTS = env.list(
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must contain production hosts.")
 
-CSRF_TRUSTED_ORIGINS = env.list(
+CSRF_TRUSTED_ORIGINS = ["https://*.onrender.com"]
+CSRF_TRUSTED_ORIGINS += env.list(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
     default=env.list("CSRF_TRUSTED_ORIGINS", default=[]),
 )

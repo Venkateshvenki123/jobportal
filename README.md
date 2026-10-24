@@ -169,7 +169,9 @@ in the service environment, then configure:
 - `DJANGO_SECRET_KEY` with a generated secret of at least 50 characters.
 - `DJANGO_ALLOWED_HOSTS` with the Render hostname (for example, `.onrender.com`)
   and any custom domain.
-- `DJANGO_CSRF_TRUSTED_ORIGINS` with the corresponding HTTPS origins.
+- Production settings trust `https://*.onrender.com` for CSRF by default.
+  Set `DJANGO_CSRF_TRUSTED_ORIGINS` to include the HTTPS origin for each custom
+  domain.
 - `DJANGO_ADMIN_URL` with a private path of at least 12 characters.
 - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
   `CLOUDINARY_API_SECRET` for persistent uploaded media.
@@ -178,6 +180,20 @@ Keep these values in Render's environment settings, not in `.env.example` or
 source control. The production deployment check currently reports the two
 intentional HSTS advisories for subdomain coverage and browser preload; enable
 those only after confirming every affected domain is HTTPS-only.
+
+After the first successful deployment, open the web service's Shell in Render
+and run the following commands to create the default content categories and an
+administrator account:
+
+```sh
+python manage.py seed_categories
+python manage.py createsuperuser
+```
+
+`seed_categories` is safe to rerun; it only creates missing categories.
+`createsuperuser` prompts for credentials interactively, so passwords are not
+stored in the repository or environment configuration. Do not run it as part
+of the build script.
 
 ## Common Errors & Fixes
 
