@@ -1,5 +1,6 @@
 import re
 
+import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *
@@ -42,7 +43,40 @@ if (
     )
 ADMIN_URL = f"{admin_path}/"
 
-DATABASES = {"default": env.db("DATABASE_URL")}
+database_url = env("DATABASE_URL", default="").strip()
+if not database_url:
+    raise ImproperlyConfigured("DATABASE_URL must be set in production.")
+DATABASES = {
+    "default": dj_database_url.config(
+        default=database_url,
+        conn_max_age=600,
+        conn_health_checks=True,
+        ssl_require=True,
+    )
+}
+
+cloudinary_credentials = {
+    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default="").strip(),
+    "API_KEY": env("CLOUDINARY_API_KEY", default="").strip(),
+    "API_SECRET": env("CLOUDINARY_API_SECRET", default="").strip(),
+}
+if not all(cloudinary_credentials.values()):
+    raise ImproperlyConfigured(
+        "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and "
+        "CLOUDINARY_API_SECRET in production."
+    )
+CLOUDINARY_STORAGE = {**cloudinary_credentials, "SECURE": True}
+STORAGES = {
+    "default": {
+        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedStaticFilesStorage",
+    },
+}
+# django-cloudinary-storage 0.3 reads this legacy setting during collectstatic
+# to avoid uploading static assets to Cloudinary; Django uses STORAGES above.
+STATICFILES_STORAGE = "whitenoise.storage.CompressedStaticFilesStorage"
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -o errexit
+
+echo "===> Installing application dependencies..."
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+
+echo "===> Collecting static files..."
+python manage.py collectstatic --no-input --upload-unhashed-files
+
+echo "===> Applying database migrations..."
+python manage.py migrate --no-input
+
+echo "===> Build completed successfully!"

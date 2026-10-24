@@ -149,6 +149,36 @@ git commit -m "feat: initialize django 5 with modular settings and environment v
 git push
 ```
 
+## Render Deployment
+
+Create a Render PostgreSQL database and web service in the same region. Configure
+the web service to build with `./build.sh`; the script installs dependencies,
+collects static assets for WhiteNoise, and applies migrations. Start the service
+with:
+
+```text
+gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+```
+
+The repository `Procfile` contains the same web command. Set
+`DJANGO_SETTINGS_MODULE=config.settings.production` and `PYTHON_VERSION=3.12.2`
+in the service environment, then configure:
+
+- `DATABASE_URL` with the database's **internal** PostgreSQL URL. Production
+  settings require PostgreSQL and enforce SSL; they do not fall back to SQLite.
+- `DJANGO_SECRET_KEY` with a generated secret of at least 50 characters.
+- `DJANGO_ALLOWED_HOSTS` with the Render hostname (for example, `.onrender.com`)
+  and any custom domain.
+- `DJANGO_CSRF_TRUSTED_ORIGINS` with the corresponding HTTPS origins.
+- `DJANGO_ADMIN_URL` with a private path of at least 12 characters.
+- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
+  `CLOUDINARY_API_SECRET` for persistent uploaded media.
+
+Keep these values in Render's environment settings, not in `.env.example` or
+source control. The production deployment check currently reports the two
+intentional HSTS advisories for subdomain coverage and browser preload; enable
+those only after confirming every affected domain is HTTPS-only.
+
 ## Common Errors & Fixes
 
 - **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.
