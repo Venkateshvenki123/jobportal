@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-50 text-slate-900 antialiased">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+
+    <title>{% block meta_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Explore verified software engineering, testing, cloud, DevOps, and analytics jobs, high-stipend internships, and curated interview guides.{% endblock %}">
+    <link rel="canonical" href="{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}">
+
+    <meta property="og:site_name" content="CareerPortal">
+    <meta property="og:title" content="{% block og_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Explore verified tech career opportunities, curated courses, and interview preparation guides.{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://dummyimage.com/1200x630/4f46e5/ffffff&amp;text=CareerPortal{% endblock %}">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}CareerPortal | Your Next Career Move{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Find opportunities, courses, and practical career resources.{% endblock %}">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
+
+    <script>
+        tailwind = {
+            config: {
+                theme: {
+                    extend: {
+                        colors: {
+                            brand: {
+                                50: "#eef2ff",
+                                100: "#e0e7ff",
+                                500: "#6366f1",
+                                600: "#4f46e5",
+                                700: "#4338ca",
+                                900: "#312e81"
+                            }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    {% block schema_markup %}{% endblock %}
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="flex min-h-screen flex-col">
+    {% include "components/_messages.html" %}
+    {% include "components/_navbar.html" %}
+    <main class="flex-grow">
+        {% block content %}{% endblock %}
+    </main>
+    {% include "components/_footer.html" %}
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const menuButton = document.getElementById("mobile-menu-btn");
+            const mobileMenu = document.getElementById("mobile-menu");
+            const openIcon = document.getElementById("menu-open-icon");
+            const closeIcon = document.getElementById("menu-close-icon");
+
+            function setMenuOpen(isOpen) {
+                if (!menuButton || !mobileMenu || !openIcon || !closeIcon) return;
+                mobileMenu.hidden = !isOpen;
+                mobileMenu.classList.toggle("hidden", !isOpen);
+                openIcon.classList.toggle("hidden", isOpen);
+                closeIcon.classList.toggle("hidden", !isOpen);
+                menuButton.setAttribute("aria-expanded", String(isOpen));
+            }
+
+            if (menuButton && mobileMenu) {
+                menuButton.addEventListener("click", function () {
+                    setMenuOpen(menuButton.getAttribute("aria-expanded") !== "true");
+                });
+                document.addEventListener("keydown", function (event) {
+                    if (event.key === "Escape") setMenuOpen(false);
+                });
+                mobileMenu.querySelectorAll("a").forEach(function (link) {
+                    link.addEventListener("click", function () {
+                        setMenuOpen(false);
+                    });
+                });
+            }
+
+            document.querySelectorAll("[data-dismiss-toast]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    button.closest('[role="alert"]').remove();
+                });
+            });
+
+            const toastContainer = document.getElementById("toast-container");
+            if (toastContainer) {
+                window.setTimeout(function () {
+                    toastContainer.style.transition = "opacity 0.7s ease-out";
+                    toastContainer.style.opacity = "0";
+                    window.setTimeout(function () {
+                        toastContainer.remove();
+                    }, 700);
+                }, 4000);
+            }
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+
+{% block meta_title %}Private Sector Jobs | Verified IT, Software &amp; Tech Positions{% endblock %}
+{% block meta_description %}Explore verified tech career opportunities, developer jobs, QA/Testing positions, Cloud, and Data Analyst roles. Direct application links with zero spam.{% endblock %}
+
+{% block content %}
+<header class="bg-slate-900 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h1 class="text-3xl font-extrabold tracking-tight">Tech &amp; Corporate Jobs Directory</h1>
+        <p class="mt-2 text-sm text-slate-400">
+            Showing <span class="font-bold text-indigo-400">{{ total_count }}</span> active opportunities.
+        </p>
+    </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <aside class="lg:col-span-1">
+            <form method="get" action="{% url 'jobs:job_list' %}" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-900">Filters</h2>
+                    <a href="{% url 'jobs:job_list' %}" class="text-xs font-semibold text-indigo-600 hover:underline">Reset All</a>
+                </div>
+
+                <div>
+                    <label for="job-query" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Keyword</label>
+                    <input id="job-query" type="search" name="q" value="{{ search_query }}" placeholder="Title, skill, company..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="job-location" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Location</label>
+                    <input id="job-location" type="search" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore, Remote..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div>
+                    <label for="job-category" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Category</label>
+                    <select id="job-category" name="category" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <fieldset>
+                    <legend class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">Work Mode</legend>
+                    <div class="space-y-2">
+                        <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                            <input type="radio" name="work_mode" value="" {% if not selected_work_mode %}checked{% endif %} class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2">All Modes</span>
+                        </label>
+                        {% for value, label in work_modes %}
+                        <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                            <input type="radio" name="work_mode" value="{{ value }}" {% if selected_work_mode == value %}checked{% endif %} class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2">{{ label }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-600">Experience</legend>
+                    <div class="space-y-2">
+                        <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                            <input type="radio" name="experience" value="" {% if not selected_experience %}checked{% endif %} class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2">Any Experience</span>
+                        </label>
+                        <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                            <input type="radio" name="experience" value="fresher" {% if selected_experience == "fresher" %}checked{% endif %} class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2">Fresher / Entry Level</span>
+                        </label>
+                        <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                            <input type="radio" name="experience" value="experienced" {% if selected_experience == "experienced" %}checked{% endif %} class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="ml-2">Mid / Senior</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label for="job-type" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Job Type</label>
+                    <select id="job-type" name="job_type" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">All Types</option>
+                        {% for value, label in job_types %}
+                        <option value="{{ value }}" {% if selected_job_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                    <input type="checkbox" name="featured" value="true" {% if selected_featured == "true" or selected_featured == "1" or selected_featured == "yes" %}checked{% endif %} class="rounded text-indigo-600 focus:ring-indigo-500">
+                    <span class="ml-2">Featured jobs only</span>
+                </label>
+
+                <button type="submit" class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-indigo-700">Apply Filters</button>
+            </form>
+        </aside>
+
+        <section class="lg:col-span-3" aria-label="Job search results">
+            {% if search_query or selected_category or selected_work_mode or selected_job_type or selected_experience or selected_location or selected_featured %}
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-100 bg-indigo-50/50 p-3 text-xs text-indigo-900">
+                <span>Filters are applied to active job listings.</span>
+                <a href="{% url 'jobs:job_list' %}" class="font-bold text-indigo-700 underline hover:text-indigo-900">Clear All Filters</a>
+            </div>
+            {% endif %}
+
+            <div class="space-y-4">
+                {% for job in jobs %}
+                    {% include "components/_job_card.html" with job=job %}
+                {% empty %}
+                <div class="rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center">
+                    <div class="mb-3 text-4xl" aria-hidden="true">🔍</div>
+                    <h2 class="text-lg font-bold text-slate-800">No matching jobs found</h2>
+                    <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Try broadening your keywords or clearing some filters.</p>
+                    <a href="{% url 'jobs:job_list' %}" class="mt-4 inline-block rounded-lg bg-indigo-50 px-4 py-2 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100">Reset All Filters</a>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if jobs.has_other_pages %}
+            <nav class="mt-8 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Job results pagination">
+                <div>
+                    {% if jobs.has_previous %}
+                    <a href="?{% url_replace page=jobs.previous_page_number %}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">&larr; Previous Page</a>
+                    {% endif %}
+                </div>
+                <p class="text-xs font-medium text-slate-500">Page <span class="font-bold text-slate-900">{{ jobs.number }}</span> of <span class="font-bold text-slate-900">{{ jobs.paginator.num_pages }}</span></p>
+                <div>
+                    {% if jobs.has_next %}
+                    <a href="?{% url_replace page=jobs.next_page_number %}" class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50">Next Page &rarr;</a>
+                    {% endif %}
+                </div>
+            </nav>
+            {% endif %}
+        </section>
+    </div>
+</div>
+{% endblock %}

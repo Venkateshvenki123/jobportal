@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+{% block meta_title %}{{ job.seo_title|default:job.title }} at {{ job.company.name }} | CareerPortal{% endblock %}
+{% block meta_description %}{{ job.seo_description|default:job.description|striptags|truncatewords:25 }}{% endblock %}
+{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}
+{% block og_title %}{{ job.title }} at {{ job.company.name }}{% endblock %}
+{% block og_description %}{{ job.seo_description|default:job.description|striptags|truncatewords:25 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/4f46e5/ffffff&text=CareerPortal" }}{% endblock %}
+{% block twitter_title %}{{ job.title }} at {{ job.company.name }} | CareerPortal{% endblock %}
+{% block twitter_description %}{{ job.seo_description|default:job.description|striptags|truncatewords:25 }}{% endblock %}
+
+{% block schema_markup %}
+{% if job_schema %}{% json_ld job_schema %}{% endif %}
+{% endblock %}
+
+{% block content %}
+<nav class="border-b border-slate-200 bg-white py-3" aria-label="Breadcrumb">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <li><a href="/" class="hover:text-indigo-600">Home</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="{% url 'jobs:job_list' %}" class="hover:text-indigo-600">Jobs</a></li>
+            <li aria-hidden="true">/</li>
+            <li><a href="{% url 'jobs:job_list' %}?category={{ job.category.slug|urlencode }}" class="hover:text-indigo-600">{{ job.category.name }}</a></li>
+            <li aria-hidden="true">/</li>
+            <li class="max-w-xs truncate font-medium text-slate-800" aria-current="page">{{ job.title }}</li>
+        </ol>
+    </div>
+</nav>
+
+{% if is_expired %}
+<div class="border-b border-rose-200 bg-rose-50" role="status">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <p class="flex items-center gap-3 text-sm font-semibold text-rose-800">
+            <span class="text-rose-600" aria-hidden="true">!</span>
+            This position has expired and is no longer accepting new applications.
+        </p>
+        <a href="{% url 'jobs:job_list' %}?category={{ job.category.slug|urlencode }}" class="hidden text-xs font-bold text-rose-700 underline hover:text-rose-900 sm:block">View Similar Active Openings &rarr;</a>
+    </div>
+</div>
+{% endif %}
+
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+        <main class="space-y-6 lg:col-span-2">
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+                    <div class="flex items-center gap-4">
+                        {% if job.company.logo %}
+                        <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="h-16 w-16 rounded-xl border border-slate-100 object-contain p-1.5 shadow-sm">
+                        {% else %}
+                        <span class="flex h-16 w-16 items-center justify-center rounded-xl border border-indigo-100 bg-indigo-50 text-2xl font-extrabold text-indigo-700" aria-hidden="true">{{ job.company.name|slice:":2"|upper }}</span>
+                        {% endif %}
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ job.company.name }}</span>
+                            <h1 class="mt-0.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{{ job.title }}</h1>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap gap-2 text-xs">
+                    <span class="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-1.5 font-semibold text-emerald-700">{{ job.location }} · {{ job.get_work_mode_display }}</span>
+                    <span class="rounded-lg bg-indigo-50 px-3 py-1.5 font-semibold text-indigo-700">{{ job.get_job_type_display }}</span>
+                    <span class="rounded-lg bg-slate-100 px-3 py-1.5 font-semibold text-slate-700">{{ job.get_experience_level_display }}</span>
+                    {% if job.salary %}<span class="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 font-bold text-amber-800">{{ job.salary }}</span>{% endif %}
+                </div>
+
+                <div class="mt-8 flex flex-col items-center gap-4 border-t border-slate-100 pt-6 sm:flex-row">
+                    {% if not is_expired %}
+                    <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" class="w-full rounded-xl bg-indigo-600 px-8 py-3.5 text-center text-sm font-bold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 sm:w-auto">Apply on Company Website &rarr;</a>
+                    {% else %}
+                    <button disabled class="w-full cursor-not-allowed rounded-xl bg-slate-200 px-8 py-3.5 text-sm font-bold text-slate-400 sm:w-auto">Application Closed</button>
+                    {% endif %}
+                    <span class="text-xs text-slate-400">{{ job.view_count }} views · Posted {{ job.created_at|timesince }} ago</span>
+                </div>
+            </section>
+
+            {% if skills_list %}
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <h2 class="mb-4 text-lg font-bold text-slate-900">Target Skills &amp; Proficiencies</h2>
+                <div class="flex flex-wrap gap-2">
+                    {% for skill in skills_list %}<span class="rounded-lg border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-800">{{ skill }}</span>{% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            <section class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                <div>
+                    <h2 class="mb-3 text-lg font-bold text-slate-900">Job Overview</h2>
+                    <div class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ job.description }}</div>
+                </div>
+                {% if job.responsibilities %}
+                <div class="border-t border-slate-100 pt-6">
+                    <h2 class="mb-3 text-lg font-bold text-slate-900">Key Responsibilities</h2>
+                    <div class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ job.responsibilities }}</div>
+                </div>
+                {% endif %}
+                {% if job.qualification or job.requirements %}
+                <div class="border-t border-slate-100 pt-6">
+                    <h2 class="mb-3 text-lg font-bold text-slate-900">Candidate Qualifications &amp; Requirements</h2>
+                    {% if job.qualification %}<p class="mb-3 text-sm text-slate-700"><strong>Qualification:</strong> {{ job.qualification }}</p>{% endif %}
+                    {% if job.requirements %}<div class="whitespace-pre-line text-sm leading-relaxed text-slate-700">{{ job.requirements }}</div>{% endif %}
+                </div>
+                {% endif %}
+            </section>
+        </main>
+
+        <aside class="space-y-6">
+            <section class="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="border-b border-slate-100 pb-3 text-sm font-bold uppercase tracking-wider text-slate-900">Job Metadata</h2>
+                <dl class="space-y-3 text-xs">
+                    <div class="flex justify-between gap-3 border-b border-slate-50 py-1"><dt class="text-slate-500">Category</dt><dd class="text-right font-semibold text-slate-800">{{ job.category.name }}</dd></div>
+                    <div class="flex justify-between gap-3 border-b border-slate-50 py-1"><dt class="text-slate-500">Employment Type</dt><dd class="text-right font-semibold text-slate-800">{{ job.get_job_type_display }}</dd></div>
+                    <div class="flex justify-between gap-3 border-b border-slate-50 py-1"><dt class="text-slate-500">Work Mode</dt><dd class="text-right font-semibold text-slate-800">{{ job.get_work_mode_display }}</dd></div>
+                    <div class="flex justify-between gap-3 border-b border-slate-50 py-1"><dt class="text-slate-500">Application Deadline</dt><dd class="text-right font-bold {% if is_expired %}text-rose-600{% else %}text-indigo-600{% endif %}">{{ job.deadline|date:"M d, Y"|default:"Not specified" }}</dd></div>
+                    <div class="flex justify-between gap-3 py-1"><dt class="text-slate-500">Company</dt><dd class="text-right font-bold text-emerald-600">{% if job.company.is_verified %}✓ Verified{% else %}Private Sector{% endif %}</dd></div>
+                </dl>
+                {% if not is_expired %}
+                <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer nofollow" class="block rounded-lg bg-indigo-600 py-2.5 text-center text-xs font-bold text-white shadow-sm transition hover:bg-indigo-700">Proceed to Apply &rarr;</a>
+                {% endif %}
+            </section>
+
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+                {% if job.company.logo %}<img src="{{ job.company.logo.url }}" alt="" class="mx-auto mb-3 h-16 w-16 rounded-xl border border-slate-100 object-contain p-2">{% endif %}
+                <h2 class="text-base font-bold text-slate-900">{{ job.company.name }}</h2>
+                {% if job.company.website %}<a href="{{ job.company.website }}" target="_blank" rel="nofollow noopener noreferrer" class="mt-1 inline-block text-xs text-indigo-600 hover:underline">Visit Official Site &rarr;</a>{% endif %}
+            </section>
+
+            {% if similar_jobs %}
+            <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 class="mb-4 text-sm font-bold uppercase tracking-wider text-slate-900">Similar Opportunities</h2>
+                <div class="space-y-4">
+                    {% for similar_job in similar_jobs %}
+                    <article class="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
+                        <h3 class="text-xs font-bold text-slate-800 hover:text-indigo-600"><a href="{% url 'jobs:job_detail' similar_job.slug %}">{{ similar_job.title }}</a></h3>
+                        <div class="mt-1 flex items-center justify-between text-xs text-slate-400"><span>{{ similar_job.company.name }}</span><span>{{ similar_job.location }}</span></div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}

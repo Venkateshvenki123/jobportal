@@ -168,6 +168,8 @@ class Job(TimeStampedModel, SEOModel):
         db_index=True,
         help_text="Feature this post at the top of the homepage and listings",
     )
+    view_count = models.PositiveIntegerField(default=0, editable=False)
+    application_clicks = models.PositiveIntegerField(default=0, editable=False)
 
     class Meta:
         verbose_name = "Job"
