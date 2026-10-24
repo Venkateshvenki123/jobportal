@@ -195,6 +195,24 @@ python manage.py createsuperuser
 stored in the repository or environment configuration. Do not run it as part
 of the build script.
 
+## Testing and QA
+
+Run the complete automated regression suite and Django configuration checks
+from the project root:
+
+```powershell
+python manage.py test
+python manage.py check
+python manage.py makemigrations --check --dry-run
+```
+
+The suite covers model slug generation and collisions, expiration, public
+listing filters, draft access control, JSON-LD, management commands, and
+`robots.txt`/`sitemap.xml`. Before release, also smoke-test admin login and
+content creation, uploaded media, application links, and layouts at mobile,
+tablet, and desktop widths. The SEO endpoints are available at `/robots.txt`
+and `/sitemap.xml`.
+
 ## Common Errors & Fixes
 
 - **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.

@@ -24,9 +24,9 @@
                 <h2 class="text-sm font-semibold uppercase tracking-wider text-white">Skill Up</h2>
                 <ul class="mt-4 space-y-2 text-sm">
                     <li><a href="/courses/" class="transition-colors hover:text-white">Free Tech Courses</a></li>
-                    <li><a href="/career-resources/interview-questions/" class="transition-colors hover:text-white">Interview Questions</a></li>
-                    <li><a href="/career-resources/resume-guides/" class="transition-colors hover:text-white">ATS Resume Guide</a></li>
-                    <li><a href="/career-resources/roadmaps/" class="transition-colors hover:text-white">Developer Roadmaps</a></li>
+                    <li><a href="{% url 'resources:section_list' section='interview' %}" class="transition-colors hover:text-white">Interview Questions</a></li>
+                    <li><a href="{% url 'resources:section_list' section='resume' %}" class="transition-colors hover:text-white">ATS Resume Guide</a></li>
+                    <li><a href="{% url 'resources:section_list' section='roadmap' %}" class="transition-colors hover:text-white">Developer Roadmaps</a></li>
                 </ul>
             </div>
 

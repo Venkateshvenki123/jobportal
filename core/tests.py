@@ -1,7 +1,16 @@
-from django.test import TestCase
+from xml.etree import ElementTree
 
+from django.conf import settings
+from django.test import TestCase
+from django.test import override_settings
+from django.urls import reverse
+
+from articles.models import CareerArticle, ResourceCategory
 from companies.models import Company
+from courses.models import Course, CourseCategory
 from core.utils import unique_slugify
+from internships.models import Internship, InternshipCategory
+from jobs.models import Job, JobCategory
 
 
 class SlugifyUtilityTests(TestCase):
@@ -31,3 +40,130 @@ class SlugifyUtilityTests(TestCase):
             unique_slugify(Company(name="Stripe!!"), "Stripe!!"),
             "stripe-2",
         )
+
+
+class SEOEndpointTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name="Sitemap Company")
+        self.job_category = JobCategory.objects.create(name="Sitemap Jobs")
+        self.internship_category = InternshipCategory.objects.create(
+            name="Sitemap Internships"
+        )
+        self.course_category = CourseCategory.objects.create(name="Sitemap Courses")
+        self.resource_category = ResourceCategory.objects.create(
+            name="Sitemap Resources"
+        )
+
+    def test_robots_txt_has_plain_text_directives_and_sitemap_url(self):
+        response = self.client.get(reverse("robots_txt"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "text/plain")
+        body = response.content.decode()
+        self.assertIn("Disallow: /admin/", body)
+        self.assertIn(f"Disallow: /{settings.ADMIN_URL}", body)
+        self.assertIn(
+            f"Sitemap: http://testserver{reverse('sitemap')}",
+            body,
+        )
+
+    @override_settings(ADMIN_URL="private-admin-console/")
+    def test_robots_txt_tracks_configured_private_admin_path(self):
+        response = self.client.get(reverse("robots_txt"))
+
+        self.assertContains(response, "Disallow: /private-admin-console/")
+
+    def test_homepage_resource_footer_links_resolve_to_existing_sections(self):
+        response = self.client.get(reverse("core:home"))
+
+        self.assertContains(
+            response,
+            reverse("resources:section_list", kwargs={"section": "interview"}),
+        )
+        self.assertContains(
+            response,
+            reverse("resources:section_list", kwargs={"section": "resume"}),
+        )
+        self.assertContains(
+            response,
+            reverse("resources:section_list", kwargs={"section": "roadmap"}),
+        )
+
+    def test_sitemap_is_valid_xml_and_includes_only_public_content(self):
+        job = Job.objects.create(
+            company=self.company,
+            category=self.job_category,
+            title="Published Sitemap Job",
+            location="Remote",
+            skills="Django",
+            description="Published job.",
+            application_url="https://example.com/jobs/public",
+        )
+        Job.objects.create(
+            company=self.company,
+            category=self.job_category,
+            title="Draft Sitemap Job",
+            location="Remote",
+            skills="Django",
+            description="Draft job.",
+            application_url="https://example.com/jobs/draft",
+            status=Job.Status.DRAFT,
+        )
+        internship = Internship.objects.create(
+            company=self.company,
+            category=self.internship_category,
+            title="Published Sitemap Internship",
+            location="Remote",
+            duration="3 months",
+            stipend="Unpaid",
+            skills="Django",
+            description="Published internship.",
+            application_url="https://example.com/internships/public",
+        )
+        course = Course.objects.create(
+            title="Published Sitemap Course",
+            provider="Sitemap Academy",
+            category=self.course_category,
+            duration="3 hours",
+            description="Published course.",
+            skills_covered="Django",
+            course_url="https://example.com/courses/public",
+        )
+        article = CareerArticle.objects.create(
+            title="Published Sitemap Resource",
+            category=self.resource_category,
+            summary="A published resource.",
+            content="Resource content.",
+        )
+
+        response = self.client.get(reverse("sitemap"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("xml", response["Content-Type"])
+        root = ElementTree.fromstring(response.content)
+        namespace = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locations = {
+            entry.findtext("sm:loc", namespaces=namespace)
+            for entry in root.findall("sm:url", namespace)
+        }
+        self.assertIn(f"http://testserver{reverse('core:home')}", locations)
+        self.assertIn(
+            f"http://testserver{reverse('jobs:job_detail', args=[job.slug])}",
+            locations,
+        )
+        self.assertIn(
+            "http://testserver"
+            + reverse("internships:internship_detail", args=[internship.slug]),
+            locations,
+        )
+        self.assertIn(
+            "http://testserver"
+            + reverse("courses:course_detail", args=[course.slug]),
+            locations,
+        )
+        self.assertIn(
+            "http://testserver"
+            + reverse("resources:article_detail", args=[article.slug]),
+            locations,
+        )
+        self.assertNotIn("Draft Sitemap Job", response.content.decode())
