@@ -10,18 +10,166 @@ A production-ready web platform for private-sector jobs, internships, tech cours
 - **Media Assets**: Cloudinary / AWS S3
 - **Hosting Target**: Render / Railway with Cloudflare Edge Security
 
+## Why We Need This
+
+### Why split settings?
+
+Standard Django projects often put all configuration in a single `settings.py`. Production needs strict HTTPS and secure cookies, while local development benefits from clear debug error messages. Splitting settings keeps each environment's configuration separate and reduces the risk of accidental overrides.
+
+### Why use django-environ?
+
+`django-environ` reads environment variables from a local `.env` file during development and from cloud environment settings in production. This keeps secrets out of the repository while allowing the same settings code to work across environments.
+
+## Step-by-Step Implementation
+
+### 1. Activate the virtual environment
+
+From the project root in PowerShell:
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+The prompt should show `(.venv)`. If PowerShell blocks the activation script, use the environment's Python directly as shown in the next step.
+
+### 2. Install and freeze dependencies
+
+Install the project dependencies from the pinned requirements file:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip freeze
+```
+
+The environment used to create this project has Django 5.2.18 and django-environ installed. Keep `requirements.txt` as the dependency source of truth; installing Django with an upper bound below 5.2 would downgrade it.
+
+### 3. Initialize the project configuration
+
+The Django project has already been initialized in the repository root. The trailing dot in this command tells Django to generate the project in the current directory rather than in a nested folder:
+
+```powershell
+django-admin startproject config .
+```
+
+Do not rerun this command in the existing project. The configuration package now contains `manage.py`, `config/urls.py`, `config/asgi.py`, `config/wsgi.py`, and split settings under `config/settings/` (`base.py`, `local.py`, and `production.py`).
+
+### 4. Create the modular settings package
+
+This step is already complete in this project. The original settings module was moved into the `config/settings/` package and split into:
+
+- `config/settings/__init__.py` — marks `settings` as a Python package.
+- `config/settings/base.py` — shared settings.
+- `config/settings/local.py` — local development settings.
+- `config/settings/production.py` — production settings.
+
+For a fresh Django project that still has `config/settings.py`, create the package and move the original settings file with:
+
+```powershell
+New-Item config\settings -ItemType Directory
+Move-Item config\settings.py config\settings\base.py
+New-Item config\settings\__init__.py -ItemType File
+New-Item config\settings\local.py -ItemType File
+New-Item config\settings\production.py -ItemType File
+```
+
+Only run these commands before creating the modular settings files; do not run them against this already-configured project.
+
+### 5. Configure environment variables
+
+The project root contains `.env` for local settings and `.env.example` as a safe template for other developers. `.env` is ignored by Git; `.env.example` is intended to be committed. Local settings read `DEBUG` and `ALLOWED_HOSTS` from the environment, while production keeps debug disabled.
+
+The local `.env` should contain a private, generated `SECRET_KEY`:
+
+```dotenv
+DEBUG=True
+SECRET_KEY=your-generated-private-secret-key
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+The committed `.env.example` documents the same variables, using a placeholder instead of a real secret:
+
+```dotenv
+DEBUG=True
+SECRET_KEY=replace-this-with-a-generated-secret-key
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+These files already exist in this project. Do not recreate or overwrite `.env`; keep its generated key private. For a fresh checkout, copy the template only when `.env` does not exist, then replace the placeholder with a generated key:
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+### 6. Configure shared settings
+
+`config/settings/base.py` holds configuration shared across environments: Django apps, middleware, URL and template configuration, password validation, localization, and static/media paths. It loads `.env` values through django-environ but does not provide a fallback secret.
+
+### 7. Configure local settings
+
+`config/settings/local.py` imports the shared settings and reads `DEBUG`, `SECRET_KEY`, and allowed hosts from the environment. Local development uses SQLite. `SECRET_KEY` is required; do not use a hardcoded development key as a fallback.
+
+### 8. Configure production settings
+
+`config/settings/production.py` is the deployment settings module. It reads `SECRET_KEY`, `ALLOWED_HOSTS`, and `DATABASE_URL` from environment variables, keeps `DEBUG` disabled, and enables HTTPS redirects and secure session/CSRF cookies. Configure these values in the hosting provider's environment settings; do not copy the local `.env` file to production.
+
+### 9. Set Django entrypoint defaults
+
+The root `manage.py` and the `config/wsgi.py` and `config/asgi.py` entrypoints default to `config.settings.local`. Production deployments should explicitly set `DJANGO_SETTINGS_MODULE=config.settings.production`.
+
+### 10. Keep template and static directories
+
+The `templates/` and `static/` directories are present because they are referenced by the shared settings. `.gitkeep` files preserve these otherwise-empty directories in Git; replace or supplement them with project assets as development continues.
+
+## Verification and Publishing
+
+Run Django's system check from the project root:
+
+```powershell
+python manage.py check
+```
+
+Expected output:
+
+```text
+System check identified no issues (0 silenced).
+```
+
+Before committing, stage and review the changes. Confirm `.env` is not staged; commit `.env.example` instead:
+
+```powershell
+git add .
+git status
+git diff --cached --name-only
+```
+
+Then commit and push the current branch:
+
+```powershell
+git commit -m "feat: initialize django 5 with modular settings and environment variables"
+git push
+```
+
+## Common Errors & Fixes
+
+- **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.
+- **`ImproperlyConfigured: Set the SECRET_KEY environment variable`** — ensure the project-root `.env` exists and contains a non-empty `SECRET_KEY=...` line without spaces around `=`.
+
 ## Local Development Setup
 
 ### 1. Environment Activation
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate
+# Windows: .venv\Scripts\Activate.ps1
 ```
 
 ### 2. Dependency Installation
 ```bash
 pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
+
+After copying the template, replace its `SECRET_KEY` placeholder with a generated private key.
 
 ### 3. Database Initialisation
 ```bash
@@ -29,6 +177,8 @@ python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
+
+The local settings use SQLite. For deployment, set `DJANGO_SETTINGS_MODULE=config.settings.production` and provide `SECRET_KEY`, `DATABASE_URL`, and `ALLOWED_HOSTS` as environment variables.
 
 ---
 
