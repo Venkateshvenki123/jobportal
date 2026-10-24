@@ -1,9 +1,30 @@
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 from companies.models import Company
 from core.models import SEOModel, TimeStampedModel
 from core.utils import unique_slugify
+
+
+class JobQuerySet(models.QuerySet):
+    """Reusable query filters for job listings."""
+
+    def active(self):
+        today = timezone.localdate()
+        return self.filter(status=Job.Status.PUBLISHED).filter(
+            Q(deadline__isnull=True) | Q(deadline__gte=today)
+        )
+
+    def featured(self):
+        return self.active().filter(is_featured=True)
+
+    def expired(self):
+        today = timezone.localdate()
+        return self.filter(
+            Q(status=Job.Status.EXPIRED)
+            | Q(status=Job.Status.PUBLISHED, deadline__lt=today)
+        )
 
 
 class JobCategory(TimeStampedModel):
@@ -55,6 +76,8 @@ class Job(TimeStampedModel, SEOModel):
         MID = "3-5 Years", "3-5 Years"
         SENIOR = "5+ Years", "5+ Years"
         ANY = "Any Experience", "Any Experience"
+
+    objects = JobQuerySet.as_manager()
 
     company = models.ForeignKey(
         Company,
