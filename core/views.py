@@ -1,3 +1,6 @@
+import hashlib
+
+from django.core.cache import cache
 from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import redirect, render
@@ -10,6 +13,32 @@ from core.models import NewsletterSubscriber
 from core.utils import query_debugger
 from internships.models import Internship
 from jobs.models import Job, JobCategory
+
+
+NEWSLETTER_RATE_LIMIT = 5
+NEWSLETTER_RATE_WINDOW_SECONDS = 3600
+
+
+def get_client_ip(request):
+    """Get the client address reported by the hosting proxy or request socket."""
+    forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR", "")
+    if forwarded_for:
+        client_ip = forwarded_for.split(",", maxsplit=1)[0].strip()
+        if client_ip:
+            return client_ip
+    return request.META.get("REMOTE_ADDR", "").strip()
+
+
+def _increment_newsletter_attempts(rate_limit_key):
+    if cache.add(rate_limit_key, 1, timeout=NEWSLETTER_RATE_WINDOW_SECONDS):
+        return 1
+
+    try:
+        return cache.incr(rate_limit_key)
+    except ValueError:
+        # The key can expire between the initial add and increment.
+        cache.add(rate_limit_key, 1, timeout=NEWSLETTER_RATE_WINDOW_SECONDS)
+        return cache.get(rate_limit_key, 1)
 
 
 @query_debugger
@@ -65,6 +94,19 @@ def home_view(request):
 
 @require_POST
 def newsletter_subscribe(request):
+    client_ip = get_client_ip(request)
+    ip_digest = hashlib.sha256(client_ip.encode("utf-8")).hexdigest()
+    rate_limit_key = f"newsletter:rate:{ip_digest}"
+    attempts = cache.get(rate_limit_key, 0)
+    if attempts >= NEWSLETTER_RATE_LIMIT:
+        messages.error(
+            request,
+            "Too many subscription attempts from your network. "
+            "Please wait an hour before trying again.",
+        )
+        return redirect("core:home")
+
+    _increment_newsletter_attempts(rate_limit_key)
     form = NewsletterSubscriptionForm(request.POST)
     if not form.is_valid():
         messages.error(request, "Enter a valid email address to subscribe.")

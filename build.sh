@@ -11,4 +11,7 @@ python manage.py collectstatic --no-input --upload-unhashed-files
 echo "===> Applying database migrations..."
 python manage.py migrate --no-input
 
+echo "===> Ensuring database cache table exists..."
+python manage.py createcachetable
+
 echo "===> Build completed successfully!"

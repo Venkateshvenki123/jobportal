@@ -3,6 +3,7 @@ from io import StringIO
 
 from django.contrib import messages
 from django.contrib.messages.storage.fallback import FallbackStorage
+from django.core.cache import cache
 from django.core.management import call_command
 from django.conf import settings
 from django.test import RequestFactory, TestCase, override_settings
@@ -162,6 +163,14 @@ class HomePageTests(TestCase):
 
 
 class NewsletterSubscriptionTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        call_command("createcachetable", verbosity=0)
+
+    def setUp(self):
+        cache.clear()
+
     def test_valid_email_is_saved_normalized_and_confirmation_is_shown(self):
         response = self.client.post(
             reverse("core:newsletter_subscribe"),
@@ -202,6 +211,65 @@ class NewsletterSubscriptionTests(TestCase):
         response = self.client.get(reverse("core:newsletter_subscribe"))
 
         self.assertEqual(response.status_code, 405)
+
+    def test_newsletter_rate_limit_blocks_sixth_request_from_same_ip(self):
+        url = reverse("core:newsletter_subscribe")
+        for attempt in range(5):
+            response = self.client.post(
+                url,
+                {"email": f"user{attempt}@example.com"},
+                REMOTE_ADDR="192.168.1.50",
+            )
+            self.assertEqual(response.status_code, 302)
+
+        response = self.client.post(
+            url,
+            {"email": "blocked@example.com"},
+            REMOTE_ADDR="192.168.1.50",
+            follow=True,
+        )
+
+        self.assertContains(response, "Too many subscription attempts")
+        self.assertEqual(NewsletterSubscriber.objects.count(), 5)
+
+    def test_invalid_newsletter_submissions_consume_rate_limit_attempts(self):
+        url = reverse("core:newsletter_subscribe")
+        for _ in range(5):
+            self.client.post(
+                url,
+                {"email": "not-an-email"},
+                REMOTE_ADDR="192.168.1.51",
+            )
+
+        response = self.client.post(
+            url,
+            {"email": "valid@example.com"},
+            REMOTE_ADDR="192.168.1.51",
+            follow=True,
+        )
+
+        self.assertContains(response, "Too many subscription attempts")
+        self.assertEqual(NewsletterSubscriber.objects.count(), 0)
+
+    def test_newsletter_rate_limit_uses_forwarded_client_ip(self):
+        url = reverse("core:newsletter_subscribe")
+        for attempt in range(5):
+            self.client.post(
+                url,
+                {"email": f"forwarded{attempt}@example.com"},
+                REMOTE_ADDR="10.0.0.1",
+                HTTP_X_FORWARDED_FOR="192.168.1.52, 10.0.0.1",
+            )
+
+        response = self.client.post(
+            url,
+            {"email": "blocked-forwarded@example.com"},
+            REMOTE_ADDR="10.0.0.1",
+            HTTP_X_FORWARDED_FOR="192.168.1.52, 10.0.0.1",
+            follow=True,
+        )
+
+        self.assertContains(response, "Too many subscription attempts")
 
 
 class MessagesComponentTests(TestCase):

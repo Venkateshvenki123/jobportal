@@ -216,7 +216,11 @@ and `/sitemap.xml`.
 The homepage newsletter form stores normalized, validated email addresses in
 the `NewsletterSubscriber` admin list. Apply migrations after updating the
 project. Email delivery is not configured; the form currently captures
-subscribers only.
+subscribers only. Signup attempts are limited to five per client IP in a
+one-hour window using the shared database cache; `build.sh` creates its cache
+table after migrations. The rate limiter reads the first address in
+`X-Forwarded-For`, so production traffic must pass through a trusted proxy that
+sets or sanitizes that header.
 
 Company websites, job and internship application links, and course enrollment
 links accept only HTTP(S) URLs. Application and enrollment redirects also
