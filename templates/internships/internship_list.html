@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+
+{% block meta_title %}Internships Directory | Verified Early-Career Opportunities{% endblock %}
+{% block meta_description %}Find verified internships by skill, location, work mode, duration, and eligibility. Explore student and early-career opportunities.{% endblock %}
+
+{% block content %}
+<header class="border-b border-emerald-900 bg-emerald-950 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <span class="mb-2 inline-block text-xs font-bold uppercase tracking-wider text-emerald-400">Early-Career Gateway</span>
+        <h1 class="text-3xl font-extrabold tracking-tight">Verified Technical Internships</h1>
+        <p class="mt-2 text-sm text-emerald-200">Showing <span class="font-bold text-white">{{ total_count }}</span> active internships.</p>
+    </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <aside class="lg:col-span-1">
+            <form method="get" action="{% url 'internships:internship_list' %}" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <h2 class="text-base font-bold text-slate-900">Filters</h2>
+                    <a href="{% url 'internships:internship_list' %}" class="text-xs font-semibold text-emerald-700 hover:underline">Reset All</a>
+                </div>
+                <div>
+                    <label for="internship-query" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Keyword</label>
+                    <input id="internship-query" type="search" name="q" value="{{ search_query }}" placeholder="Role, skills, company, eligibility..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label for="internship-location" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Location</label>
+                    <input id="internship-location" type="search" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore, Remote..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label for="internship-category" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Category</label>
+                    <select id="internship-category" name="category" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                        <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="internship-work-mode" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Work Mode</label>
+                    <select id="internship-work-mode" name="work_mode" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="">All Modes</option>
+                        {% for value, label in work_modes %}
+                        <option value="{{ value }}" {% if selected_work_mode == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label for="internship-duration" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Duration</label>
+                    <input id="internship-duration" type="search" name="duration" value="{{ selected_duration }}" placeholder="e.g. 3 Months" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <label class="flex items-center gap-2 text-sm text-slate-700">
+                    <input type="checkbox" name="featured" value="true" {% if is_featured_checked %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                    Featured only
+                </label>
+                <button type="submit" class="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700">Apply Filters</button>
+            </form>
+        </aside>
+
+        <main class="lg:col-span-3">
+            <div class="space-y-4">
+                {% for internship in internships %}
+                    {% include "components/_internship_card.html" with internship=internship %}
+                {% empty %}
+                <div class="rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center">
+                    <h2 class="text-lg font-bold text-slate-800">No matching internships found</h2>
+                    <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Try clearing filters or searching for broader skills.</p>
+                    <a href="{% url 'internships:internship_list' %}" class="mt-4 inline-block rounded-lg bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">Reset Filters</a>
+                </div>
+                {% endfor %}
+            </div>
+            {% if internships.has_other_pages %}
+            <nav class="mt-8 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Internship pages">
+                <div>
+                    {% if internships.has_previous %}
+                    <a href="?{% url_replace page=internships.previous_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">&larr; Previous</a>
+                    {% endif %}
+                </div>
+                <p class="text-xs text-slate-500">Page <strong class="text-slate-900">{{ internships.number }}</strong> of <strong class="text-slate-900">{{ internships.paginator.num_pages }}</strong></p>
+                <div>
+                    {% if internships.has_next %}
+                    <a href="?{% url_replace page=internships.next_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Next &rarr;</a>
+                    {% endif %}
+                </div>
+            </nav>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

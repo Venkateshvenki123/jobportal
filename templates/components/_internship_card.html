@@ -18,7 +18,7 @@
         </div>
 
         <h2 class="mt-4 line-clamp-1 text-base font-bold text-slate-900 hover:text-emerald-600">
-            <a href="/internships/?q={{ internship.title|urlencode }}">{{ internship.title }}</a>
+            <a href="{% url 'internships:internship_detail' internship.slug %}">{{ internship.title }}</a>
         </h2>
         <p class="mt-1 text-xs text-slate-500">{{ internship.location }} · {{ internship.get_work_mode_display }}</p>
         {% if internship.eligibility %}
@@ -32,6 +32,6 @@
         {% else %}
         <span class="font-medium text-slate-500">Open until filled</span>
         {% endif %}
-        <a href="/internships/?q={{ internship.title|urlencode }}" class="font-bold text-emerald-600 hover:text-emerald-800">View Internships &rarr;</a>
+        <a href="{% url 'internships:internship_detail' internship.slug %}" class="font-bold text-emerald-600 hover:text-emerald-800">View Details &rarr;</a>
     </div>
 </article>

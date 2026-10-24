@@ -1,5 +1,9 @@
+import json
+import re
+
 from django.test import TestCase
 from django.utils import timezone
+from django.urls import reverse
 
 from companies.models import Company
 from internships.models import Internship, InternshipCategory
@@ -69,3 +73,166 @@ class InternshipModelTests(TestCase):
 
         internship.deadline = timezone.localdate() - timezone.timedelta(days=1)
         self.assertTrue(internship.is_expired)
+
+
+class InternshipViewTests(TestCase):
+    def setUp(self):
+        self.company = Company.objects.create(name="Atlassian")
+        self.category = InternshipCategory.objects.create(name="Software Development")
+        self.today = timezone.localdate()
+        self.attributes = {
+            "company": self.company,
+            "category": self.category,
+            "location": "Bangalore",
+            "duration": "3 Months",
+            "stipend": "₹20,000 per month",
+            "eligibility": "Final year B.Tech and MCA students",
+            "skills": "Python, Django",
+            "description": 'Build services with Python. <script>alert("x")</script>',
+            "application_url": "https://example.com/apply",
+        }
+        self.internship = Internship.objects.create(
+            **self.attributes,
+            title="Python Developer Intern",
+            work_mode=Internship.WorkMode.REMOTE,
+            deadline=self.today + timezone.timedelta(days=10),
+            is_featured=True,
+        )
+
+    def create_internship(self, **overrides):
+        values = {
+            **self.attributes,
+            "title": "Another Developer Internship",
+            **overrides,
+        }
+        return Internship.objects.create(**values)
+
+    def test_listing_filters_keywords_and_includes_no_deadline_active_items(self):
+        matching = self.create_internship(
+            title="Django QA Internship",
+            deadline=None,
+            eligibility="BCA graduates",
+            is_featured=True,
+        )
+        self.create_internship(
+            title="Expired Python Internship",
+            deadline=self.today - timezone.timedelta(days=1),
+        )
+        self.create_internship(
+            title="Draft Python Internship",
+            status=Internship.Status.DRAFT,
+        )
+
+        response = self.client.get(
+            reverse("internships:internship_list"),
+            {
+                "q": "BCA",
+                "category": self.category.slug,
+                "work_mode": "remote",
+                "location": "bangalore",
+                "duration": "3 months",
+                "featured": "true",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["total_count"], 1)
+        self.assertEqual(list(response.context["internships"]), [matching])
+        self.assertContains(response, "Verified Technical Internships")
+
+    def test_detail_page_counts_views_and_renders_intern_schema_safely(self):
+        response = self.client.get(
+            reverse(
+                "internships:internship_detail",
+                kwargs={"slug": self.internship.slug},
+            )
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.internship.refresh_from_db()
+        self.assertEqual(self.internship.view_count, 1)
+        schema_match = re.search(
+            r'<script type="application/ld\+json">(.*?)</script>',
+            response.content.decode(),
+            re.DOTALL,
+        )
+        self.assertIsNotNone(schema_match)
+        schema = json.loads(schema_match.group(1))
+        self.assertEqual(schema["employmentType"], "INTERN")
+        self.assertEqual(schema["title"], self.internship.title)
+        self.assertNotIn("<script>", schema["description"])
+        self.assertContains(response, "Stipend:")
+
+    def test_expired_detail_remains_available_without_apply_link_or_schema(self):
+        expired = self.create_internship(
+            title="Expired Django Internship",
+            deadline=self.today - timezone.timedelta(days=1),
+        )
+
+        response = self.client.get(
+            reverse("internships:internship_detail", kwargs={"slug": expired.slug})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "This internship has expired")
+        self.assertContains(response, "Application Closed")
+        self.assertNotContains(response, 'type="application/ld+json"')
+
+    def test_draft_detail_is_not_public(self):
+        draft = self.create_internship(
+            title="Private Draft Internship",
+            status=Internship.Status.DRAFT,
+        )
+
+        response = self.client.get(
+            reverse("internships:internship_detail", kwargs={"slug": draft.slug})
+        )
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_application_redirect_counts_only_valid_active_clicks(self):
+        response = self.client.get(
+            reverse(
+                "internships:internship_apply",
+                kwargs={"slug": self.internship.slug},
+            )
+        )
+
+        self.assertRedirects(response, self.internship.application_url, fetch_redirect_response=False)
+        self.internship.refresh_from_db()
+        self.assertEqual(self.internship.application_clicks, 1)
+
+        expired = self.create_internship(
+            title="Expired Apply Internship",
+            deadline=self.today - timezone.timedelta(days=1),
+        )
+        response = self.client.get(
+            reverse("internships:internship_apply", kwargs={"slug": expired.slug})
+        )
+        self.assertRedirects(
+            response,
+            reverse("internships:internship_detail", kwargs={"slug": expired.slug}),
+            fetch_redirect_response=False,
+        )
+        expired.refresh_from_db()
+        self.assertEqual(expired.application_clicks, 0)
+
+    def test_detail_recommends_only_other_active_internships_in_category(self):
+        similar = self.create_internship(title="Similar Active Internship")
+        self.create_internship(
+            title="Different Category Internship",
+            category=InternshipCategory.objects.create(name="Cloud Engineering"),
+        )
+        self.create_internship(
+            title="Expired Similar Internship",
+            deadline=self.today - timezone.timedelta(days=1),
+        )
+
+        response = self.client.get(
+            reverse(
+                "internships:internship_detail",
+                kwargs={"slug": self.internship.slug},
+            )
+        )
+
+        self.assertEqual(list(response.context["similar_internships"]), [similar])

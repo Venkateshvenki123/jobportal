@@ -132,6 +132,8 @@ class Internship(TimeStampedModel, SEOModel):
         db_index=True,
     )
     is_featured = models.BooleanField(default=False, db_index=True)
+    view_count = models.PositiveIntegerField(default=0, editable=False)
+    application_clicks = models.PositiveIntegerField(default=0, editable=False)
 
     objects = InternshipQuerySet.as_manager()
 

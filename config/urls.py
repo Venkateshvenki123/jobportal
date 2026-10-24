@@ -28,6 +28,7 @@ urlpatterns = [
         name='portal-admin',
     ),
     path('jobs/', include('jobs.urls')),
+    path('internships/', include('internships.urls')),
     path('', include('core.urls')),
 ]
 
