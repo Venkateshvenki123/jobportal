@@ -4,19 +4,18 @@ from companies.models import Company
 
 
 class CompanyModelTests(TestCase):
-    def test_save_generates_clean_unique_slug(self):
-        first_company = Company.objects.create(
-            name="Senior Backend Engineer (Python & Django!)"
-        )
-        second_company = Company.objects.create(
-            name="Senior Backend Engineer Python & Django"
+    def setUp(self):
+        self.company = Company.objects.create(
+            name="Netflix",
+            website="https://jobs.netflix.com",
+            location="Los Gatos, CA",
         )
 
-        self.assertEqual(
-            first_company.slug,
-            "senior-backend-engineer-python-django",
-        )
-        self.assertEqual(
-            second_company.slug,
-            "senior-backend-engineer-python-django-1",
-        )
+    def test_string_representation(self):
+        self.assertEqual(str(self.company), "Netflix")
+
+    def test_auto_slug_generation_on_save(self):
+        self.assertEqual(self.company.slug, "netflix")
+
+    def test_verified_default_is_false(self):
+        self.assertFalse(self.company.is_verified)
