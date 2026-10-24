@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+
+{% block meta_title %}{{ section_title }} | CareerPortal Resources{% endblock %}
+{% block meta_description %}Browse {{ section_title|lower }} and practical guides for your career.{% endblock %}
+
+{% block content %}
+<header class="bg-slate-900 py-10 text-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'resources:hub' %}" class="text-xs font-bold text-indigo-400 hover:underline">&larr; Back to Resource Hub</a>
+        <h1 class="mt-2 text-3xl font-extrabold tracking-tight">{{ section_title }}</h1>
+        <p class="mt-2 text-sm text-slate-400">Showing <strong class="text-white">{{ total_count }}</strong> published resources.</p>
+    </div>
+</header>
+
+<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <aside class="lg:col-span-1">
+            <form method="get" action="{% url 'resources:section_list' section %}" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4"><h2 class="text-base font-bold text-slate-900">Search Section</h2><a href="{% url 'resources:section_list' section %}" class="text-xs font-semibold text-indigo-600 hover:underline">Reset</a></div>
+                <div><label for="resource-query" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Search</label><input id="resource-query" type="search" name="q" value="{{ search_query }}" placeholder="Keywords, topics..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></div>
+                <div><label for="resource-category" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Category</label><select id="resource-category" name="category" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"><option value="">All Categories</option>{% for category in categories %}<option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select></div>
+                <button type="submit" class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-indigo-700">Filter Resources</button>
+            </form>
+        </aside>
+        <main class="lg:col-span-3">
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                {% for article in articles %}{% include "components/_article_card.html" with article=article %}{% empty %}
+                <div class="col-span-full rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center"><h2 class="text-lg font-bold text-slate-800">No resources found</h2><p class="mt-1 text-sm text-slate-500">Try clearing your search or category filters.</p></div>
+                {% endfor %}
+            </div>
+            {% if articles.has_other_pages %}
+            <nav class="mt-10 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Resource pages">
+                <div>{% if articles.has_previous %}<a href="?{% url_replace page=articles.previous_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">&larr; Previous</a>{% endif %}</div>
+                <p class="text-xs text-slate-500">Page <strong class="text-slate-900">{{ articles.number }}</strong> of <strong class="text-slate-900">{{ articles.paginator.num_pages }}</strong></p>
+                <div>{% if articles.has_next %}<a href="?{% url_replace page=articles.next_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Next &rarr;</a>{% endif %}</div>
+            </nav>
+            {% endif %}
+        </main>
+    </div>
+</div>
+{% endblock %}

@@ -1,3 +1,163 @@
-from django.shortcuts import render
+import re
+from decimal import Decimal, InvalidOperation
 
-# Create your views here.
+from django.core.paginator import Paginator
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.html import strip_tags
+
+from .models import Course, CourseCategory
+
+
+def course_list_view(request):
+    """Search and filter published courses by price, level, and certification."""
+    query = request.GET.get("q", "").strip()
+    category_slug = request.GET.get("category", "").strip()
+    price_type = request.GET.get("price_type", "").strip().casefold()
+    level = request.GET.get("level", "").strip().casefold()
+    certificate = request.GET.get("certificate", "").strip().lower()
+    featured = request.GET.get("featured", "").strip().lower()
+
+    queryset = (
+        Course.objects.active()
+        .select_related("category")
+        .order_by("-created_at", "-pk")
+    )
+    if query:
+        queryset = queryset.filter(
+            Q(title__icontains=query)
+            | Q(skills_covered__icontains=query)
+            | Q(provider__icontains=query)
+            | Q(description__icontains=query)
+        )
+    if category_slug:
+        queryset = queryset.filter(category__slug=category_slug)
+
+    price_types = {
+        value.casefold(): value for value, _label in Course.PricingType.choices
+    }
+    if price_type in price_types:
+        queryset = queryset.filter(pricing_type=price_types[price_type])
+
+    levels = {
+        value.casefold(): value for value, _label in Course.DifficultyLevel.choices
+    }
+    if level in levels:
+        queryset = queryset.filter(level=levels[level])
+    if certificate in {"true", "1", "yes"}:
+        queryset = queryset.filter(certificate_available=True)
+    if featured in {"true", "1", "yes"}:
+        queryset = queryset.filter(is_featured=True)
+
+    paginator = Paginator(queryset, 9)
+    courses_page = paginator.get_page(request.GET.get("page"))
+    return render(
+        request,
+        "courses/course_list.html",
+        {
+            "courses": courses_page,
+            "categories": CourseCategory.objects.order_by("name"),
+            "total_count": paginator.count,
+            "levels": Course.DifficultyLevel.choices,
+            "search_query": query,
+            "selected_category": category_slug,
+            "selected_price_type": price_type,
+            "selected_level": level,
+            "selected_certificate": certificate,
+            "selected_featured": featured,
+            "is_certificate_checked": certificate in {"true", "1", "yes"},
+            "is_featured_checked": featured in {"true", "1", "yes"},
+        },
+    )
+
+
+def _numeric_course_price(course):
+    """Return a numeric price for structured data when the stored price has one."""
+    match = re.search(r"\d[\d,]*(?:\.\d{1,2})?", course.price_text)
+    if not match:
+        return None
+    try:
+        return str(Decimal(match.group().replace(",", "")))
+    except InvalidOperation:
+        return None
+
+
+def course_detail_view(request, slug):
+    """Render a published course and its structured educational metadata."""
+    course = get_object_or_404(
+        Course.objects.active().select_related("category"),
+        slug=slug,
+    )
+    Course.objects.filter(pk=course.pk).update(view_count=F("view_count") + 1)
+    course.refresh_from_db(fields=["view_count"])
+
+    related_courses = (
+        Course.objects.active()
+        .filter(category=course.category)
+        .exclude(pk=course.pk)
+        .select_related("category")
+        .order_by("-created_at")[:3]
+    )
+    skills_list = [
+        skill.strip() for skill in course.skills_covered.split(",") if skill.strip()
+    ]
+    course_schema = {
+        "@context": "https://schema.org",
+        "@type": "Course",
+        "name": course.title,
+        "description": strip_tags(course.description),
+        "provider": {
+            "@type": "Organization",
+            "name": course.provider,
+            "sameAs": course.course_url,
+        },
+        "educationalLevel": course.level,
+        "offers": {
+            "@type": "Offer",
+            "category": (
+                "Free"
+                if course.pricing_type == Course.PricingType.FREE
+                else "Paid"
+            ),
+        },
+    }
+    if course.pricing_type == Course.PricingType.FREE:
+        course_schema["offers"]["price"] = "0"
+        course_schema["offers"]["priceCurrency"] = "INR"
+    else:
+        price = _numeric_course_price(course)
+        if price is not None:
+            course_schema["offers"]["price"] = price
+            if "₹" in course.price_text or "INR" in course.price_text.upper():
+                course_schema["offers"]["priceCurrency"] = "INR"
+            elif "$" in course.price_text or "USD" in course.price_text.upper():
+                course_schema["offers"]["priceCurrency"] = "USD"
+            elif "€" in course.price_text or "EUR" in course.price_text.upper():
+                course_schema["offers"]["priceCurrency"] = "EUR"
+
+    return render(
+        request,
+        "courses/course_detail.html",
+        {
+            "course": course,
+            "related_courses": related_courses,
+            "skills_list": skills_list,
+            "course_schema": course_schema,
+        },
+    )
+
+
+def course_enroll_redirect(request, slug):
+    """Record enrollment clicks and redirect to the course's configured URL."""
+    course = get_object_or_404(
+        Course.objects.only("pk", "slug", "status", "course_url"),
+        slug=slug,
+        status=Course.Status.PUBLISHED,
+    )
+    if not course.course_url:
+        return redirect("courses:course_detail", slug=slug)
+
+    Course.objects.filter(pk=course.pk).update(
+        enrollment_clicks=F("enrollment_clicks") + 1
+    )
+    return redirect(course.course_url)

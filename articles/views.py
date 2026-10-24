@@ -1,3 +1,134 @@
-from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.db.models import F, Q
+from django.shortcuts import get_object_or_404, render
+from django.utils.html import strip_tags
 
-# Create your views here.
+from .models import CareerArticle, ResourceCategory
+
+
+SECTION_TYPES = {
+    "interview": CareerArticle.ResourceType.INTERVIEW_QUESTIONS,
+    "resume": CareerArticle.ResourceType.RESUME_GUIDE,
+    "guide": CareerArticle.ResourceType.CAREER_GUIDE,
+    "roadmap": CareerArticle.ResourceType.SKILL_ROADMAP,
+}
+
+SECTION_TITLES = {
+    "interview": "Technical & HR Interview Question Banks",
+    "resume": "ATS Resume Building & Cover Letter Guides",
+    "guide": "Career Transition & Job Search Playbooks",
+    "roadmap": "Step-by-Step Technical Skill Roadmaps",
+}
+
+
+def resource_hub_view(request):
+    """Organize the latest published resources into four career pillars."""
+    articles = CareerArticle.objects.published().select_related("category")
+    context = {
+        "interview_questions": articles.filter(
+            resource_type=CareerArticle.ResourceType.INTERVIEW_QUESTIONS
+        )[:4],
+        "resume_guides": articles.filter(
+            resource_type=CareerArticle.ResourceType.RESUME_GUIDE
+        )[:4],
+        "career_guides": articles.filter(
+            resource_type=CareerArticle.ResourceType.CAREER_GUIDE
+        )[:4],
+        "roadmaps": articles.filter(
+            resource_type=CareerArticle.ResourceType.SKILL_ROADMAP
+        )[:4],
+        "featured_articles": articles.filter(is_featured=True)[:3],
+    }
+    return render(request, "resources/hub.html", context)
+
+
+def resource_section_view(request, section):
+    """List published articles in a resource pillar with search and pagination."""
+    resource_type = SECTION_TYPES.get(section)
+    if resource_type is None:
+        section = "guide"
+        resource_type = SECTION_TYPES[section]
+
+    query = request.GET.get("q", "").strip()
+    category_slug = request.GET.get("category", "").strip()
+    queryset = (
+        CareerArticle.objects.published()
+        .filter(resource_type=resource_type)
+        .select_related("category")
+    )
+    if query:
+        queryset = queryset.filter(
+            Q(title__icontains=query)
+            | Q(content__icontains=query)
+            | Q(summary__icontains=query)
+            | Q(seo_description__icontains=query)
+        )
+    if category_slug:
+        queryset = queryset.filter(category__slug=category_slug)
+
+    paginator = Paginator(queryset, 8)
+    articles_page = paginator.get_page(request.GET.get("page"))
+    return render(
+        request,
+        "resources/section_list.html",
+        {
+            "section": section,
+            "section_title": SECTION_TITLES[section],
+            "articles": articles_page,
+            "categories": ResourceCategory.objects.order_by("name"),
+            "total_count": paginator.count,
+            "search_query": query,
+            "selected_category": category_slug,
+        },
+    )
+
+
+def resource_detail_view(request, slug):
+    """Render a published resource with reading metadata and TechArticle JSON-LD."""
+    article = get_object_or_404(
+        CareerArticle.objects.published().select_related("category"),
+        slug=slug,
+    )
+    CareerArticle.objects.filter(pk=article.pk).update(
+        view_count=F("view_count") + 1
+    )
+    article.refresh_from_db(fields=["view_count"])
+
+    related_articles = (
+        CareerArticle.objects.published()
+        .filter(resource_type=article.resource_type)
+        .exclude(pk=article.pk)
+        .select_related("category")[:3]
+    )
+    section_slug = next(
+        key for key, resource_type in SECTION_TYPES.items()
+        if resource_type == article.resource_type
+    )
+    article_schema = {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": article.title,
+        "description": strip_tags(article.seo_description or article.summary),
+        "datePublished": article.published_at.isoformat(),
+        "dateModified": article.updated_at.isoformat(),
+        "author": {
+            "@type": "Organization",
+            "name": "CareerPortal Editorial Team",
+        },
+        "publisher": {"@type": "Organization", "name": "CareerPortal"},
+        "mainEntityOfPage": request.build_absolute_uri(),
+    }
+    if article.featured_image:
+        article_schema["image"] = request.build_absolute_uri(
+            article.featured_image.url
+        )
+    return render(
+        request,
+        "resources/article_detail.html",
+        {
+            "article": article,
+            "related_articles": related_articles,
+            "article_schema": article_schema,
+            "section_slug": section_slug,
+        },
+    )

@@ -9,12 +9,12 @@
             <span class="text-slate-400">{{ article.reading_time_minutes }} min read</span>
         </div>
         <h2 class="line-clamp-2 text-base font-bold text-slate-900 hover:text-indigo-600">
-            <a href="/career-resources/?q={{ article.title|urlencode }}">{{ article.title }}</a>
+            <a href="{% url 'resources:article_detail' article.slug %}">{{ article.title }}</a>
         </h2>
         <p class="mt-2 line-clamp-3 text-xs text-slate-500">{{ article.summary }}</p>
     </div>
     <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
         <span class="text-slate-400">Updated {{ article.updated_at|date:"M Y" }}</span>
-        <a href="/career-resources/?q={{ article.title|urlencode }}" class="font-semibold text-indigo-600 hover:text-indigo-800">Read Guide &rarr;</a>
+        <a href="{% url 'resources:article_detail' article.slug %}" class="font-semibold text-indigo-600 hover:text-indigo-800">Read Guide &rarr;</a>
     </div>
 </article>

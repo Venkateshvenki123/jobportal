@@ -29,6 +29,8 @@ urlpatterns = [
     ),
     path('jobs/', include('jobs.urls')),
     path('internships/', include('internships.urls')),
+    path('courses/', include('courses.urls')),
+    path('career-resources/', include('articles.urls')),
     path('', include('core.urls')),
 ]
 

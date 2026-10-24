@@ -113,6 +113,7 @@ class CareerArticle(TimeStampedModel, SEOModel):
         db_index=True,
     )
     is_featured = models.BooleanField(default=False, db_index=True)
+    view_count = models.PositiveIntegerField(default=0, editable=False)
     published_at = models.DateTimeField(default=timezone.now)
 
     objects = CareerArticleQuerySet.as_manager()

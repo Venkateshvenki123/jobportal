@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load portal_tags %}
+
+{% block meta_title %}{{ article.seo_title|default:article.title }} | CareerPortal{% endblock %}
+{% block meta_description %}{{ article.seo_description|default:article.summary|striptags|truncatewords:25 }}{% endblock %}
+{% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.seo_description|default:article.summary|striptags|truncatewords:25 }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if article.featured_image %}{{ request.build_absolute_uri }}{{ article.featured_image.url }}{% else %}https://dummyimage.com/1200x630/4f46e5/ffffff&amp;text=CareerPortal+Resources{% endif %}{% endblock %}
+
+{% block schema_markup %}{% json_ld article_schema %}{% endblock %}
+
+{% block content %}
+<nav class="border-b border-slate-200 bg-white py-3" aria-label="Breadcrumb">
+    <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+            <li><a href="/" class="hover:text-indigo-600">Home</a></li><li aria-hidden="true">/</li>
+            <li><a href="{% url 'resources:hub' %}" class="hover:text-indigo-600">Career Resources</a></li><li aria-hidden="true">/</li>
+            <li><a href="{% url 'resources:section_list' section_slug %}" class="hover:text-indigo-600">{{ article.get_resource_type_display }}</a></li><li aria-hidden="true">/</li>
+            <li class="truncate font-medium text-slate-800" aria-current="page">{{ article.title }}</li>
+        </ol>
+    </div>
+</nav>
+<article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <header class="mb-8">
+        <div class="mb-3 flex flex-wrap items-center gap-3 text-xs font-semibold uppercase text-indigo-600">
+            <span class="rounded-md border border-indigo-100 bg-indigo-50 px-2.5 py-1">{{ article.get_resource_type_display }}</span>
+            <span class="text-slate-500">{{ article.reading_time_minutes }} min read</span>
+            <span class="text-slate-500">Updated {{ article.updated_at|date:"M d, Y" }}</span>
+        </div>
+        <h1 class="text-3xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">{{ article.title }}</h1>
+        {% if article.summary %}<p class="mt-4 text-lg leading-relaxed text-slate-600">{{ article.summary }}</p>{% endif %}
+    </header>
+    {% if article.featured_image %}<div class="mb-10"><img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="h-80 w-full rounded-2xl border border-slate-200 object-cover shadow-sm"></div>{% endif %}
+    <div class="prose prose-indigo max-w-none whitespace-pre-line border-b border-slate-200 pb-12 text-slate-800">{{ article.content|linebreaksbr }}</div>
+    {% if related_articles %}
+    <section class="mt-12">
+        <h2 class="mb-6 text-xl font-bold text-slate-900">Continue Reading: {{ article.get_resource_type_display }}</h2>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-3">{% for related in related_articles %}{% include "components/_article_card.html" with article=related %}{% endfor %}</div>
+    </section>
+    {% endif %}
+</article>
+{% endblock %}
