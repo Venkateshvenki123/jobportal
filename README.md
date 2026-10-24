@@ -195,6 +195,61 @@ python manage.py createsuperuser
 stored in the repository or environment configuration. Do not run it as part
 of the build script.
 
+## Hosting Platform Fit
+
+This project is configured for a conventional, long-running Django deployment:
+Gunicorn serves `config.wsgi:application`, `build.sh` installs dependencies,
+collects static files, applies migrations, and creates the database cache
+table. Production media is stored in Cloudinary, while PostgreSQL and the
+database-backed cache are external persistent services. Render is the
+documented target; Railway can also run this architecture, but requires its
+own service and environment configuration.
+
+Vercel is **technically capable of running Django**: its [Python runtime
+supports WSGI and ASGI applications](https://vercel.com/docs/functions/runtimes/python),
+and it has a [Django deployment
+guide](https://vercel.com/docs/frameworks/full-stack/django). However, those
+applications run as Vercel Functions rather than as the persistent Gunicorn
+service configured here. Moving this project to Vercel would require adapting
+and validating the entry point, build/deployment flow, static file delivery,
+database connection strategy, cache setup, and operational commands; this
+repository currently has no Vercel-specific deployment configuration.
+
+Keep these trade-offs in mind before choosing a serverless deployment:
+
+- **Admin and management commands:** Vercel does not provide the same
+  always-available service shell documented above. Migrations, category
+  seeding, and administrator creation can still be run from a trusted local or
+  CI environment with secure production database access; do not expose an
+  unauthenticated command endpoint or run database migrations independently
+  for every preview deployment.
+- **Database connections:** Function concurrency and instance reuse do not
+  translate into a fixed one-function-per-visitor or one-connection-per-request
+  ratio. Nevertheless, scaling web functions can exceed a PostgreSQL
+  connection limit if application connections are not bounded. This project's
+  production configuration uses persistent Django connections
+  (`CONN_MAX_AGE=600`); a Vercel migration must explicitly test connection
+  counts and may need a provider-supported pooler and adjusted connection
+  lifetime.
+- **Execution and filesystem:** Vercel functions have plan- and
+  configuration-dependent execution limits and can have cold-start latency;
+  the fixed 10–15 second limit in older deployment advice is not generally
+  accurate. Function filesystems are not durable storage. Cloudinary already
+  provides persistent media for this project, but static asset routing and
+  collection still need a platform-appropriate configuration.
+- **Netlify:** Netlify Functions are request/event handlers, not a
+  long-running Gunicorn service. Netlify can host static frontends and
+  serverless functions, but this repository has no Netlify adapter or
+  deployment configuration for its full Django application. Treat it as
+  unsuitable for the current deployment without a deliberate serverless
+  adaptation; do not rely on the blanket claim that Netlify only serves static
+  files.
+
+For this repository's current operational model—including a Django admin,
+management commands, PostgreSQL, and a persistent web process—Render remains
+the recommended and documented choice. Reassess platform limits and plans
+against their current official documentation before migrating.
+
 ## Testing and QA
 
 Run the complete automated regression suite and Django configuration checks
