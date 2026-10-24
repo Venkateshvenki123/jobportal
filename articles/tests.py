@@ -43,6 +43,14 @@ class CareerArticleTests(TestCase):
             **{**self.article_attributes, "title": "ATS Resume Guide"},
             resource_type=CareerArticle.ResourceType.RESUME_GUIDE,
         )
+        published_career_guide = CareerArticle.objects.create(
+            **{**self.article_attributes, "title": "LinkedIn Profile Guide"},
+            resource_type=CareerArticle.ResourceType.CAREER_GUIDE,
+        )
+        published_roadmap = CareerArticle.objects.create(
+            **{**self.article_attributes, "title": "DevOps Engineer Roadmap"},
+            resource_type=CareerArticle.ResourceType.SKILL_ROADMAP,
+        )
         draft_interview = CareerArticle.objects.create(
             **{**self.article_attributes, "title": "Draft Interview Guide"},
             resource_type=CareerArticle.ResourceType.INTERVIEW_QUESTIONS,
@@ -56,6 +64,14 @@ class CareerArticleTests(TestCase):
         self.assertEqual(
             list(CareerArticle.objects.resume_guides()),
             [published_resume],
+        )
+        self.assertEqual(
+            list(CareerArticle.objects.career_guides()),
+            [published_career_guide],
+        )
+        self.assertEqual(
+            list(CareerArticle.objects.skill_roadmaps()),
+            [published_roadmap],
         )
         self.assertEqual(list(CareerArticle.objects.featured()), [published_interview])
         self.assertNotIn(draft_interview, CareerArticle.objects.published())
