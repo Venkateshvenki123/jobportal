@@ -25,7 +25,7 @@ DJANGO_APPS = [
 ]
 
 THIRD_PARTY_APPS = []
-LOCAL_APPS = ["core", "companies", "jobs", "internships"]
+LOCAL_APPS = ["core", "companies", "jobs", "internships", "courses"]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 MIDDLEWARE = [
