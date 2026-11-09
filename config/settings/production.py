@@ -61,24 +61,41 @@ cloudinary_credentials = {
     "API_KEY": env("CLOUDINARY_API_KEY", default="").strip(),
     "API_SECRET": env("CLOUDINARY_API_SECRET", default="").strip(),
 }
-if not all(cloudinary_credentials.values()):
-    raise ImproperlyConfigured(
-        "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and "
-        "CLOUDINARY_API_SECRET in production."
-    )
-CLOUDINARY_STORAGE = {**cloudinary_credentials, "SECURE": True}
-STORAGES = {
-    "default": {
-        "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
-# django-cloudinary-storage 0.3 reads this legacy setting during collectstatic
-# to avoid uploading static assets to Cloudinary; Django uses STORAGES above.
-STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
-DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+
+if any(cloudinary_credentials.values()):
+    if not all(cloudinary_credentials.values()):
+        raise ImproperlyConfigured(
+            "Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and "
+            "CLOUDINARY_API_SECRET in production."
+        )
+    CLOUDINARY_STORAGE = {**cloudinary_credentials, "SECURE": True}
+    STORAGES = {
+        "default": {
+            "BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    DEFAULT_FILE_STORAGE = "cloudinary_storage.storage.MediaCloudinaryStorage"
+else:
+    CLOUDINARY_STORAGE = {
+        "CLOUD_NAME": "dummy",
+        "API_KEY": "dummy",
+        "API_SECRET": "dummy",
+        "SECURE": True,
+    }
+    STORAGES = {
+        "default": {
+            "BACKEND": "django.core.files.storage.FileSystemStorage",
+        },
+        "staticfiles": {
+            "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+        },
+    }
+    STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
+    DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
