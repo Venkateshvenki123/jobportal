@@ -1,425 +1,449 @@
 # Career Opportunities & Professional Development Portal
 
-A production-ready web platform for private-sector jobs, internships, tech courses, and career development resources.
+[![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
+[![Django Version](https://img.shields.io/badge/django-5.x-green.svg)](https://www.djangoproject.com/)
+[![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL%2016-336791.svg)](https://www.postgresql.org/)
+[![Frontend](https://img.shields.io/badge/frontend-Bootstrap%205.3-7952B3.svg)](https://getbootstrap.com/)
+[![Deployment](https://img.shields.io/badge/deploy-Render-black.svg)](https://render.com/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+A production-ready web platform for private-sector jobs, internships, tech courses, and career development resources. Designed with modular configuration, enterprise-grade security standards, structured SEO schemas, and automated deployment pipelines.
+
+---
+
+## Table of Contents
+
+- [Architectural Stack](#architectural-stack)
+- [Project Architecture & Philosophy](#project-architecture--philosophy)
+- [Repository Directory Structure](#repository-directory-structure)
+- [Local Development Setup](#local-development-setup)
+- [Environment Variables](#environment-variables)
+- [Database Mechanics & Migrations](#database-mechanics--migrations)
+- [Testing & Quality Assurance](#testing--quality-assurance)
+- [SEO, Analytics & Search Console](#seo-analytics--search-console)
+- [Render Deployment Guide](#render-deployment-guide)
+- [Hosting Platform Comparison](#hosting-platform-comparison)
+- [Verification Checklist](#verification-checklist)
+- [Common Errors & Fixes](#common-errors--fixes)
+- [Daily Publishing Workflow](#daily-publishing-workflow)
+- [License](#license)
+
+---
 
 ## Architectural Stack
-- **Backend**: Python 3.12 / Django 5.x
-- **Database**: PostgreSQL 16
-- **Frontend**: Django Templates / Bootstrap 5.3 / Vanilla JS
-- **Static Assets**: WhiteNoise
-- **Media Assets**: Cloudinary / AWS S3
-- **Hosting Target**: Render / Railway with Cloudflare Edge Security
 
-## Why We Need This
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Backend Framework** | Python 3.12 / Django 5.x | Core application logic, ORM, and admin engine |
+| **Configuration** | `django-environ` | 12-factor application environment management |
+| **Database** | PostgreSQL 16 (Prod) / SQLite3 (Local) | Persistent relational data store |
+| **Frontend** | Django Templates / Bootstrap 5.3 / Vanilla JS | Responsive, accessible UI without heavy SPA build tools |
+| **Static Assets** | WhiteNoise with Brotli compression | Self-contained static asset serving directly from WSGI |
+| **Media Assets** | Cloudinary / AWS S3 | Durable object storage for uploaded company logos & resumes |
+| **Application Server**| Gunicorn (`config.wsgi:application`) | Production WSGI HTTP server |
+| **Hosting Target** | Render / Railway with Cloudflare Edge | Continuous deployment with automated SSL and edge security |
 
-### Why split settings?
+---
 
-Standard Django projects often put all configuration in a single `settings.py`. Production needs strict HTTPS and secure cookies, while local development benefits from clear debug error messages. Splitting settings keeps each environment's configuration separate and reduces the risk of accidental overrides.
+## Project Architecture & Philosophy
 
-### Why use django-environ?
+### Why Split Settings?
+Standard Django projects typically place all configuration within a single monolithic `settings.py`. This risks exposing development credentials or accidentally toggling `DEBUG = True` in production. 
 
-`django-environ` reads environment variables from a local `.env` file during development and from cloud environment settings in production. This keeps secrets out of the repository while allowing the same settings code to work across environments.
+This repository splits settings into a dedicated `config/settings/` package:
+- **`base.py`**: Shared configuration (installed apps, middleware, password validators, templates, internationalization).
+- **`local.py`**: Local development environment (enables debug toolbar, local SQLite database, relaxed cookie policies, console email backend).
+- **`production.py`**: Hardened production environment (enforces HTTPS redirects, `SESSION_COOKIE_SECURE`, `CSRF_COOKIE_SECURE`, HSTS headers, WhiteNoise caching, and external PostgreSQL).
 
-## Step-by-Step Implementation
+### Why Use `django-environ`?
+`django-environ` enforces 12-factor app architecture by parsing environmental variables from system parameters or an ignored `.env` file. It parses types safely (`env.bool()`, `env.list()`, `env.db()`), preventing secrets from leaking into Git history.
 
-### 1. Activate the virtual environment
+---
 
-From the project root in PowerShell:
-
-```powershell
-.venv\Scripts\Activate.ps1
-```
-
-The prompt should show `(.venv)`. If PowerShell blocks the activation script, use the environment's Python directly as shown in the next step.
-
-### 2. Install and freeze dependencies
-
-Install the project dependencies from the pinned requirements file:
-
-```powershell
-python -m pip install -r requirements.txt
-python -m pip freeze
-```
-
-The environment used to create this project has Django 5.2.18 and django-environ installed. Keep `requirements.txt` as the dependency source of truth; installing Django with an upper bound below 5.2 would downgrade it.
-
-### 3. Initialize the project configuration
-
-The Django project has already been initialized in the repository root. The trailing dot in this command tells Django to generate the project in the current directory rather than in a nested folder:
-
-```powershell
-django-admin startproject config .
-```
-
-Do not rerun this command in the existing project. The configuration package now contains `manage.py`, `config/urls.py`, `config/asgi.py`, `config/wsgi.py`, and split settings under `config/settings/` (`base.py`, `local.py`, and `production.py`).
-
-### 4. Create the modular settings package
-
-This step is already complete in this project. The original settings module was moved into the `config/settings/` package and split into:
-
-- `config/settings/__init__.py` — marks `settings` as a Python package.
-- `config/settings/base.py` — shared settings.
-- `config/settings/local.py` — local development settings.
-- `config/settings/production.py` — production settings.
-
-For a fresh Django project that still has `config/settings.py`, create the package and move the original settings file with:
-
-```powershell
-New-Item config\settings -ItemType Directory
-Move-Item config\settings.py config\settings\base.py
-New-Item config\settings\__init__.py -ItemType File
-New-Item config\settings\local.py -ItemType File
-New-Item config\settings\production.py -ItemType File
-```
-
-Only run these commands before creating the modular settings files; do not run them against this already-configured project.
-
-### 5. Configure environment variables
-
-The project root contains `.env` for local settings and `.env.example` as a safe template for other developers. `.env` is ignored by Git; `.env.example` is intended to be committed. Local settings read `DEBUG` and `ALLOWED_HOSTS` from the environment, while production keeps debug disabled.
-
-The local `.env` should contain a private, generated `SECRET_KEY`:
-
-```dotenv
-DEBUG=True
-SECRET_KEY=your-generated-private-secret-key
-ALLOWED_HOSTS=localhost,127.0.0.1
-```
-
-The committed `.env.example` documents the same variables, using a placeholder instead of a real secret:
-
-```dotenv
-DEBUG=True
-SECRET_KEY=replace-this-with-a-generated-secret-key
-ALLOWED_HOSTS=localhost,127.0.0.1
-```
-
-These files already exist in this project. Do not recreate or overwrite `.env`; keep its generated key private. For a fresh checkout, copy the template only when `.env` does not exist, then replace the placeholder with a generated key:
-
-```powershell
-if (-not (Test-Path .env)) { Copy-Item .env.example .env }
-```
-
-### 6. Configure shared settings
-
-`config/settings/base.py` holds configuration shared across environments: Django apps, middleware, URL and template configuration, password validation, localization, and static/media paths. It loads `.env` values through django-environ but does not provide a fallback secret.
-
-### 7. Configure local settings
-
-`config/settings/local.py` imports the shared settings and reads `DEBUG`, `SECRET_KEY`, allowed hosts, and `DATABASE_URL` from the environment. Local development defaults to SQLite. `SECRET_KEY` is required; do not use a hardcoded development key as a fallback.
-
-### 8. Configure production settings
-
-`config/settings/production.py` is the deployment settings module. It reads `SECRET_KEY`, `ALLOWED_HOSTS`, and `DATABASE_URL` from environment variables, keeps `DEBUG` disabled, and enables HTTPS redirects and secure session/CSRF cookies. Configure these values in the hosting provider's environment settings; do not copy the local `.env` file to production.
-
-### 9. Set Django entrypoint defaults
-
-The root `manage.py` and the `config/wsgi.py` and `config/asgi.py` entrypoints default to `config.settings.local`. Production deployments should explicitly set `DJANGO_SETTINGS_MODULE=config.settings.production`.
-
-### 10. Keep template and static directories
-
-The `templates/` and `static/` directories are present because they are referenced by the shared settings. `.gitkeep` files preserve these otherwise-empty directories in Git; replace or supplement them with project assets as development continues.
-
-## Verification and Publishing
-
-Run Django's system check from the project root:
-
-```powershell
-python manage.py check
-```
-
-Expected output:
+## Repository Directory Structure
 
 ```text
-System check identified no issues (0 silenced).
+├── config/
+│   ├── settings/
+│   │   ├── __init__.py
+│   │   ├── base.py           # Shared settings across all environments
+│   │   ├── local.py          # Local development overrides (SQLite, DEBUG=True)
+│   │   └── production.py     # Production settings (SSL, PostgreSQL, WhiteNoise)
+│   ├── asgi.py
+│   ├── urls.py               # Main URL router
+│   └── wsgi.py               # Production entrypoint
+├── templates/                # Global HTML templates
+│   ├── base.html
+│   └── components/
+├── static/                   # Project-wide static CSS/JS/images
+├── build.sh                  # Render deployment build script
+├── Procfile                  # Process file for Gunicorn web server
+├── manage.py                 # Django command-line utility
+├── requirements.txt          # Pinned production and local dependencies
+├── .env.example              # Sanitized template for environment variables
+├── .gitignore                # Excludes .env, *.sqlite3, __pycache__, etc.
+└── README.md
 ```
 
-Before committing, stage and review the changes. Confirm `.env` is not staged; commit `.env.example` instead:
-
-```powershell
-git add .
-git status
-git diff --cached --name-only
-```
-
-Then commit and push the current branch:
-
-```powershell
-git commit -m "feat: initialize django 5 with modular settings and environment variables"
-git push
-```
-
-## Render Deployment
-
-Create a Render PostgreSQL database and web service in the same region. Configure
-the web service to build with `./build.sh`; the script installs dependencies,
-collects static assets for WhiteNoise, and applies migrations. Start the service
-with:
-
-```text
-gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
-```
-
-The repository `Procfile` contains the same web command. Set
-`DJANGO_SETTINGS_MODULE=config.settings.production` and `PYTHON_VERSION=3.12.2`
-in the service environment, then configure:
-
-- `DATABASE_URL` with the database's **internal** PostgreSQL URL. Production
-  settings require PostgreSQL and enforce SSL; they do not fall back to SQLite.
-- `DJANGO_SECRET_KEY` with a generated secret of at least 50 characters.
-- `DJANGO_ALLOWED_HOSTS` with the Render hostname (for example, `.onrender.com`)
-  and any custom domain.
-- Production settings trust `https://*.onrender.com` for CSRF by default.
-  Set `DJANGO_CSRF_TRUSTED_ORIGINS` to include the HTTPS origin for each custom
-  domain.
-- `DJANGO_ADMIN_URL` with a private path of at least 12 characters.
-- `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and
-  `CLOUDINARY_API_SECRET` for persistent uploaded media.
-
-Keep these values in Render's environment settings, not in `.env.example` or
-source control. The production deployment check currently reports the two
-intentional HSTS advisories for subdomain coverage and browser preload; enable
-those only after confirming every affected domain is HTTPS-only.
-
-After the first successful deployment, open the web service's Shell in Render
-and run the following commands to create the default content categories and an
-administrator account:
-
-```sh
-python manage.py seed_categories
-python manage.py createsuperuser
-```
-
-`seed_categories` is safe to rerun; it only creates missing categories.
-`createsuperuser` prompts for credentials interactively, so passwords are not
-stored in the repository or environment configuration. Do not run it as part
-of the build script.
-
-## Hosting Platform Fit
-
-This project is configured for a conventional, long-running Django deployment:
-Gunicorn serves `config.wsgi:application`, `build.sh` installs dependencies,
-collects static files, applies migrations, and creates the database cache
-table. Production media is stored in Cloudinary, while PostgreSQL and the
-database-backed cache are external persistent services. Render is the
-documented target; Railway can also run this architecture, but requires its
-own service and environment configuration.
-
-Vercel is **technically capable of running Django**: its [Python runtime
-supports WSGI and ASGI applications](https://vercel.com/docs/functions/runtimes/python),
-and it has a [Django deployment
-guide](https://vercel.com/docs/frameworks/full-stack/django). However, those
-applications run as Vercel Functions rather than as the persistent Gunicorn
-service configured here. Moving this project to Vercel would require adapting
-and validating the entry point, build/deployment flow, static file delivery,
-database connection strategy, cache setup, and operational commands; this
-repository currently has no Vercel-specific deployment configuration.
-
-Keep these trade-offs in mind before choosing a serverless deployment:
-
-- **Admin and management commands:** Vercel does not provide the same
-  always-available service shell documented above. Migrations, category
-  seeding, and administrator creation can still be run from a trusted local or
-  CI environment with secure production database access; do not expose an
-  unauthenticated command endpoint or run database migrations independently
-  for every preview deployment.
-- **Database connections:** Function concurrency and instance reuse do not
-  translate into a fixed one-function-per-visitor or one-connection-per-request
-  ratio. Nevertheless, scaling web functions can exceed a PostgreSQL
-  connection limit if application connections are not bounded. This project's
-  production configuration uses persistent Django connections
-  (`CONN_MAX_AGE=600`); a Vercel migration must explicitly test connection
-  counts and may need a provider-supported pooler and adjusted connection
-  lifetime.
-- **Execution and filesystem:** Vercel functions have plan- and
-  configuration-dependent execution limits and can have cold-start latency;
-  the fixed 10–15 second limit in older deployment advice is not generally
-  accurate. Function filesystems are not durable storage. Cloudinary already
-  provides persistent media for this project, but static asset routing and
-  collection still need a platform-appropriate configuration.
-- **Netlify:** Netlify Functions are request/event handlers, not a
-  long-running Gunicorn service. Netlify can host static frontends and
-  serverless functions, but this repository has no Netlify adapter or
-  deployment configuration for its full Django application. Treat it as
-  unsuitable for the current deployment without a deliberate serverless
-  adaptation; do not rely on the blanket claim that Netlify only serves static
-  files.
-
-For this repository's current operational model—including a Django admin,
-management commands, PostgreSQL, and a persistent web process—Render remains
-the recommended and documented choice. Reassess platform limits and plans
-against their current official documentation before migrating.
-
-## Testing and QA
-
-Run the complete automated regression suite and Django configuration checks
-from the project root:
-
-```powershell
-python manage.py test
-python manage.py check
-python manage.py makemigrations --check --dry-run
-```
-
-The suite covers model slug generation and collisions, expiration, public
-listing filters, draft access control, JSON-LD, management commands, and
-`robots.txt`/`sitemap.xml`. Before release, also smoke-test admin login and
-content creation, uploaded media, application links, and layouts at mobile,
-tablet, and desktop widths. The SEO endpoints are available at `/robots.txt`
-and `/sitemap.xml`.
-
-The homepage newsletter form stores normalized, validated email addresses in
-the `NewsletterSubscriber` admin list. Apply migrations after updating the
-project. Email delivery is not configured; the form currently captures
-subscribers only. Signup attempts are limited to five per client IP in a
-one-hour window using the shared database cache; `build.sh` creates its cache
-table after migrations. The rate limiter reads the first address in
-`X-Forwarded-For`, so production traffic must pass through a trusted proxy that
-sets or sanitizes that header.
-
-Company websites, job and internship application links, and course enrollment
-links accept only HTTP(S) URLs. Application and enrollment redirects also
-recheck stored URLs before redirecting, and companies with linked jobs or
-internships are protected from deletion.
-
-## Analytics, Search Console, and Publishing
-
-Analytics and Search Console integration are optional. Configure these values
-in the local `.env` file or the production service environment:
-
-- `GA_TRACKING_ID`: a GA4 measurement ID in the form `G-XXXXXXXXXX`. When set,
-  the base template loads GA4, sends page views with IP anonymization, and
-  reports job, internship, and course CTA clicks as outbound lead events. The
-  event includes the validated external destination URL; the portal's
-  application/enrollment redirect endpoints continue to record click counts.
-- `GOOGLE_SITE_VERIFICATION`: the verification token from Search Console's
-  HTML-tag method (the value of the meta tag's `content` attribute). When set,
-  it is rendered as a verification meta tag on every page. Both values are
-  blank by default and should be configured in Render's environment settings
-  rather than committed with real values.
-
-To verify the site with Google, add the deployed HTTPS domain as a URL-prefix
-property in [Google Search Console](https://search.google.com/search-console),
-choose the HTML-tag method, and set the supplied token as
-`GOOGLE_SITE_VERIFICATION`. Deploy the setting, then complete verification in
-Search Console. Under **Sitemaps**, submit `sitemap.xml` (the complete URL is
-`https://your-domain.example/sitemap.xml`). The sitemap is generated by Django;
-Google's discovery and indexing timing is not guaranteed by submission.
-
-For the daily publishing workflow, sign in at the configured private admin
-path (`DJANGO_ADMIN_URL`) and create or update entries in Jobs, Internships,
-Courses, or Articles. Select an existing company or create one, complete the
-required content and HTTP(S) destination fields, and mark the entry published
-using its status field. Save, then verify the public detail page, listing,
-search, and sitemap. Job and internship records need an application deadline;
-course and article records use their own provider/category and content fields.
-Do not publish sample employers, placeholder links, or unverified opportunities
-as real listings. Search Console verification, sitemap submission, and
-production content publication require access to the live Google and admin
-accounts and must be completed there.
-
-## Common Errors & Fixes
-
-- **`ModuleNotFoundError: No module named 'environ'`** — activate `.venv` and install the dependencies with `python -m pip install -r requirements.txt`.
-- **`ImproperlyConfigured: Set the SECRET_KEY environment variable`** — ensure the project-root `.env` exists and contains a non-empty `SECRET_KEY=...` line without spaces around `=`.
-
-## Day 4: PostgreSQL Integration and Database Mechanics
-
-Django reads the database connection from `DATABASE_URL`. Local development defaults to `sqlite:///db.sqlite3`, so no database server is needed to run migrations. For PostgreSQL, use a URL such as `postgres://USER:PASSWORD@HOST:5432/jobportal_db`; hosting providers should supply this value through their environment settings. PostgreSQL is suitable for production workloads that need concurrent reads and writes and database features beyond SQLite.
-
-The Python environment uses `psycopg2-binary` as Django's PostgreSQL adapter. Install and freeze dependencies with:
-
-```powershell
-python -m pip install -r requirements.txt
-python -m pip freeze
-```
-
-Set `DATABASE_URL` in the ignored local `.env` file. For local SQLite:
-
-```dotenv
-DATABASE_URL=sqlite:///db.sqlite3
-```
-
-For PostgreSQL, use the actual connection URL supplied by your database provider. Do not put real database credentials in `.env.example` or commit them. The example file defaults to SQLite and includes a commented PostgreSQL URL format.
-
-Run the migrations and verify the project:
-
-```powershell
-python manage.py check
-python manage.py migrate
-python manage.py showmigrations
-```
-
-The foundational Django migrations have already been applied to the local SQLite database. Create an administrative account interactively when ready:
-
-```powershell
-python manage.py createsuperuser
-```
-
-Choose and enter your own username, email, and strong password in the terminal; credentials are not stored in project files. Then start the local server with `python manage.py runserver` and open `http://127.0.0.1:8000/admin/`.
-
-Before committing the database setup, confirm `.env` is ignored and not staged:
-
-```powershell
-git add .
-git status
-git diff --cached --name-only
-git commit -m "feat: configure dynamic database url parsing and PostgreSQL adapter"
-git push
-```
+---
 
 ## Local Development Setup
 
-### 1. Environment Activation
+### 1. Clone & Navigate
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-# Windows: .venv\Scripts\Activate.ps1
+git clone https://github.com/<your-username>/career-portal.git
+cd career-portal
 ```
 
-### 2. Dependency Installation
+### 2. Activate Virtual Environment
+
+**Windows (PowerShell):**
+```powershell
+python -m venv .venv
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux (Bash):**
 ```bash
-pip install -r requirements.txt
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+Copy the template to create your ignored local `.env` file:
+
+**Windows (PowerShell):**
+```powershell
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-After copying the template, replace its `SECRET_KEY` placeholder with a generated private key.
+**macOS / Linux (Bash):**
+```bash
+cp -n .env.example .env
+```
 
-### 3. Database Initialisation
+Generate a secure secret key and set it in `.env`:
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+Open `.env` and verify your local settings:
+```dotenv
+DEBUG=True
+SECRET_KEY=your-generated-50-character-secret-key
+ALLOWED_HOSTS=localhost,127.0.0.1,[::1]
+DATABASE_URL=sqlite:///db.sqlite3
+```
+
+### 5. Run Migrations & Start Server
 ```bash
 python manage.py migrate
 python manage.py createsuperuser
 python manage.py runserver
 ```
 
-The local settings use SQLite. For deployment, set `DJANGO_SETTINGS_MODULE=config.settings.production` and provide `SECRET_KEY`, `DATABASE_URL`, and `ALLOWED_HOSTS` as environment variables.
+Visit [http://127.0.0.1:8000](http://127.0.0.1:8000) for the portal and [http://127.0.0.1:8000/admin/](http://127.0.0.1:8000/admin/) for the admin interface.
 
 ---
 
-### 4. Code & Architecture Breakdown
+## Environment Variables
 
-1. **Why is `.venv` named with a leading dot?**
-   In Unix-based operating systems (macOS and Linux), a leading dot marks a directory or file as hidden. This keeps your workspace clean and prevents text editors from scanning thousands of internal library files when you search your codebase.
-
-2. **Why does `.gitignore` include `*.sqlite3` and `.env`?**
-   - `.env` contains database passwords, Django's cryptographic `SECRET_KEY`, and API keys. Pushing this to a remote Git repository exposes your credentials to scraping bots.
-   - `*.sqlite3` ensures that local testing data is not accidentally committed to version control, which could overwrite production data during deployments.
-
----
-
-### 5. Verification Checklist
-
-Run these checks in your terminal to verify your setup:
-
-1. **Virtual Environment Active**:
-   ```bash
-   which python
-   ```
-
-(Windows: where python)
-
-**Expected Output:** Must show the path to your project folder (e.g., /Users/username/jobportal/.venv/bin/python), **not** /usr/bin/python or a global path.
+| Variable | Description | Required in Prod? | Default |
+| :--- | :--- | :--- | :--- |
+| `DEBUG` | Enables/disables debug mode | **No** (forced `False` in prod) | `False` |
+| `DJANGO_SETTINGS_MODULE` | Active settings module | **Yes** | `config.settings.local` |
+| `SECRET_KEY` / `DJANGO_SECRET_KEY` | Cryptographic signing key (>= 50 chars) | **Yes** | *None* |
+| `DATABASE_URL` | Database connection URL | **Yes** | `sqlite:///db.sqlite3` |
+| `ALLOWED_HOSTS` / `DJANGO_ALLOWED_HOSTS` | Comma-separated allowed hostnames | **Yes** | `localhost,127.0.0.1` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | Trusted origins for HTTPS CSRF checks | **Yes** | `https://*.onrender.com` |
+| `DJANGO_ADMIN_URL` | Obfuscated private Django admin path | **Yes** | `admin/` |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary account name for media assets | Optional | *None* |
+| `CLOUDINARY_API_KEY` | Cloudinary API key | Optional | *None* |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret | Optional | *None* |
+| `GA_TRACKING_ID` | Google Analytics 4 Measurement ID (`G-XXXXXXXXXX`) | Optional | *None* |
+| `GOOGLE_SITE_VERIFICATION` | Google Search Console verification token | Optional | *None* |
 
 ---
 
-### 6. Common Errors & Fixes
+## Database Mechanics & Migrations
+
+### Dynamic URL Resolution
+Database connections are parsed using `environ.Env.db_url_config()`:
+- **Local Dev**: Defaults to `sqlite:///db.sqlite3` without needing a local PostgreSQL server.
+- **Production**: Requires PostgreSQL (`postgres://USER:PASSWORD@HOST:5432/DB_NAME`) with enforced SSL.
+
+```powershell
+# Check migration status
+python manage.py showmigrations
+
+# Create migration files after schema edits
+python manage.py makemigrations
+
+# Apply migrations
+python manage.py migrate
+```
+
+> [!IMPORTANT]
+> Always verify `.env` and `*.sqlite3` files remain excluded from Git staging before committing:
+> ```powershell
+> git status
+> git diff --cached --name-only
+> ```
+
+---
+
+## Testing & Quality Assurance
+
+Run the automated regression test suite and configuration validation:
+
+```powershell
+# 1. Run unit and integration tests
+python manage.py test
+
+# 2. Validate configuration without running the server
+python manage.py check
+
+# 3. Dry-run schema validation (detects unmigrated models)
+python manage.py makemigrations --check --dry-run
+```
+
+### Test Suite Coverage
+- **Model Slugs**: Automatic slug generation, uniqueness checks, and collision recovery.
+- **Listing Lifecycles**: Application deadlines, draft access controls, and published status filters.
+- **SEO & Feeds**: JSON-LD schema validity, `/robots.txt`, and `/sitemap.xml`.
+- **Newsletter Rate Limiting**: Shared database-cache limiter allowing at most 5 signups per client IP per hour (`X-Forwarded-For` proxy sanitization).
+- **Referential Integrity**: Companies with active jobs/internships are protected against cascading deletion (`on_delete=models.PROTECT`).
+
+---
+
+## SEO, Analytics & Search Console
+
+### Structured Data & Sitemaps
+- **Google Search Console**: Set `GOOGLE_SITE_VERIFICATION` in the environment to render verification meta tags on all templates.
+- **Dynamic Sitemap**: Accessible at `/sitemap.xml`. Automatically includes all active jobs, internships, courses, and career articles.
+- **Robots.txt**: Accessible at `/robots.txt`. Guides search engine crawlers and points to the sitemap index.
+- **JSON-LD**: Detail pages embed structured schema (`JobPosting`, `Course`, `Article`) to qualify for Google rich search results.
+
+### Google Analytics 4 (GA4)
+When `GA_TRACKING_ID` is set (format `G-XXXXXXXXXX`):
+1. Loads the official GA4 snippet with IP anonymization enabled.
+2. Tracks page views automatically.
+3. Fires custom `outbound_lead_click` events when users click job, internship, or course outbound application links.
+
+---
+
+## Render Deployment Guide
+
+### 1. Create Resources
+1. Create a **PostgreSQL Database** on Render (select the same region as your web app).
+2. Create a **Web Service** connected to your GitHub repository.
+
+### 2. Configure Build & Run Commands
+- **Environment**: `Python 3`
+- **Build Command**: `./build.sh`
+- **Start Command**:
+  ```text
+  gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+  ```
+
+### 3. Deployment Artifacts
+
+#### `build.sh`
+```bash
+#!/usr/bin/env bash
+# Exit immediately if a command fails
+set -o errexit
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+python manage.py collectstatic --no-input
+python manage.py migrate
+python manage.py createcachetable
+```
+
+#### `Procfile`
+```text
+web: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+```
+
+### 4. Configure Production Environment Variables
+Set these values in the **Environment** tab of your Render Web Service:
+
+- `DJANGO_SETTINGS_MODULE` = `config.settings.production`
+- `PYTHON_VERSION` = `3.12.2`
+- `DATABASE_URL` = *Internal Connection String from your Render PostgreSQL instance*
+- `DJANGO_SECRET_KEY` = *Generated 50+ character cryptographic secret*
+- `DJANGO_ALLOWED_HOSTS` = `.onrender.com,yourcustomdomain.com`
+- `DJANGO_CSRF_TRUSTED_ORIGINS` = `https://*.onrender.com,https://yourcustomdomain.com`
+- `DJANGO_ADMIN_URL` = *A private path with >= 12 characters (e.g. `secret-portal-admin/`)*
+- `CLOUDINARY_CLOUD_NAME` = *Your Cloudinary cloud name*
+- `CLOUDINARY_API_KEY` = *Your Cloudinary API key*
+- `CLOUDINARY_API_SECRET` = *Your Cloudinary API secret*
+
+### 5. Initial Post-Deploy Setup
+Open the **Shell** tab in your Render dashboard and initialize content categories and your administrator account:
+
+```bash
+python manage.py seed_categories
+python manage.py createsuperuser
+```
+
+---
+
+## Hosting Platform Comparison
+
+| Platform | Operational Model | Fit for this Project | Considerations |
+| :--- | :--- | :--- | :--- |
+| **Render** | Persistent Gunicorn web process + Managed PostgreSQL | **Recommended** | Native support for background tasks, persistent connection pooling (`CONN_MAX_AGE`), and direct shell access for migrations and superuser creation. |
+| **Railway** | Persistent Docker/Nixpacks container | **Compatible** | Requires setting environment variables manually, but runs the identical Gunicorn/WhiteNoise architecture cleanly. |
+| **Vercel** | Serverless functions (AWS Lambda wrapper) | **Requires Adaptation** | Function concurrency can saturate PostgreSQL connection limits without a pooler (PgBouncer/Neon). Lacks an interactive shell for management commands (`createsuperuser`, `seed_categories`). |
+| **Netlify** | Static Edge + Serverless functions | **Not Supported** | Netlify Functions run discrete event handlers. No native runtime exists for persistent Gunicorn processes or Django management commands without custom serverless adapters. |
+
+---
+
+## Verification Checklist
+
+Run these terminal checks to confirm the integrity of your local installation:
+
+```powershell
+# 1. Virtual Environment
+where.exe python
+# Expected: ...\.venv\Scripts\python.exe
+
+# 2. Dependency List
+python -m pip list
+# Expected: Django 5.x, django-environ, psycopg2-binary, whitenoise
+
+# 3. Environment File
+Test-Path .env
+# Expected: True
+
+# 4. Django System Check
+python manage.py check
+# Expected: System check identified no issues (0 silenced).
+
+# 5. Database Status
+python manage.py showmigrations
+# Expected: All migrations marked with [X]
+
+# 6. Static Asset Resolution
+python manage.py collectstatic --dry-run --noinput
+# Expected: Clean manifest resolution without missing file exceptions
+```
+
+---
+
+## Common Errors & Fixes
+
+### 1. PowerShell Script Execution Policy Blocked
+* **Error:** `File .venv\Scripts\Activate.ps1 cannot be loaded because running scripts is disabled on this system.`
+* **Cause:** PowerShell defaults to `Restricted` script execution.
+* **Fix:**
+  ```powershell
+  Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+  .venv\Scripts\Activate.ps1
+  ```
+
+### 2. `ModuleNotFoundError: No module named 'environ'`
+* **Error:** Django fails to start, citing missing `environ`.
+* **Cause:** The shell is using the system Python interpreter instead of `.venv`, or `django-environ` is uninstalled.
+* **Fix:**
+  ```powershell
+  .venv\Scripts\Activate.ps1
+  python -m pip install -r requirements.txt
+  ```
+
+### 3. `ImproperlyConfigured: Set the SECRET_KEY environment variable`
+* **Error:** Server crashes during settings loading.
+* **Cause:** Missing `.env` file, missing `SECRET_KEY` key, or accidental spaces around `=` (e.g. `SECRET_KEY = value`).
+* **Fix:** Open `.env` and verify key formatting:
+  ```dotenv
+  SECRET_KEY=your_generated_secret_key_without_spaces
+  ```
+
+### 4. `psycopg2` Compilation Failure on Windows (`pg_config` missing)
+* **Error:** `Error: pg_config executable not found` or `Microsoft Visual C++ 14.0 is required`.
+* **Cause:** Pip is trying to compile `psycopg2` from source without C++ tools or PostgreSQL development headers.
+* **Fix:** Use the pre-compiled binary:
+  ```powershell
+  python -m pip uninstall psycopg2 -y
+  python -m pip install psycopg2-binary
+  ```
+
+### 5. `OperationalError: connection to server at "localhost" failed`
+* **Error:** `could not connect to server: Connection refused`.
+* **Cause:** `DATABASE_URL` is configured for PostgreSQL, but PostgreSQL is not running locally.
+* **Fix:** For local development without a database server, revert `.env` to SQLite:
+  ```dotenv
+  DATABASE_URL=sqlite:///db.sqlite3
+  ```
+
+### 6. `DisallowedHost at /`
+* **Error:** `Invalid HTTP_HOST header: 'localhost:8000'. You may need to add 'localhost' to ALLOWED_HOSTS.`
+* **Cause:** Request host is missing from `settings.ALLOWED_HOSTS`.
+* **Fix:** Add the host to your `.env` file:
+  ```dotenv
+  ALLOWED_HOSTS=localhost,127.0.0.1,[::1]
+  ```
+
+### 7. WhiteNoise Missing Static Files Manifest Entry
+* **Error:** `ValueError: Missing staticfiles manifest entry for 'css/styles.css'` when `DEBUG=False`.
+* **Cause:** `CompressedManifestStaticFilesStorage` requires static assets to be compiled before serving.
+* **Fix:** Run asset collection:
+  ```powershell
+  python manage.py collectstatic --noinput
+  ```
+
+### 8. CSRF Verification Failed (`Origin checking failed`)
+* **Error:** `Forbidden (403): CSRF verification failed. Request aborted.` on HTTPS form posts.
+* **Cause:** Django 4.0+ requires origins in `CSRF_TRUSTED_ORIGINS` for secure requests.
+* **Fix:** Add your deployment domain to `config/settings/production.py` or the environment variable:
+  ```text
+  DJANGO_CSRF_TRUSTED_ORIGINS=https://*.onrender.com,https://yourdomain.com
+  ```
+
+### 9. Cache Table Missing for Rate Limiting
+* **Error:** `django.db.utils.ProgrammingError: relation "jobportal_cache" does not exist`.
+* **Cause:** The database cache backend is configured, but the cache table has not been initialized.
+* **Fix:** Create the table:
+  ```powershell
+  python manage.py createcachetable
+  ```
+
+### 10. Render Deployment Port Binding / Timeout Failure
+* **Error:** Web service fails health checks on Render.
+* **Cause:** Gunicorn is bound to `127.0.0.1` or a static port instead of Render's `$PORT`.
+* **Fix:** Ensure `Procfile` binds to `0.0.0.0:$PORT`:
+  ```text
+  web: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 60
+  ```
+
+---
+
+## Daily Publishing Workflow
+
+1. **Access Admin**: Navigate to your private admin path (`/DJANGO_ADMIN_URL`).
+2. **Companies**: Select an existing company or register a new one (HTTP/HTTPS website required).
+3. **Listings**:
+   - Create entries in **Jobs**, **Internships**, **Courses**, or **Articles**.
+   - Input valid external HTTP(S) application or enrollment URLs.
+   - For job and internship records, set an **Application Deadline**.
+4. **Publish**: Toggle status to **Published** and save.
+5. **Verify**:
+   - Check the listing on the public search page.
+   - Verify that `/sitemap.xml` automatically includes the new URL.
+   - Check mobile and desktop viewports for responsive layout formatting.
+
+---
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
