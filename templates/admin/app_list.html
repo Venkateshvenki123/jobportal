@@ -1,12 +1,12 @@
 {% load i18n %}
 
 {% if app_list %}
-  <div class="admin-apps-container" style="display: flex; flex-direction: column; gap: 20px;">
+  <div class="glass-apps-container">
   {% for app in app_list %}
-    <div class="app-{{ app.app_label }} app-list-module" style="background: var(--admin-surface); border: 1px solid var(--admin-border); border-radius: var(--admin-radius-lg); overflow: hidden; box-shadow: var(--admin-shadow-sm);">
-      <div class="app-list-header" style="background: #f8fafc; padding: 14px 22px; border-bottom: 1px solid var(--admin-border); display: flex; align-items: center; justify-content: space-between;">
-        <h3 style="margin: 0; font-size: 0.95rem; font-weight: 800; color: var(--admin-text-main); display: flex; align-items: center; gap: 8px;">
-          <span>
+    <div class="glass-app-card app-{{ app.app_label }}">
+      <div class="glass-app-header">
+        <h4 class="glass-app-title">
+          <span class="app-icon">
             {% if app.app_label == 'jobs' %}💼
             {% elif app.app_label == 'courses' %}📚
             {% elif app.app_label == 'internships' %}🎓
@@ -16,56 +16,58 @@
             {% elif app.app_label == 'core' %}⚙️
             {% else %}📁{% endif %}
           </span>
-          <a href="{{ app.app_url }}" style="color: inherit; text-decoration: none;">{{ app.name }}</a>
-        </h3>
-        <span style="font-size: 0.75rem; font-weight: 700; color: var(--admin-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">
+          <a href="{{ app.app_url }}" class="app-title-link">{{ app.name }}</a>
+        </h4>
+        <span class="glass-model-count">
           {{ app.models|length }} Model{{ app.models|length|pluralize }}
         </span>
       </div>
 
-      <table style="width: 100%; border-collapse: collapse;">
-        <tbody>
-        {% for model in app.models %}
-          <tr class="model-{{ model.object_name|lower }}" style="border-bottom: 1px solid var(--admin-border-subtle); transition: background-color 0.15s ease;">
-            <th scope="row" style="text-align: left; padding: 14px 22px; font-weight: 600; font-size: 0.9rem;">
-              {% if model.admin_url %}
-                <a href="{{ model.admin_url }}" style="color: var(--admin-primary-dark); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700;">
-                  <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--admin-primary);"></span>
-                  <span>{{ model.name }}</span>
-                </a>
-              {% else %}
-                <span style="color: var(--admin-text-muted);">{{ model.name }}</span>
-              {% endif %}
-            </th>
-
-            <td style="text-align: right; padding: 12px 22px; white-space: nowrap;">
-              <div style="display: inline-flex; align-items: center; gap: 8px;">
-                {% if model.add_url %}
-                  <a href="{{ model.add_url }}" style="display: inline-flex; align-items: center; gap: 4px; background: var(--admin-primary-light); color: var(--admin-primary); border: 1px solid rgba(79, 70, 229, 0.2); padding: 5px 12px; border-radius: var(--admin-radius-sm); font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: all 0.15s ease;">
-                    <span style="font-weight: 800;">+</span> {% translate 'Add' %}
+      <div class="glass-app-body">
+        <table class="glass-app-table">
+          <tbody>
+          {% for model in app.models %}
+            <tr class="model-row model-{{ model.object_name|lower }}">
+              <th scope="row" class="model-name-th">
+                {% if model.admin_url %}
+                  <a href="{{ model.admin_url }}" class="model-name-link">
+                    <span class="model-neon-dot"></span>
+                    <span>{{ model.name }}</span>
                   </a>
+                {% else %}
+                  <span class="model-name-muted">{{ model.name }}</span>
                 {% endif %}
+              </th>
 
-                {% if model.admin_url and show_changelinks %}
-                  <a href="{{ model.admin_url }}" style="display: inline-flex; align-items: center; gap: 4px; background: #ffffff; color: var(--admin-text-body); border: 1px solid var(--admin-border); padding: 5px 12px; border-radius: var(--admin-radius-sm); font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: all 0.15s ease;">
-                    {% if model.view_only %}
-                      {% translate 'View' %} ↗
-                    {% else %}
-                      {% translate 'Manage' %} ↗
-                    {% endif %}
-                  </a>
-                {% endif %}
-              </div>
-            </td>
-          </tr>
-        {% endfor %}
-        </tbody>
-      </table>
+              <td class="model-actions-td">
+                <div class="model-actions-group">
+                  {% if model.add_url %}
+                    <a href="{{ model.add_url }}" class="glass-btn-add" title="Add {{ model.name }}">
+                      <span>+</span> {% translate 'Add' %}
+                    </a>
+                  {% endif %}
+
+                  {% if model.admin_url and show_changelinks %}
+                    <a href="{{ model.admin_url }}" class="glass-btn-manage" title="Manage {{ model.name }}">
+                      {% if model.view_only %}
+                        {% translate 'View' %} ↗
+                      {% else %}
+                        {% translate 'Manage' %} ↗
+                      {% endif %}
+                    </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
     </div>
   {% endfor %}
   </div>
 {% else %}
-  <div style="background: var(--admin-surface); padding: 24px; border-radius: var(--admin-radius-lg); border: 1px solid var(--admin-border); text-align: center; color: var(--admin-text-muted);">
-    <p style="margin: 0;">{% translate 'You don’t have permission to view or edit anything.' %}</p>
+  <div class="glass-empty-state">
+    <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
   </div>
 {% endif %}

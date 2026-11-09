@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+{% load i18n static portal_tags %}
+<html lang="{{ LANGUAGE_CODE|default:'en-us' }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{% endblock %} | {{ site_title|default:_('Career Portal Glass Admin') }}</title>
+
+<!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Chart.js for Interactive SaaS Analytics -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Base Admin Stylesheet & Glassmorphism Theme -->
+<link rel="stylesheet" href="{% block stylesheet %}{% static 'admin/css/base.css' %}{% endblock %}">
+<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
+{% block extrastyle %}{% endblock %}
+{% block extrahead %}{% endblock %}
+
+<script>
+  // Instant theme apply before render to prevent flash
+  (function() {
+    try {
+      const savedTheme = localStorage.getItem('career_portal_admin_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    } catch(e) {}
+  })();
+</script>
+</head>
+
+<body class="{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now 'Z' %}">
+
+<!-- Ambient Luminous Glow Orbs for Glassmorphism Depth -->
+<div class="glass-ambient-container" aria-hidden="true">
+    <div class="glass-ambient-orb glass-orb-purple"></div>
+    <div class="glass-ambient-orb glass-orb-blue"></div>
+    <div class="glass-ambient-orb glass-orb-cyan"></div>
+</div>
+
+<!-- Mobile Sidebar Backdrop -->
+<div class="glass-sidebar-backdrop" id="glass-backdrop" onclick="toggleGlassSidebar(false)"></div>
+
+<div class="glass-admin-layout" id="glass-app-root">
+
+    <!-- ======================================================================
+         FROSTED GLASS SIDEBAR
+         ====================================================================== -->
+    <aside class="glass-sidebar" id="glass-sidebar">
+        <!-- Brand Header -->
+        <div class="glass-sidebar-brand">
+            <a href="{% url 'admin:index' %}" class="brand-link">
+                <div class="brand-icon-wrapper">
+                    <span class="brand-rocket">🚀</span>
+                    <span class="brand-glow-pulse"></span>
+                </div>
+                <div class="brand-text-block">
+                    <span class="brand-title">CAREER PORTAL</span>
+                    <span class="brand-badge">SaaS Control</span>
+                </div>
+            </a>
+            <button type="button" class="sidebar-collapse-btn" id="sidebar-pin-btn" onclick="toggleSidebarCollapse()" title="Collapse / Expand Sidebar">
+                <span class="collapse-icon">⇥</span>
+            </button>
+        </div>
+
+        <!-- Sidebar Navigation Items -->
+        <nav class="glass-sidebar-nav" aria-label="Admin Navigation">
+            <div class="nav-section-label">CORE MANAGEMENT</div>
+
+            <!-- Dashboard -->
+            <a href="{% url 'admin:index' %}" class="glass-nav-item {% if request.path == '/portal-admin/' or request.path == '/my-secure-admin/' %}active{% endif %}">
+                <span class="nav-icon">⚡</span>
+                <span class="nav-label">Dashboard</span>
+                <span class="nav-indicator"></span>
+            </a>
+
+            <!-- Manage Jobs -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:jobs_job_changelist' %}" class="glass-nav-item {% if '/jobs/job/' in request.path %}active{% endif %}">
+                    <span class="nav-icon">💼</span>
+                    <span class="nav-label">Manage Jobs</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:jobs_job_add' %}" class="nav-quick-add" title="Post a New Job">+</a>
+            </div>
+
+            <!-- Internships -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:internships_internship_changelist' %}" class="glass-nav-item {% if '/internships/internship/' in request.path %}active{% endif %}">
+                    <span class="nav-icon">🎓</span>
+                    <span class="nav-label">Internships</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:internships_internship_add' %}" class="nav-quick-add" title="Add New Internship">+</a>
+            </div>
+
+            <!-- Courses -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:courses_course_changelist' %}" class="glass-nav-item {% if '/courses/course/' in request.path and not 'certificate_available' in request.GET %}active{% endif %}">
+                    <span class="nav-icon">📚</span>
+                    <span class="nav-label">Courses</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:courses_course_add' %}" class="nav-quick-add" title="Create New Course">+</a>
+            </div>
+
+            <!-- Certifications -->
+            <a href="{% url 'admin:courses_course_changelist' %}?certificate_available__exact=1" class="glass-nav-item {% if 'certificate_available__exact=1' in request.GET.urlencode %}active{% endif %}">
+                <span class="nav-icon">🏆</span>
+                <span class="nav-label">Certifications</span>
+                <span class="nav-badge-pill">Verified</span>
+            </a>
+
+            <div class="nav-section-label">ENGAGEMENT & USERS</div>
+
+            <!-- Referrals & Subscribers -->
+            <a href="{% url 'admin:core_newslettersubscriber_changelist' %}" class="glass-nav-item {% if '/core/newslettersubscriber/' in request.path %}active{% endif %}">
+                <span class="nav-icon">📬</span>
+                <span class="nav-label">Referrals & Subs</span>
+                <span class="nav-indicator"></span>
+            </a>
+
+            <!-- Applications & Clicks -->
+            <a href="{% url 'admin:jobs_job_changelist' %}?status__exact=Published" class="glass-nav-item {% if 'status__exact=Published' in request.GET.urlencode %}active{% endif %}">
+                <span class="nav-icon">📈</span>
+                <span class="nav-label">Applications</span>
+                <span class="nav-badge-pill">Live</span>
+            </a>
+
+            <!-- Users -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:auth_user_changelist' %}" class="glass-nav-item {% if '/auth/user/' in request.path %}active{% endif %}">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">Users & Staff</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:auth_user_add' %}" class="nav-quick-add" title="Add User / Superuser">+</a>
+            </div>
+
+            <div class="nav-section-label">DATA & PLATFORM</div>
+
+            <!-- Analytics -->
+            <a href="{% url 'admin:index' %}#analytics-section" class="glass-nav-item">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Analytics</span>
+                <span class="nav-indicator"></span>
+            </a>
+
+            <!-- CMS & Articles -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="glass-nav-item {% if '/articles/careerarticle/' in request.path %}active{% endif %}">
+                    <span class="nav-icon">📰</span>
+                    <span class="nav-label">CMS & Articles</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:articles_careerarticle_add' %}" class="nav-quick-add" title="Publish Article">+</a>
+            </div>
+
+            <!-- Employers -->
+            <div class="nav-item-wrapper">
+                <a href="{% url 'admin:companies_company_changelist' %}" class="glass-nav-item {% if '/companies/company/' in request.path %}active{% endif %}">
+                    <span class="nav-icon">🏢</span>
+                    <span class="nav-label">Employers</span>
+                    <span class="nav-indicator"></span>
+                </a>
+                <a href="{% url 'admin:companies_company_add' %}" class="nav-quick-add" title="Add Employer">+</a>
+            </div>
+
+            <!-- Settings -->
+            <a href="{% url 'admin:password_change' %}" class="glass-nav-item {% if '/password_change/' in request.path %}active{% endif %}">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+                <span class="nav-indicator"></span>
+            </a>
+        </nav>
+
+        <!-- Admin Profile & Theme Glass Card -->
+        <div class="glass-sidebar-footer">
+            <div class="sidebar-user-card">
+                <div class="user-avatar-circle">
+                    {{ user.username|make_list|first|upper|default:"A" }}
+                </div>
+                <div class="user-info-meta">
+                    <span class="user-display-name">{{ user.get_full_name|default:user.username }}</span>
+                    <span class="user-role-tag">
+                        {% if user.is_superuser %}👑 Superuser{% elif user.is_staff %}🛡 Staff{% else %}👤 Member{% endif %}
+                    </span>
+                </div>
+                <div class="user-actions-row">
+                    <button type="button" class="theme-toggle-btn" onclick="toggleGlassTheme()" title="Toggle Dark / Light Glass Theme">
+                        <span class="theme-icon-light">☀️</span>
+                        <span class="theme-icon-dark">🌙</span>
+                    </button>
+                    <a href="{% url 'admin:logout' %}" class="user-logout-btn" title="Sign out of Admin">
+                        <span>↪</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN CONTENT AREA & TOP GLASS HEADER
+         ====================================================================== -->
+    <div class="glass-main-wrapper" id="glass-main-area">
+
+        <!-- Top Frosted-Glass Header Bar -->
+        <header class="glass-top-header">
+            <div class="header-left-col">
+                <button type="button" class="mobile-hamburger-btn" onclick="toggleGlassSidebar(true)" title="Open Menu">
+                    <span>☰</span>
+                </button>
+                <div class="header-breadcrumbs">
+                    {% block nav-breadcrumbs %}
+                    <div class="breadcrumbs">
+                        <a href="{% url 'admin:index' %}">Home</a>
+                        {% if title %}<span class="bc-sep">›</span> <span class="bc-current">{{ title }}</span>{% endif %}
+                    </div>
+                    {% endblock %}
+                </div>
+            </div>
+
+            <div class="header-right-col">
+                <!-- System Status Indicator -->
+                <div class="glass-system-pill">
+                    <span class="status-pulse-dot"></span>
+                    <span class="status-pill-text">Live Cluster</span>
+                </div>
+
+                <!-- Theme Toggle Button -->
+                <button type="button" class="glass-icon-pill" onclick="toggleGlassTheme()" title="Switch Light / Dark Glass Theme">
+                    <span class="theme-icon-light">☀️ Light Glass</span>
+                    <span class="theme-icon-dark">🌙 Dark Glass</span>
+                </button>
+
+                <!-- Live Website External Link -->
+                <a href="/" target="_blank" rel="noopener noreferrer" class="glass-live-btn" title="Open live portal in new tab">
+                    <span>🌐 Live Site</span>
+                    <span class="external-arrow">↗</span>
+                </a>
+            </div>
+        </header>
+
+        <!-- Toast Notifications Stack -->
+        <div class="glass-toast-container" id="glass-toast-stack">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="glass-toast glass-toast-{{ message.tags|default:'info' }}" role="alert">
+                    <span class="toast-indicator"></span>
+                    <span class="toast-icon">
+                        {% if 'success' in message.tags %}✓
+                        {% elif 'error' in message.tags or 'danger' in message.tags %}⚠️
+                        {% elif 'warning' in message.tags %}⏳
+                        {% else %}ℹ️{% endif %}
+                    </span>
+                    <div class="toast-body">{{ message }}</div>
+                    <button type="button" class="toast-close" onclick="this.parentElement.remove()">✕</button>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+
+        <!-- Main Page Content Surface -->
+        <main class="glass-content-surface" id="content">
+            {% block pretitle %}{% endblock %}
+            {% block content_title %}
+                {% if title and not is_popup %}
+                    <div class="glass-page-title-bar">
+                        <h1 class="glass-page-title">{{ title }}</h1>
+                        {% block object-tools %}{% endblock %}
+                    </div>
+                {% endif %}
+            {% endblock %}
+            {% block content_subtitle %}{% endblock %}
+
+            {% block content %}
+                {{ content }}
+            {% endblock %}
+
+            {% block sidebar %}{% endblock %}
+        </main>
+
+        <!-- Glass Footer -->
+        <footer class="glass-footer">
+            <div class="footer-copy">
+                Career Opportunities Portal &bull; Enterprise SaaS Glassmorphism Dashboard
+            </div>
+            <div class="footer-links">
+                <a href="{% url 'admin:index' %}">Dashboard</a>
+                <a href="/" target="_blank">Live Site</a>
+                <a href="{% url 'admin:password_change' %}">Security</a>
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Glass Modal Overlay for Confirmations -->
+<div class="glass-modal-overlay" id="glass-modal-overlay">
+    <div class="glass-modal-card" id="glass-modal-card">
+        <div class="glass-modal-header">
+            <span class="glass-modal-icon">⚠️</span>
+            <h3 class="glass-modal-title" id="glass-modal-title">Confirm Action</h3>
+        </div>
+        <div class="glass-modal-body" id="glass-modal-body">
+            Are you sure you want to proceed with this operation?
+        </div>
+        <div class="glass-modal-actions">
+            <button type="button" class="glass-btn-secondary" onclick="closeGlassModal()">Cancel</button>
+            <button type="button" class="glass-btn-danger" id="glass-modal-confirm-btn">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Glass Admin Interactivity Scripts -->
+<script src="{% static 'admin/js/glass_admin.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>
