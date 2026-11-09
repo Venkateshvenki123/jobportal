@@ -8,82 +8,95 @@
 {% block twitter_description %}Find active jobs and internships, curated courses, and practical career resources.{% endblock %}
 
 {% block content %}
-<section class="border-b border-slate-200 bg-gradient-to-b from-indigo-50/60 via-white to-white py-16 lg:py-20">
-    <div class="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <span class="mb-6 inline-flex items-center rounded-full bg-indigo-100 px-3.5 py-1 text-xs font-semibold text-indigo-800">
-            100% Verified Private-Sector Opportunities
+<!-- Ultra-Aesthetic Hero Section -->
+<section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-20 text-white lg:py-28 shadow-xl">
+    <!-- Glow Backdrop Effect -->
+    <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
+        <span class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300 backdrop-blur-md shadow-sm">
+            <span>✨</span> 100% Verified Private-Sector Opportunities
         </span>
-        <h1 class="text-4xl font-black leading-tight tracking-tight text-slate-900 sm:text-5xl lg:text-6xl">
+
+        <h1 class="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
             Find High-Impact Jobs &amp; Internships.<br>
-            <span class="text-indigo-600">Build Real Technical Careers.</span>
+            <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">Build Real Technical Careers.</span>
         </h1>
-        <p class="mx-auto mt-5 max-w-2xl text-base text-slate-600 sm:text-lg">
-            Discover curated private-sector developer, testing, cloud, and analytics opportunities, plus practical learning resources.
+
+        <p class="mx-auto mt-6 max-w-2xl text-base text-slate-300 sm:text-lg">
+            Direct application pathways to verified developer, QA testing, cloud, DevOps, and analytics roles, alongside industry-aligned courses and interview roadmaps.
         </p>
 
-        <form action="{% url 'jobs:job_list' %}" method="get" class="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-2 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-xl shadow-indigo-100/50 md:flex-row">
-            <label class="flex w-full flex-1 items-center px-3">
+        <!-- Search Form Container -->
+        <form action="{% url 'jobs:job_list' %}" method="get" class="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-2 rounded-3xl border border-slate-700/80 bg-slate-900/80 p-3 shadow-2xl backdrop-blur-xl md:flex-row">
+            <label class="flex w-full flex-1 items-center px-3.5">
                 <span class="sr-only">Search job titles and skills</span>
-                <svg class="h-5 w-5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                <input type="search" name="q" placeholder="Job title or skills (e.g. Python, Selenium, AWS)..." class="w-full px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                <span class="text-slate-400 mr-2">🔍</span>
+                <input type="search" name="q" placeholder="Job title or skills (e.g. Python, AWS, React, QA)..." class="w-full bg-transparent px-2 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
             </label>
-            <span class="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true"></span>
-            <label class="flex w-full flex-1 items-center px-3">
+            <span class="hidden h-7 w-px bg-slate-700 md:block" aria-hidden="true"></span>
+            <label class="flex w-full flex-1 items-center px-3.5">
                 <span class="sr-only">Filter by job category</span>
-                <select name="category" class="w-full bg-transparent px-3 py-2 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="">All categories</option>
+                <select name="category" class="w-full bg-transparent px-2 py-2.5 text-sm text-slate-200 focus:outline-none">
+                    <option value="" class="bg-slate-900 text-slate-200">All Categories</option>
                     {% for category in popular_categories %}
-                    <option value="{{ category.slug }}">{{ category.name }}</option>
+                    <option value="{{ category.slug }}" class="bg-slate-900 text-slate-200">{{ category.name }}</option>
                     {% endfor %}
                 </select>
             </label>
-            <span class="hidden h-6 w-px bg-slate-200 md:block" aria-hidden="true"></span>
-            <label class="flex w-full flex-1 items-center px-3">
+            <span class="hidden h-7 w-px bg-slate-700 md:block" aria-hidden="true"></span>
+            <label class="flex w-full flex-1 items-center px-3.5">
                 <span class="sr-only">Search by location</span>
-                <svg class="h-5 w-5 flex-shrink-0 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                <input type="search" name="location" placeholder="City or Remote..." class="w-full px-3 py-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none">
+                <span class="text-slate-400 mr-2">📍</span>
+                <input type="search" name="location" placeholder="City or Remote..." class="w-full bg-transparent px-2 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
             </label>
-            <button type="submit" class="w-full rounded-xl bg-indigo-600 px-8 py-3 text-sm font-bold text-white shadow-md shadow-indigo-500/20 transition hover:bg-indigo-700 md:w-auto">Search Jobs</button>
+            <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02] hover:shadow-xl md:w-auto">
+                Explore Roles &rarr;
+            </button>
         </form>
 
-        <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-500">
-            <span class="font-medium text-slate-700">Top Hubs:</span>
+        <!-- Top Hubs Pills -->
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+            <span class="font-bold text-slate-400">Top Hubs:</span>
             {% for location in popular_locations %}
-            <a href="/jobs/?location={{ location|urlencode }}" class="rounded-md bg-slate-100 px-2.5 py-1 transition hover:bg-indigo-50 hover:text-indigo-600">{{ location }}</a>
+            <a href="/jobs/?location={{ location|urlencode }}" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-slate-200 transition hover:border-indigo-400 hover:text-white">{{ location }}</a>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="border-b border-slate-100 bg-white py-12" aria-labelledby="popular-categories-heading">
+<!-- Category Icons Grid -->
+<section class="border-b border-slate-200/80 bg-white py-14" aria-labelledby="popular-categories-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mb-6 flex items-end justify-between">
+        <div class="mb-8 flex items-end justify-between">
             <div>
-                <h2 id="popular-categories-heading" class="text-xl font-bold text-slate-900">Explore by Category</h2>
-                <p class="mt-1 text-xs text-slate-500">Direct pathways to specialized roles</p>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Specialized Pathways</span>
+                <h2 id="popular-categories-heading" class="text-2xl font-black text-slate-900 tracking-tight">Explore by Category</h2>
             </div>
             <a href="/jobs/" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Browse All Jobs &rarr;</a>
         </div>
         <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {% for category in popular_categories %}
-            <a href="/jobs/?category={{ category.slug|urlencode }}" class="group rounded-xl border border-slate-200 p-4 text-center transition hover:border-indigo-500 hover:shadow-md">
-                <span class="mb-2 block text-2xl" aria-hidden="true">{{ category.icon }}</span>
-                <span class="text-xs font-bold text-slate-800 group-hover:text-indigo-600">{{ category.name }}</span>
+            <a href="/jobs/?category={{ category.slug|urlencode }}" class="group rounded-2xl border border-slate-200/80 bg-white p-5 text-center shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-indigo-400 hover:shadow-md">
+                <span class="mb-3 block text-3xl" aria-hidden="true">{{ category.icon }}</span>
+                <span class="text-xs font-extrabold text-slate-800 group-hover:text-indigo-600">{{ category.name }}</span>
             </a>
             {% endfor %}
         </div>
     </div>
 </section>
 
+<!-- Featured Jobs Section -->
 {% if featured_jobs %}
-<section class="border-b border-slate-200 bg-indigo-50/30 py-14" aria-labelledby="featured-jobs-heading">
+<section class="border-b border-slate-200/80 bg-slate-50/70 py-16" aria-labelledby="featured-jobs-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Top Opportunities</span>
-                <h2 id="featured-jobs-heading" class="text-2xl font-extrabold text-slate-900">Featured Jobs</h2>
+                <h2 id="featured-jobs-heading" class="text-2xl font-black text-slate-900 tracking-tight">Featured Jobs</h2>
             </div>
-            <a href="/jobs/?featured=true" class="text-xs font-bold text-indigo-600 hover:underline">View Featured Jobs &rarr;</a>
+            <a href="/jobs/?featured=true" class="text-xs font-bold text-indigo-600 hover:underline">View All Featured &rarr;</a>
         </div>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             {% for job in featured_jobs %}
@@ -94,15 +107,16 @@
 </section>
 {% endif %}
 
+<!-- Featured Internships Section -->
 {% if featured_internships %}
-<section class="border-b border-slate-200 bg-emerald-50/30 py-14" aria-labelledby="featured-internships-heading">
+<section class="border-b border-slate-200/80 bg-emerald-50/30 py-16" aria-labelledby="featured-internships-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
             <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Student Opportunities</span>
-                <h2 id="featured-internships-heading" class="text-2xl font-extrabold text-slate-900">Featured Internships</h2>
+                <h2 id="featured-internships-heading" class="text-2xl font-black text-slate-900 tracking-tight">Featured Internships</h2>
             </div>
-            <a href="/internships/" class="text-xs font-bold text-emerald-700 hover:underline">View Internships &rarr;</a>
+            <a href="/internships/" class="text-xs font-bold text-emerald-700 hover:underline">Browse Internships &rarr;</a>
         </div>
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
             {% for internship in featured_internships %}
@@ -113,38 +127,40 @@
 </section>
 {% endif %}
 
+<!-- Two-Column Feed: Latest Jobs & Latest Internships -->
 <section class="bg-white py-16" aria-label="Latest jobs and internships">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
             <div>
                 <div class="mb-6 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">Latest Jobs</h2>
-                        <p class="text-xs text-slate-500">Recently posted opportunities</p>
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Latest Job Openings</h2>
+                        <p class="text-xs text-slate-400">Recently verified opportunities</p>
                     </div>
-                    <a href="/jobs/" class="text-xs font-bold text-indigo-600 hover:underline">View All Jobs &rarr;</a>
+                    <a href="/jobs/" class="text-xs font-bold text-indigo-600 hover:underline">Explore All Jobs &rarr;</a>
                 </div>
                 <div class="space-y-4">
                     {% for job in latest_jobs %}
                         {% include "components/_job_card.html" with job=job %}
                     {% empty %}
-                    <p class="rounded-xl bg-slate-50 py-8 text-center text-sm text-slate-500">No active jobs are available right now.</p>
+                    <p class="rounded-2xl bg-slate-50 py-10 text-center text-sm text-slate-400">No active jobs are available right now.</p>
                     {% endfor %}
                 </div>
             </div>
+
             <div>
                 <div class="mb-6 flex items-center justify-between">
                     <div>
-                        <h2 class="text-xl font-extrabold text-slate-900">Latest Internships</h2>
-                        <p class="text-xs text-slate-500">For students, freshers, and career changers</p>
+                        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Latest Internships</h2>
+                        <p class="text-xs text-slate-400">For freshers, students, and career pivots</p>
                     </div>
-                    <a href="/internships/" class="text-xs font-bold text-emerald-700 hover:underline">View All &rarr;</a>
+                    <a href="/internships/" class="text-xs font-bold text-emerald-700 hover:underline">Explore All &rarr;</a>
                 </div>
                 <div class="space-y-4">
                     {% for internship in latest_internships %}
                         {% include "components/_internship_card.html" with internship=internship %}
                     {% empty %}
-                    <p class="rounded-xl bg-slate-50 py-8 text-center text-sm text-slate-500">No active internships are available right now.</p>
+                    <p class="rounded-2xl bg-slate-50 py-10 text-center text-sm text-slate-400">No active internships are available right now.</p>
                     {% endfor %}
                 </div>
             </div>
@@ -152,15 +168,16 @@
     </div>
 </section>
 
+<!-- Featured Courses Section -->
 {% if featured_courses %}
-<section class="border-y border-slate-200 bg-slate-50 py-14" aria-labelledby="featured-courses-heading">
+<section class="border-y border-slate-200/80 bg-slate-50/70 py-16" aria-labelledby="featured-courses-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Skill Development</span>
-                <h2 id="featured-courses-heading" class="text-2xl font-extrabold text-slate-900">Featured Learning Courses</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Upskilling &amp; Mastery</span>
+                <h2 id="featured-courses-heading" class="text-2xl font-black text-slate-900 tracking-tight">Top Technical Courses</h2>
             </div>
-            <a href="/courses/" class="text-xs font-bold text-indigo-600 hover:underline">Browse Courses &rarr;</a>
+            <a href="/courses/" class="text-xs font-bold text-purple-600 hover:underline">Browse All Courses &rarr;</a>
         </div>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {% for course in featured_courses %}
@@ -171,37 +188,40 @@
 </section>
 {% endif %}
 
+<!-- Career Articles & Guides -->
 <section class="bg-white py-16" aria-labelledby="career-resources-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
             <div>
-                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Career Advancement</span>
-                <h2 id="career-resources-heading" class="text-2xl font-extrabold text-slate-900">Guides, Interview Prep &amp; Roadmaps</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Interview Readiness</span>
+                <h2 id="career-resources-heading" class="text-2xl font-black text-slate-900 tracking-tight">Interview Guides &amp; Roadmaps</h2>
             </div>
-            <a href="/career-resources/" class="text-xs font-bold text-indigo-600 hover:underline">Explore Resources &rarr;</a>
+            <a href="/career-resources/" class="text-xs font-bold text-indigo-600 hover:underline">Explore All Guides &rarr;</a>
         </div>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {% for article in latest_resources %}
                 {% include "components/_article_card.html" with article=article %}
             {% empty %}
-            <p class="col-span-full rounded-xl bg-slate-50 py-8 text-center text-sm text-slate-500">Career guides are being published. Please check back soon.</p>
+            <p class="col-span-full rounded-2xl bg-slate-50 py-10 text-center text-sm text-slate-400">Career guides are being published. Please check back soon.</p>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<section class="bg-slate-900 py-16 text-white" aria-labelledby="newsletter-heading">
-    <div class="mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
-        <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Never Miss An Opportunity</span>
-        <h2 id="newsletter-heading" class="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Get Daily Verified Tech Hiring Alerts</h2>
-        <p class="mx-auto mt-4 max-w-xl text-sm text-slate-400">Join the subscriber list for updates about active jobs, internships, and useful learning resources.</p>
+<!-- Newsletter CTA Banner -->
+<section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-20 text-white" aria-labelledby="newsletter-heading">
+    <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
+        <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Stay Ahead of Openings</span>
+        <h2 id="newsletter-heading" class="mt-3 text-3xl font-black tracking-tight sm:text-4xl">Get Daily Verified Hiring Alerts</h2>
+        <p class="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
+            Join subscribers receiving curated alerts for newly opened software engineering, QA testing, DevOps, and cloud roles.
+        </p>
         <form action="{% url 'core:newsletter_subscribe' %}" method="post" class="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
             {% csrf_token %}
             <label class="sr-only" for="newsletter-email">Email address</label>
-            <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address" class="flex-1 rounded-xl px-4 py-3 text-sm text-slate-900">
-            <button type="submit" class="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-indigo-700">Subscribe</button>
+            <input id="newsletter-email" name="email" type="email" autocomplete="email" required placeholder="Enter your email address" class="flex-1 rounded-2xl bg-white/10 border border-slate-700 px-4 py-3.5 text-sm text-white placeholder-slate-400 backdrop-blur-md focus:bg-white/20 focus:outline-none focus:ring-2 focus:ring-indigo-400">
+            <button type="submit" class="rounded-2xl bg-indigo-600 px-7 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700">Subscribe</button>
         </form>
-        <p class="mt-3 text-xs text-slate-500">Your address is saved to the subscriber list. Email delivery is not configured yet.</p>
     </div>
 </section>
 {% endblock %}

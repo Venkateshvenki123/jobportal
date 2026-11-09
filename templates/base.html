@@ -21,6 +21,11 @@
     <meta name="twitter:description" content="{% block twitter_description %}Find opportunities, courses, and practical career resources.{% endblock %}">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
 
+    <!-- Google Font: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
     {% if GOOGLE_SITE_VERIFICATION %}
     <meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">
     {% endif %}
@@ -42,6 +47,9 @@
             config: {
                 theme: {
                     extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        },
                         colors: {
                             brand: {
                                 50: "#eef2ff",
@@ -58,10 +66,16 @@
         };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
     {% block schema_markup %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col">
+<body class="flex min-h-screen flex-col font-sans selection:bg-indigo-500 selection:text-white">
     {% include "components/_messages.html" %}
     {% include "components/_navbar.html" %}
     <main class="flex-grow">

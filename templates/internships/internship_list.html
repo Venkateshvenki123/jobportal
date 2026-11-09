@@ -5,83 +5,137 @@
 {% block meta_description %}Find verified internships by skill, location, work mode, duration, and eligibility. Explore student and early-career opportunities.{% endblock %}
 
 {% block content %}
-<header class="border-b border-emerald-900 bg-emerald-950 py-10 text-white">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <span class="mb-2 inline-block text-xs font-bold uppercase tracking-wider text-emerald-400">Early-Career Gateway</span>
-        <h1 class="text-3xl font-extrabold tracking-tight">Verified Technical Internships</h1>
-        <p class="mt-2 text-sm text-emerald-200">Showing <span class="font-bold text-white">{{ total_count }}</span> active internships.</p>
+<!-- Aesthetic Hero Section -->
+<header class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-teal-950 to-emerald-950 py-14 text-white shadow-xl">
+    <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-teal-500/20 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-300 backdrop-blur-md">
+            <span>🌱</span> Early-Career Gateway
+        </div>
+        <h1 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">Verified Technical Internships</h1>
+        <p class="mt-3 max-w-2xl text-base text-emerald-100">
+            Kickstart your tech career with paid, verified software engineering, testing, and cloud internships from top startups and enterprises.
+        </p>
+
+        <!-- Quick Filter Highlights -->
+        <div class="mt-6 flex flex-wrap items-center gap-2 text-xs">
+            <span class="text-emerald-300/80">Quick Filter:</span>
+            <a href="?work_mode=remote" class="rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1 text-emerald-200 transition hover:border-emerald-400 hover:text-white">🌐 Remote Internships</a>
+            <a href="?duration=3+Months" class="rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1 text-emerald-200 transition hover:border-emerald-400 hover:text-white">⏳ 3 Months</a>
+            <a href="?duration=6+Months" class="rounded-full border border-emerald-700 bg-emerald-900/60 px-3 py-1 text-emerald-200 transition hover:border-emerald-400 hover:text-white">⏳ 6 Months</a>
+            <a href="?featured=true" class="rounded-full border border-amber-500/40 bg-amber-500/10 px-3 py-1 font-semibold text-amber-300 transition hover:bg-amber-500/20">★ Featured Internships</a>
+        </div>
     </div>
 </header>
 
-<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-4">
+        <!-- Filter Sidebar -->
         <aside class="lg:col-span-1">
-            <form method="get" action="{% url 'internships:internship_list' %}" class="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <form method="get" action="{% url 'internships:internship_list' %}" class="sticky top-20 space-y-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-                    <h2 class="text-base font-bold text-slate-900">Filters</h2>
-                    <a href="{% url 'internships:internship_list' %}" class="text-xs font-semibold text-emerald-700 hover:underline">Reset All</a>
+                    <h2 class="text-base font-extrabold text-slate-900">Filters</h2>
+                    <a href="{% url 'internships:internship_list' %}" class="text-xs font-bold text-emerald-600 hover:text-emerald-800">Reset All</a>
                 </div>
+
                 <div>
-                    <label for="internship-query" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Keyword</label>
-                    <input id="internship-query" type="search" name="q" value="{{ search_query }}" placeholder="Role, skills, company, eligibility..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="internship-query" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Keyword</label>
+                    <input id="internship-query" type="search" name="q" value="{{ search_query }}" placeholder="Role, skills, company..." class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
+
                 <div>
-                    <label for="internship-location" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Location</label>
-                    <input id="internship-location" type="search" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore, Remote..." class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="internship-location" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Location</label>
+                    <input id="internship-location" type="search" name="location" value="{{ selected_location }}" placeholder="e.g. Bangalore, Remote..." class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
+
                 <div>
-                    <label for="internship-category" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Category</label>
-                    <select id="internship-category" name="category" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="internship-category" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Category</label>
+                    <select id="internship-category" name="category" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">All Categories</option>
                         {% for category in categories %}
                         <option value="{{ category.slug }}" {% if selected_category == category.slug %}selected{% endif %}>{{ category.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
+
                 <div>
-                    <label for="internship-work-mode" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Work Mode</label>
-                    <select id="internship-work-mode" name="work_mode" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="internship-work-mode" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Work Mode</label>
+                    <select id="internship-work-mode" name="work_mode" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                         <option value="">All Modes</option>
                         {% for value, label in work_modes %}
                         <option value="{{ value }}" {% if selected_work_mode == value %}selected{% endif %}>{{ label }}</option>
                         {% endfor %}
                     </select>
                 </div>
+
                 <div>
-                    <label for="internship-duration" class="mb-2 block text-xs font-bold uppercase tracking-wider text-slate-600">Duration</label>
-                    <input id="internship-duration" type="search" name="duration" value="{{ selected_duration }}" placeholder="e.g. 3 Months" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <label for="internship-duration" class="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">Duration</label>
+                    <input id="internship-duration" type="search" name="duration" value="{{ selected_duration }}" placeholder="e.g. 3 Months, 6 Months" class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm transition focus:border-emerald-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20">
                 </div>
-                <label class="flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" name="featured" value="true" {% if is_featured_checked %}checked{% endif %} class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
-                    Featured only
-                </label>
-                <button type="submit" class="w-full rounded-lg bg-emerald-600 py-2.5 text-sm font-bold text-white shadow-md transition hover:bg-emerald-700">Apply Filters</button>
+
+                <div class="border-t border-slate-100 pt-4">
+                    <label class="flex cursor-pointer items-center text-sm text-slate-700">
+                        <input type="checkbox" name="featured" value="true" {% if is_featured_checked %}checked{% endif %} class="rounded text-emerald-600 focus:ring-emerald-500">
+                        <span class="ml-2 font-medium">Featured internships only</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-sm font-bold text-white shadow-md shadow-emerald-600/20 transition-all hover:from-emerald-700 hover:to-teal-700 hover:shadow-lg">
+                    Apply Filters
+                </button>
             </form>
         </aside>
 
+        <!-- Main Listing Section -->
         <main class="lg:col-span-3">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+                <div>
+                    <h2 class="text-xl font-extrabold text-slate-900">Internship Roles</h2>
+                    <p class="text-xs text-slate-500">Showing <span class="font-bold text-emerald-600">{{ total_count }}</span> active positions</p>
+                </div>
+                {% if search_query or selected_category or selected_work_mode or selected_location or selected_duration or is_featured_checked %}
+                <a href="{% url 'internships:internship_list' %}" class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
+                    ✕ Clear Active Filters
+                </a>
+                {% endif %}
+            </div>
+
             <div class="space-y-4">
                 {% for internship in internships %}
                     {% include "components/_internship_card.html" with internship=internship %}
                 {% empty %}
-                <div class="rounded-2xl border border-slate-200 bg-white p-8 py-16 text-center">
-                    <h2 class="text-lg font-bold text-slate-800">No matching internships found</h2>
-                    <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Try clearing filters or searching for broader skills.</p>
-                    <a href="{% url 'internships:internship_list' %}" class="mt-4 inline-block rounded-lg bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100">Reset Filters</a>
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-12 text-center shadow-sm">
+                    <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50 text-3xl">
+                        🎯
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900">No matching internships found</h3>
+                    <p class="mx-auto mt-1 max-w-sm text-sm text-slate-500">Try broadening your keywords or resetting some filters.</p>
+                    <a href="{% url 'internships:internship_list' %}" class="mt-5 inline-block rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-emerald-700">
+                        Reset All Filters
+                    </a>
                 </div>
                 {% endfor %}
             </div>
+
             {% if internships.has_other_pages %}
-            <nav class="mt-8 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Internship pages">
+            <nav class="mt-10 flex items-center justify-between border-t border-slate-200 pt-6" aria-label="Internship results pagination">
                 <div>
                     {% if internships.has_previous %}
-                    <a href="?{% url_replace page=internships.previous_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">&larr; Previous</a>
+                    <a href="?{% url_replace page=internships.previous_page_number %}" class="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        &larr; Previous Page
+                    </a>
                     {% endif %}
                 </div>
-                <p class="text-xs text-slate-500">Page <strong class="text-slate-900">{{ internships.number }}</strong> of <strong class="text-slate-900">{{ internships.paginator.num_pages }}</strong></p>
+                <p class="text-xs font-medium text-slate-500">
+                    Page <span class="font-bold text-slate-900">{{ internships.number }}</span> of <span class="font-bold text-slate-900">{{ internships.paginator.num_pages }}</span>
+                </p>
                 <div>
                     {% if internships.has_next %}
-                    <a href="?{% url_replace page=internships.next_page_number %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Next &rarr;</a>
+                    <a href="?{% url_replace page=internships.next_page_number %}" class="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-sm transition hover:bg-slate-50">
+                        Next Page &rarr;
+                    </a>
                     {% endif %}
                 </div>
             </nav>
