@@ -40,3 +40,38 @@ def no_superuser_exists():
         return not User.objects.filter(is_superuser=True).exists()
     except Exception:
         return False
+
+
+@register.simple_tag
+def get_admin_dashboard_stats():
+    """Retrieve operational statistics for the custom admin dashboard."""
+    stats = {
+        "jobs": 0,
+        "active_jobs": 0,
+        "internships": 0,
+        "courses": 0,
+        "companies": 0,
+        "articles": 0,
+        "subscribers": 0,
+        "users": 0,
+    }
+    try:
+        from jobs.models import Job
+        from internships.models import Internship
+        from courses.models import Course
+        from companies.models import Company
+        from articles.models import CareerArticle
+        from core.models import NewsletterSubscriber
+
+        stats["jobs"] = Job.objects.count()
+        stats["active_jobs"] = Job.objects.filter(status=Job.Status.PUBLISHED).count()
+        stats["internships"] = Internship.objects.count()
+        stats["courses"] = Course.objects.count()
+        stats["companies"] = Company.objects.count()
+        stats["articles"] = CareerArticle.objects.count()
+        stats["subscribers"] = NewsletterSubscriber.objects.count()
+        User = get_user_model()
+        stats["users"] = User.objects.count()
+    except Exception:
+        pass
+    return stats
