@@ -199,3 +199,116 @@ def global_search_view(request):
             "total_results": sum(counts.values()),
         },
     )
+
+
+from django.conf import settings
+from django.contrib.auth import get_user_model, login
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
+from django import forms
+
+
+class InitialSuperuserForm(forms.Form):
+    username = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "e.g. admin",
+                "autofocus": "autofocus",
+            }
+        ),
+        help_text="Required. 150 characters or fewer. Letters, digits and @/./+/-/_ only.",
+    )
+    email = forms.EmailField(
+        required=False,
+        widget=forms.EmailInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "admin@example.com",
+            }
+        ),
+    )
+    password = forms.CharField(
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Enter strong password",
+            }
+        ),
+    )
+    password_confirm = forms.CharField(
+        label="Confirm Password",
+        widget=forms.PasswordInput(
+            attrs={
+                "class": "form-control",
+                "placeholder": "Re-enter password",
+            }
+        ),
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip()
+        User = get_user_model()
+        if User.objects.filter(username=username).exists():
+            raise forms.ValidationError("This username is already taken.")
+        return username
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get("password")
+        password_confirm = cleaned_data.get("password_confirm")
+        if password and password_confirm and password != password_confirm:
+            self.add_error("password_confirm", "Passwords do not match.")
+        if password:
+            try:
+                validate_password(password)
+            except ValidationError as e:
+                for error in e.messages:
+                    self.add_error("password", error)
+        return cleaned_data
+
+
+def create_initial_superuser(request):
+    User = get_user_model()
+    admin_path = getattr(settings, "ADMIN_URL", "admin/").strip("/")
+    admin_url = f"/{admin_path}/"
+
+    # Strict security barrier: if a superuser already exists, disallow access completely!
+    if User.objects.filter(is_superuser=True).exists():
+        messages.error(
+            request,
+            "A superuser account already exists. For security reasons, initial setup is disabled.",
+        )
+        return redirect(admin_url)
+
+    if request.method == "POST":
+        form = InitialSuperuserForm(request.POST)
+        if form.is_valid():
+            username = form.cleaned_data["username"]
+            email = form.cleaned_data.get("email", "")
+            password = form.cleaned_data["password"]
+            user = User.objects.create_superuser(
+                username=username, email=email, password=password
+            )
+            login(
+                request,
+                user,
+                backend="django.contrib.auth.backends.ModelBackend",
+            )
+            messages.success(
+                request,
+                f"Superuser '{username}' successfully created! Welcome to the Admin Dashboard.",
+            )
+            return redirect(admin_url)
+    else:
+        form = InitialSuperuserForm()
+
+    return render(
+        request,
+        "pages/setup_superuser.html",
+        {
+            "form": form,
+            "admin_url": admin_url,
+        },
+    )

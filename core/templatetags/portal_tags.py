@@ -1,6 +1,7 @@
 import json
 
 from django import template
+from django.contrib.auth import get_user_model
 from django.utils.safestring import mark_safe
 
 
@@ -29,3 +30,13 @@ def json_ld(value):
         .replace(">", r"\u003E")
     )
     return mark_safe(f'<script type="application/ld+json">{payload}</script>')
+
+
+@register.simple_tag
+def no_superuser_exists():
+    """Check if any superuser exists without running queries on unrelated pages."""
+    User = get_user_model()
+    try:
+        return not User.objects.filter(is_superuser=True).exists()
+    except Exception:
+        return False

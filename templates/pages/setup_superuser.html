@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Create Initial Superuser | Career Opportunities Portal{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-body p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 64px; height: 64px;">
+                            <span style="font-size: 32px;">🛡️</span>
+                        </div>
+                        <h2 class="h3 fw-bold mb-1">Create Superuser</h2>
+                        <p class="text-muted small">Bootstrap your portal administrator credentials</p>
+                    </div>
+
+                    <div class="alert alert-info border-0 rounded-2 small mb-4">
+                        <strong>Security Notice:</strong> This initial setup screen is only active when zero administrator accounts exist. Once created, access to this endpoint is automatically and permanently locked.
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger py-2 small">
+                                {% for error in form.non_field_errors %}
+                                    <div>{{ error }}</div>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label fw-semibold">Username <span class="text-danger">*</span></label>
+                            {{ form.username }}
+                            {% if form.username.help_text %}
+                                <div class="form-text small">{{ form.username.help_text }}</div>
+                            {% endif %}
+                            {% for error in form.username.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label fw-semibold">Email Address <span class="text-muted fw-normal">(Optional)</span></label>
+                            {{ form.email }}
+                            {% for error in form.email.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label fw-semibold">Password <span class="text-danger">*</span></label>
+                            {{ form.password }}
+                            {% for error in form.password.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.password_confirm.id_for_label }}" class="form-label fw-semibold">Confirm Password <span class="text-danger">*</span></label>
+                            {{ form.password_confirm }}
+                            {% for error in form.password_confirm.errors %}
+                                <div class="text-danger small mt-1">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg fw-semibold">
+                                🚀 Create Superuser & Sign In
+                            </button>
+                            <a href="/" class="btn btn-light text-muted">Back to Homepage</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

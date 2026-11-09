@@ -167,3 +167,55 @@ class SEOEndpointTests(TestCase):
             locations,
         )
         self.assertNotIn("Draft Sitemap Job", response.content.decode())
+
+
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from io import StringIO
+import os
+
+
+class SuperuserCreationTests(TestCase):
+    def setUp(self):
+        self.User = get_user_model()
+
+    def test_setup_view_accessible_when_no_superuser(self):
+        self.assertFalse(self.User.objects.filter(is_superuser=True).exists())
+        response = self.client.get(reverse("core:create_initial_superuser"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Create Superuser")
+
+    def test_setup_view_creates_superuser_and_logs_in(self):
+        response = self.client.post(
+            reverse("core:create_initial_superuser"),
+            {
+                "username": "newadmin",
+                "email": "newadmin@example.com",
+                "password": "ComplexPassword123!",
+                "password_confirm": "ComplexPassword123!",
+            },
+        )
+        self.assertEqual(response.status_code, 302)
+        user = self.User.objects.get(username="newadmin")
+        self.assertTrue(user.is_superuser)
+        self.assertTrue(user.is_staff)
+
+    def test_setup_view_locked_when_superuser_already_exists(self):
+        self.User.objects.create_superuser("existingadmin", "a@a.com", "Password123!")
+        response = self.client.get(reverse("core:create_initial_superuser"))
+        self.assertEqual(response.status_code, 302)
+
+    def test_createsuperuser_auto_command(self):
+        out = StringIO()
+        os.environ["DJANGO_SUPERUSER_USERNAME"] = "autoadmin"
+        os.environ["DJANGO_SUPERUSER_PASSWORD"] = "AutoPass123!"
+        try:
+            call_command("createsuperuser_auto", stdout=out)
+            self.assertTrue(
+                self.User.objects.filter(
+                    username="autoadmin", is_superuser=True
+                ).exists()
+            )
+        finally:
+            os.environ.pop("DJANGO_SUPERUSER_USERNAME", None)
+            os.environ.pop("DJANGO_SUPERUSER_PASSWORD", None)

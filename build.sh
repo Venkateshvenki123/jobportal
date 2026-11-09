@@ -14,4 +14,7 @@ python manage.py migrate --no-input
 echo "===> Ensuring database cache table exists..."
 python manage.py createcachetable
 
+echo "===> Checking for automatic superuser creation..."
+python manage.py createsuperuser_auto
+
 echo "===> Build completed successfully!"
