@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.db.models import Count
+from django.urls import reverse
 from django.utils.html import format_html
 
 from .models import Company
@@ -8,10 +10,11 @@ from .models import Company
 class CompanyAdmin(admin.ModelAdmin):
     list_display = (
         "logo_preview",
-        "name",
+        "name_display",
         "location",
-        "website_link",
-        "is_verified",
+        "positions_count",
+        "verification_badge",
+        "website_button",
         "created_at",
     )
     list_filter = ("is_verified", "created_at")
@@ -35,35 +38,91 @@ class CompanyAdmin(admin.ModelAdmin):
         ),
     )
 
+    def get_queryset(self, request):
+        return (
+            super()
+            .get_queryset(request)
+            .annotate(
+                _job_count=Count("jobs", distinct=True),
+                _internship_count=Count("internships", distinct=True),
+            )
+        )
+
     @admin.display(description="Logo")
     def logo_preview(self, obj):
-        """Thumbnail displayed in the listing table."""
         if obj.logo:
             return format_html(
-                '<img src="{}" style="width: 40px; height: 40px; '
-                'object-fit: contain; border-radius: 4px; border: 1px solid #ddd;" />',
+                '<img src="{}" style="width: 42px; height: 42px; '
+                'object-fit: contain; border-radius: 6px; border: 1px solid #e2e8f0; background: #ffffff; padding: 2px;" />',
                 obj.logo.url,
             )
-        return format_html('<span style="color: #999;">No Logo</span>')
+        return format_html(
+            '<div style="width: 42px; height: 42px; border-radius: 6px; background: #f1f5f9; '
+            'display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1px solid #e2e8f0;">'
+            "🏢</div>"
+        )
 
-    @admin.display(description="Current Logo")
+    @admin.display(description="Company", ordering="name")
+    def name_display(self, obj):
+        verified_mark = ""
+        if obj.is_verified:
+            verified_mark = '<span style="color: #2563eb; margin-left: 4px;" title="Verified Employer">✓</span>'
+        return format_html(
+            '<div style="font-weight: 700; color: #0f172a;">{}{}</div>'
+            '<div style="font-size: 11px; color: #64748b;">slug: {}</div>',
+            obj.name,
+            format_html(verified_mark),
+            obj.slug,
+        )
+
+    @admin.display(description="Active Roles")
+    def positions_count(self, obj):
+        jobs = getattr(obj, "_job_count", 0)
+        internships = getattr(obj, "_internship_count", 0)
+        job_url = f"{reverse('admin:jobs_job_changelist')}?company__id__exact={obj.id}"
+        return format_html(
+            '<a href="{}" style="text-decoration: none;">'
+            '<span style="background: #eef2ff; color: #4338ca; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">'
+            "💼 {} jobs / 🎓 {} intern"
+            "</span>"
+            "</a>",
+            job_url,
+            jobs,
+            internships,
+        )
+
+    @admin.display(description="Verification", ordering="is_verified")
+    def verification_badge(self, obj):
+        if obj.is_verified:
+            return format_html(
+                '<span style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; '
+                'padding: 3px 9px; border-radius: 9999px; font-weight: 700; font-size: 11px;">'
+                "✓ Verified</span>"
+            )
+        return format_html(
+            '<span style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; '
+            'padding: 3px 9px; border-radius: 9999px; font-weight: 600; font-size: 11px;">'
+            "Unverified</span>"
+        )
+
+    @admin.display(description="Website")
+    def website_button(self, obj):
+        if obj.website:
+            return format_html(
+                '<a href="{}" target="_blank" rel="noopener noreferrer" class="admin-preview-btn">'
+                '<span>Visit Site</span><span style="font-size: 12px;">↗</span>'
+                "</a>",
+                obj.website,
+            )
+        return format_html('<span style="color: #94a3b8; font-size: 12px;">—</span>')
+
+    @admin.display(description="Current Logo Preview")
     def logo_display(self, obj):
-        """Larger preview shown in the edit form."""
         if obj.logo:
             return format_html(
-                '<img src="{}" style="max-width: 150px; max-height: 150px; '
-                'object-fit: contain; border: 1px solid #eee; padding: 5px; '
-                'border-radius: 6px;" />',
+                '<img src="{}" style="max-width: 180px; max-height: 120px; '
+                'object-fit: contain; border: 1px solid #e2e8f0; padding: 8px; '
+                'border-radius: 8px; background: #ffffff;" />',
                 obj.logo.url,
             )
         return "No logo uploaded yet."
-
-    @admin.display(description="Website")
-    def website_link(self, obj):
-        """Clickable link in the admin table."""
-        if obj.website:
-            return format_html(
-                '<a href="{}" target="_blank" rel="noopener noreferrer">Visit ↗</a>',
-                obj.website,
-            )
-        return "-"

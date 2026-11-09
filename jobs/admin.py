@@ -1,5 +1,7 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import format_html
 
 from .models import Job, JobCategory
@@ -16,7 +18,12 @@ class JobCategoryAdmin(admin.ModelAdmin):
 
     @admin.display(description="Associated Jobs", ordering="_job_count")
     def job_count(self, obj):
-        return format_html("<b>{}</b> jobs", obj._job_count)
+        return format_html(
+            '<span style="background: #eef2ff; color: #4338ca; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #c7d2fe;">'
+            '<b>{}</b> jobs'
+            '</span>',
+            obj._job_count,
+        )
 
 
 @admin.register(Job)
@@ -26,12 +33,13 @@ class JobAdmin(admin.ModelAdmin):
         "company_badge",
         "category",
         "job_type",
-        "work_mode",
-        "experience_level",
+        "work_mode_badge",
+        "salary_badge",
         "status_badge",
         "status",
         "is_featured",
-        "deadline",
+        "preview_button",
+        "deadline_badge",
         "posted_date",
     )
     list_editable = ("status", "is_featured")
@@ -109,39 +117,135 @@ class JobAdmin(admin.ModelAdmin):
 
     @admin.display(description="Company", ordering="company__name")
     def company_badge(self, obj):
-        if obj.company.is_verified:
-            return format_html(
-                '<span>{} <span style="color: #0d6efd;" '
-                'title="Verified Company">✓</span></span>',
-                obj.company.name,
+        logo_html = ""
+        if obj.company.logo:
+            logo_html = format_html(
+                '<img src="{}" style="width: 22px; height: 22px; object-fit: contain; '
+                'border-radius: 4px; border: 1px solid #e2e8f0; vertical-align: middle; margin-right: 6px;" />',
+                obj.company.logo.url,
             )
-        return obj.company.name
+        verified_html = ""
+        if obj.company.is_verified:
+            verified_html = format_html(
+                '<span style="color: #2563eb; font-weight: bold; margin-left: 4px;" title="Verified Employer">✓</span>'
+            )
+        return format_html(
+            '<span style="display: inline-flex; align-items: center; font-weight: 600;">{}{}{}</span>',
+            logo_html,
+            obj.company.name,
+            verified_html,
+        )
+
+    @admin.display(description="Mode", ordering="work_mode")
+    def work_mode_badge(self, obj):
+        mode_configs = {
+            Job.WorkMode.REMOTE: ("#eff6ff", "#1e40af", "#bfdbfe", "🌐 Remote"),
+            Job.WorkMode.HYBRID: ("#f5f3ff", "#5b21b6", "#ddd6fe", "🏢 Hybrid"),
+            Job.WorkMode.ON_SITE: ("#f1f5f9", "#334155", "#cbd5e1", "📍 On-site"),
+        }
+        bg, fg, border, label = mode_configs.get(
+            obj.work_mode, ("#f1f5f9", "#334155", "#cbd5e1", obj.work_mode)
+        )
+        return format_html(
+            '<span style="background: {}; color: {}; border: 1px solid {}; '
+            'padding: 3px 8px; border-radius: 6px; font-weight: 600; font-size: 11px;">{}</span>',
+            bg,
+            fg,
+            border,
+            label,
+        )
+
+    @admin.display(description="Salary", ordering="salary")
+    def salary_badge(self, obj):
+        if obj.salary:
+            return format_html(
+                '<span style="color: #047857; font-weight: 700; font-size: 11px; '
+                'background: #ecfdf5; border: 1px solid #a7f3d0; padding: 2px 7px; border-radius: 4px;">{}</span>',
+                obj.salary,
+            )
+        return format_html(
+            '<span style="color: #94a3b8; font-size: 11px;">Undisclosed</span>'
+        )
 
     @admin.display(description="Status", ordering="status")
     def status_badge(self, obj):
-        badge_styles = {
-            Job.Status.PUBLISHED: (
-                "background-color: #d1e7dd; color: #0f5132; "
-                "border: 1px solid #badbcc;"
-            ),
-            Job.Status.DRAFT: (
-                "background-color: #fff3cd; color: #664d03; "
-                "border: 1px solid #ffecb5;"
-            ),
-            Job.Status.EXPIRED: (
-                "background-color: #f8d7da; color: #842029; "
-                "border: 1px solid #f5c2c7;"
-            ),
+        badge_configs = {
+            Job.Status.PUBLISHED: {
+                "bg": "#ecfdf5",
+                "fg": "#065f46",
+                "border": "#a7f3d0",
+                "dot": "#10b981",
+                "label": "Published",
+            },
+            Job.Status.DRAFT: {
+                "bg": "#fffbeb",
+                "fg": "#92400e",
+                "border": "#fde68a",
+                "dot": "#f59e0b",
+                "label": "Draft",
+            },
+            Job.Status.EXPIRED: {
+                "bg": "#fef2f2",
+                "fg": "#991b1b",
+                "border": "#fecaca",
+                "dot": "#ef4444",
+                "label": "Expired",
+            },
         }
-        style = badge_styles.get(
+        cfg = badge_configs.get(
             obj.status,
-            "background-color: #e2e3e5; color: #41464b;",
+            {
+                "bg": "#f1f5f9",
+                "fg": "#475569",
+                "border": "#cbd5e1",
+                "dot": "#94a3b8",
+                "label": obj.status,
+            },
         )
         return format_html(
-            '<span style="padding: 3px 8px; border-radius: 12px; '
-            'font-weight: 600; font-size: 11px; {}">{}</span>',
-            style,
-            obj.status,
+            '<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; '
+            'border-radius: 9999px; font-weight: 700; font-size: 11px; background: {}; color: {}; border: 1px solid {};">'
+            '<span style="width: 6px; height: 6px; border-radius: 50%; background: {};"></span>{}'
+            '</span>',
+            cfg["bg"],
+            cfg["fg"],
+            cfg["border"],
+            cfg["dot"],
+            cfg["label"],
+        )
+
+    @admin.display(description="Live Preview")
+    def preview_button(self, obj):
+        url = reverse("jobs:job_detail", kwargs={"slug": obj.slug})
+        return format_html(
+            '<a href="{}" target="_blank" class="admin-preview-btn">'
+            '<span>Preview</span><span style="font-size: 12px;">↗</span>'
+            '</a>',
+            url,
+        )
+
+    @admin.display(description="Deadline", ordering="deadline")
+    def deadline_badge(self, obj):
+        if not obj.deadline:
+            return format_html(
+                '<span style="color: #94a3b8; font-size: 12px;">Rolling</span>'
+            )
+        today = timezone.localdate()
+        if obj.deadline < today:
+            return format_html(
+                '<span style="color: #dc2626; font-weight: 700; font-size: 11px;">⚠️ Passed ({})</span>',
+                obj.deadline.strftime("%b %d, %Y"),
+            )
+        days_left = (obj.deadline - today).days
+        if days_left <= 3:
+            return format_html(
+                '<span style="color: #d97706; font-weight: 700; font-size: 11px;">⏳ {}d left ({})</span>',
+                days_left,
+                obj.deadline.strftime("%b %d"),
+            )
+        return format_html(
+            '<span style="color: #334155; font-size: 12px;">{}</span>',
+            obj.deadline.strftime("%b %d, %Y"),
         )
 
     @admin.action(description="Mark selected jobs as Published")

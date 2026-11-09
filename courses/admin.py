@@ -1,5 +1,6 @@
 from django.contrib import admin
 from django.db.models import Count
+from django.urls import reverse
 from django.utils.html import format_html
 
 from .models import Course, CourseCategory
@@ -16,7 +17,12 @@ class CourseCategoryAdmin(admin.ModelAdmin):
 
     @admin.display(description="Courses Count", ordering="_course_count")
     def course_count(self, obj):
-        return format_html("<b>{}</b> courses", obj._course_count)
+        return format_html(
+            '<span style="background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #bfdbfe;">'
+            "<b>{}</b> courses"
+            "</span>",
+            obj._course_count,
+        )
 
 
 @admin.register(Course)
@@ -27,11 +33,11 @@ class CourseAdmin(admin.ModelAdmin):
         "provider",
         "category",
         "pricing_badge",
-        "price_text",
-        "level",
-        "certificate_available",
+        "level_badge",
+        "certificate_badge",
         "status_badge",
         "is_featured",
+        "preview_button",
     )
     list_editable = ("is_featured",)
     list_filter = (
@@ -73,60 +79,142 @@ class CourseAdmin(admin.ModelAdmin):
             },
         ),
     )
-    actions = ("mark_as_published", "mark_as_archived")
+    actions = ("mark_as_published", "mark_as_draft", "mark_as_archived")
 
     @admin.display(description="Thumbnail")
     def thumbnail_preview(self, obj):
         if obj.thumbnail:
             return format_html(
-                '<img src="{}" style="width: 55px; height: 35px; '
-                'object-fit: cover; border-radius: 4px;" />',
+                '<img src="{}" style="width: 52px; height: 34px; '
+                'object-fit: cover; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;" />',
                 obj.thumbnail.url,
             )
-        return format_html('<span style="color: #999;">No Image</span>')
+        return format_html(
+            '<div style="width: 52px; height: 34px; background: #f1f5f9; border-radius: 6px; '
+            'display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #e2e8f0;">'
+            "📚</div>"
+        )
 
-    @admin.display(description="Preview")
+    @admin.display(description="Preview Image")
     def thumbnail_preview_large(self, obj):
         if obj.thumbnail:
             return format_html(
-                '<img src="{}" style="max-width: 300px; max-height: 180px; '
-                'border-radius: 8px; object-fit: cover;" />',
+                '<img src="{}" style="max-width: 320px; max-height: 190px; '
+                'border-radius: 8px; object-fit: cover; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" />',
                 obj.thumbnail.url,
             )
         return "No image uploaded yet."
 
-    @admin.display(description="Pricing")
+    @admin.display(description="Pricing", ordering="pricing_type")
     def pricing_badge(self, obj):
         if obj.pricing_type == Course.PricingType.FREE:
             return format_html(
-                '<span style="background-color: #d1e7dd; color: #0f5132; '
-                'padding: 2px 8px; border-radius: 10px; font-weight: bold; '
-                'font-size: 11px;">FREE</span>'
+                '<span style="background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; '
+                'padding: 3px 9px; border-radius: 9999px; font-weight: 700; font-size: 11px;">'
+                "🎁 FREE</span>"
             )
+        price_sub = f" ({obj.price_text})" if obj.price_text else ""
         return format_html(
-            '<span style="background-color: #cfe2ff; color: #084298; '
-            'padding: 2px 8px; border-radius: 10px; font-weight: bold; '
-            'font-size: 11px;">PAID</span>'
+            '<span style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; '
+            'padding: 3px 9px; border-radius: 9999px; font-weight: 700; font-size: 11px;">'
+            "💳 PAID{}</span>",
+            price_sub,
         )
 
-    @admin.display(description="Status")
-    def status_badge(self, obj):
+    @admin.display(description="Level", ordering="level")
+    def level_badge(self, obj):
         colors = {
-            Course.Status.PUBLISHED: "#198754",
-            Course.Status.DRAFT: "#ffc107",
-            Course.Status.ARCHIVED: "#6c757d",
+            Course.Level.BEGINNER: ("#ecfdf5", "#065f46", "#a7f3d0"),
+            Course.Level.INTERMEDIATE: ("#eff6ff", "#1e40af", "#bfdbfe"),
+            Course.Level.ADVANCED: ("#f5f3ff", "#5b21b6", "#ddd6fe"),
         }
-        color = colors.get(obj.status, "#333")
+        bg, fg, border = colors.get(
+            obj.level, ("#f8fafc", "#334155", "#cbd5e1")
+        )
         return format_html(
-            '<span style="color: {}; font-weight: bold;">● {}</span>',
-            color,
+            '<span style="background: {}; color: {}; border: 1px solid {}; '
+            'padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 11px;">{}</span>',
+            bg,
+            fg,
+            border,
+            obj.get_level_display(),
+        )
+
+    @admin.display(description="Certificate", ordering="certificate_available")
+    def certificate_badge(self, obj):
+        if obj.certificate_available:
+            return format_html(
+                '<span style="background: #fef3c7; color: #92400e; border: 1px solid #fde68a; '
+                'padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px;">🎓 Yes</span>'
+            )
+        return format_html('<span style="color: #94a3b8; font-size: 12px;">—</span>')
+
+    @admin.display(description="Status", ordering="status")
+    def status_badge(self, obj):
+        configs = {
+            Course.Status.PUBLISHED: {
+                "bg": "#ecfdf5",
+                "fg": "#065f46",
+                "border": "#a7f3d0",
+                "dot": "#10b981",
+                "label": "Published",
+            },
+            Course.Status.DRAFT: {
+                "bg": "#fffbeb",
+                "fg": "#92400e",
+                "border": "#fde68a",
+                "dot": "#f59e0b",
+                "label": "Draft",
+            },
+            Course.Status.ARCHIVED: {
+                "bg": "#f1f5f9",
+                "fg": "#475569",
+                "border": "#cbd5e1",
+                "dot": "#94a3b8",
+                "label": "Archived",
+            },
+        }
+        cfg = configs.get(
             obj.status,
+            {
+                "bg": "#f1f5f9",
+                "fg": "#475569",
+                "border": "#cbd5e1",
+                "dot": "#94a3b8",
+                "label": obj.status,
+            },
+        )
+        return format_html(
+            '<span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; '
+            'border-radius: 9999px; font-weight: 700; font-size: 11px; background: {}; color: {}; border: 1px solid {};">'
+            '<span style="width: 6px; height: 6px; border-radius: 50%; background: {};"></span>{}'
+            "</span>",
+            cfg["bg"],
+            cfg["fg"],
+            cfg["border"],
+            cfg["dot"],
+            cfg["label"],
+        )
+
+    @admin.display(description="Live Preview")
+    def preview_button(self, obj):
+        url = reverse("courses:course_detail", kwargs={"slug": obj.slug})
+        return format_html(
+            '<a href="{}" target="_blank" class="admin-preview-btn">'
+            '<span>Preview</span><span style="font-size: 12px;">↗</span>'
+            "</a>",
+            url,
         )
 
     @admin.action(description="Mark selected courses as Published")
     def mark_as_published(self, request, queryset):
         updated = queryset.update(status=Course.Status.PUBLISHED)
         self.message_user(request, f"{updated} course(s) marked as Published.")
+
+    @admin.action(description="Mark selected courses as Draft")
+    def mark_as_draft(self, request, queryset):
+        updated = queryset.update(status=Course.Status.DRAFT)
+        self.message_user(request, f"{updated} course(s) marked as Draft.")
 
     @admin.action(description="Mark selected courses as Archived")
     def mark_as_archived(self, request, queryset):

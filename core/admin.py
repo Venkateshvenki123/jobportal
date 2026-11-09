@@ -3,6 +3,7 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import UserCreationForm
+from django.utils.html import format_html
 
 from core.models import NewsletterSubscriber
 
@@ -48,9 +49,10 @@ class CustomUserAdmin(UserAdmin):
     list_display = (
         "username",
         "email",
+        "role_badge",
+        "active_badge",
         "is_staff",
         "is_superuser",
-        "is_active",
         "date_joined",
     )
     list_filter = ("is_superuser", "is_staff", "is_active", "groups")
@@ -73,6 +75,42 @@ class CustomUserAdmin(UserAdmin):
         ),
     )
 
+    @admin.display(description="Access Role")
+    def role_badge(self, obj):
+        if obj.is_superuser:
+            return format_html(
+                '<span style="background: #f5f3ff; color: #6d28d9; border: 1px solid #ddd6fe; '
+                'padding: 3px 9px; border-radius: 9999px; font-weight: 700; font-size: 11px;">'
+                "👑 Superuser</span>"
+            )
+        if obj.is_staff:
+            return format_html(
+                '<span style="background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; '
+                'padding: 3px 9px; border-radius: 9999px; font-weight: 700; font-size: 11px;">'
+                "🛡 Staff</span>"
+            )
+        return format_html(
+            '<span style="background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; '
+            'padding: 3px 9px; border-radius: 9999px; font-weight: 600; font-size: 11px;">'
+            "👤 Member</span>"
+        )
+
+    @admin.display(description="Status", ordering="is_active")
+    def active_badge(self, obj):
+        if obj.is_active:
+            return format_html(
+                '<span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; '
+                'border-radius: 9999px; font-weight: 700; font-size: 11px; background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0;">'
+                '<span style="width: 6px; height: 6px; border-radius: 50%; background: #10b981;"></span>Active'
+                "</span>"
+            )
+        return format_html(
+            '<span style="display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; '
+            'border-radius: 9999px; font-weight: 700; font-size: 11px; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca;">'
+            '<span style="width: 6px; height: 6px; border-radius: 50%; background: #ef4444;"></span>Inactive'
+            "</span>"
+        )
+
     @admin.action(description="Promote selected users to Superuser")
     def make_superuser(self, request, queryset):
         updated = queryset.update(is_superuser=True, is_staff=True)
@@ -93,6 +131,15 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(NewsletterSubscriber)
 class NewsletterSubscriberAdmin(admin.ModelAdmin):
-    list_display = ("email", "created_at")
+    list_display = ("email_display", "created_at")
     search_fields = ("email",)
     ordering = ("-created_at",)
+
+    @admin.display(description="Email Address", ordering="email")
+    def email_display(self, obj):
+        return format_html(
+            '<span style="font-weight: 600; color: #1e293b; display: inline-flex; align-items: center; gap: 6px;">'
+            "📬 {}"
+            "</span>",
+            obj.email,
+        )
