@@ -218,7 +218,7 @@ class InternshipAdmin(admin.ModelAdmin):
     def deadline_badge(self, obj):
         if not obj.deadline:
             return format_html(
-                '<span style="color: #94a3b8; font-size: 12px;">Rolling</span>'
+                '<span class="admin-cell-muted">Rolling</span>'
             )
         today = timezone.localdate()
         if obj.deadline < today:
@@ -234,7 +234,7 @@ class InternshipAdmin(admin.ModelAdmin):
                 obj.deadline.strftime("%b %d"),
             )
         return format_html(
-            '<span style="color: #334155; font-size: 12px;">{}</span>',
+            '<span class="admin-cell-date">{}</span>',
             obj.deadline.strftime("%b %d, %Y"),
         )
 

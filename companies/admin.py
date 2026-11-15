@@ -68,8 +68,8 @@ class CompanyAdmin(admin.ModelAdmin):
         if obj.is_verified:
             verified_mark = '<span style="color: #2563eb; margin-left: 4px;" title="Verified Employer">✓</span>'
         return format_html(
-            '<div style="font-weight: 700; color: #0f172a;">{}{}</div>'
-            '<div style="font-size: 11px; color: #64748b;">slug: {}</div>',
+            '<div class="admin-cell-title">{}{}</div>'
+            '<div class="admin-cell-meta">slug: {}</div>',
             obj.name,
             format_html(verified_mark),
             obj.slug,

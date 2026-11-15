@@ -1,6 +1,6 @@
 /**
  * Career Opportunities Portal - Glassmorphism UI Interactive Controller
- * Features: Theme toggle, collapsible glass sidebar, toast management, modals
+ * Features: Theme toggle, collapsible glass sidebar, toast management, modals, chart dynamic themes
  */
 
 (function () {
@@ -22,6 +22,9 @@
     try {
       localStorage.setItem("career_portal_admin_theme", nextTheme);
     } catch (e) {}
+
+    // Notify listeners (such as Chart.js) to re-render with new theme colors
+    window.dispatchEvent(new CustomEvent("adminThemeChanged", { detail: { theme: nextTheme } }));
   };
 
   function initThemeState() {
@@ -115,12 +118,11 @@
   };
 
   function initDeleteModalConfirmations() {
-    // Intercept delete buttons in change forms for smooth glass confirmation
     const deleteButtons = document.querySelectorAll(".deletelink, input[name='_delete']");
     deleteButtons.forEach(function (btn) {
       if (btn.tagName.toLowerCase() === "a") {
         btn.addEventListener("click", function (e) {
-          // Allow normal navigation to Django's delete confirmation page
+          // Allow default navigation to Django's delete confirmation page
         });
       }
     });

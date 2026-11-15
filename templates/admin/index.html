@@ -365,17 +365,26 @@
 {% block extra_scripts %}
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        // Initialize Chart.js with Glassmorphism Colors
-        const isDark = document.documentElement.getAttribute("data-theme") !== "light";
-        const textColor = isDark ? "rgba(226, 232, 240, 0.75)" : "rgba(30, 41, 59, 0.75)";
-        const gridColor = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)";
+        function getChartColors() {
+            const isDark = document.documentElement.getAttribute("data-theme") !== "light";
+            return {
+                isDark: isDark,
+                textColor: isDark ? "rgba(226, 232, 240, 0.85)" : "#1e293b",
+                gridColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)",
+                donutBorder: isDark ? "#0f172a" : "#ffffff",
+                tooltipBg: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.95)",
+                tooltipText: isDark ? "#ffffff" : "#0f172a",
+                tooltipBody: isDark ? "#c7d2fe" : "#334155",
+            };
+        }
+
+        const initialColors = getChartColors();
 
         // Chart 1: Line Chart
         const lineCanvas = document.getElementById("glassLineChart");
         if (lineCanvas && typeof Chart !== "undefined") {
             const ctx = lineCanvas.getContext("2d");
             
-            // Gradients
             const blueGradient = ctx.createLinearGradient(0, 0, 0, 300);
             blueGradient.addColorStop(0, "rgba(56, 189, 248, 0.45)");
             blueGradient.addColorStop(1, "rgba(56, 189, 248, 0.0)");
@@ -388,7 +397,7 @@
             const jobsData = {{ stats.chart_trend_jobs|safe }};
             const appsData = {{ stats.chart_trend_apps|safe }};
 
-            new Chart(ctx, {
+            window.glassLineChartInstance = new Chart(ctx, {
                 type: "line",
                 data: {
                     labels: monthsData.length ? monthsData : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
@@ -429,10 +438,10 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: "rgba(15, 23, 42, 0.9)",
-                            titleColor: "#ffffff",
-                            bodyColor: "#c7d2fe",
-                            borderColor: "rgba(255, 255, 255, 0.15)",
+                            backgroundColor: initialColors.tooltipBg,
+                            titleColor: initialColors.tooltipText,
+                            bodyColor: initialColors.tooltipBody,
+                            borderColor: "rgba(168, 85, 247, 0.3)",
                             borderWidth: 1,
                             padding: 12,
                             boxPadding: 6,
@@ -441,12 +450,12 @@
                     },
                     scales: {
                         x: {
-                            grid: { color: gridColor },
-                            ticks: { color: textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 } }
+                            grid: { color: initialColors.gridColor },
+                            ticks: { color: initialColors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 } }
                         },
                         y: {
-                            grid: { color: gridColor },
-                            ticks: { color: textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12 }, precision: 0 }
+                            grid: { color: initialColors.gridColor },
+                            ticks: { color: initialColors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 }, precision: 0 }
                         }
                     }
                 }
@@ -460,20 +469,20 @@
             const segLabels = {{ stats.chart_segments|safe }};
             const segCounts = {{ stats.chart_segment_counts|safe }};
 
-            new Chart(donutCtx, {
+            window.glassDonutChartInstance = new Chart(donutCtx, {
                 type: "doughnut",
                 data: {
                     labels: segLabels.length ? segLabels : ["Jobs", "Internships", "Courses", "Guides", "Employers"],
                     datasets: [{
                         data: segCounts.length ? segCounts : [25, 12, 8, 14, 10],
                         backgroundColor: [
-                            "#38bdf8", // Electric Blue
-                            "#a855f7", // Lavender Purple
-                            "#10b981", // Emerald
-                            "#f59e0b", // Amber
-                            "#ec4899", // Rose Pink
+                            "#38bdf8",
+                            "#a855f7",
+                            "#10b981",
+                            "#f59e0b",
+                            "#ec4899",
                         ],
-                        borderColor: isDark ? "#0f172a" : "#ffffff",
+                        borderColor: initialColors.donutBorder,
                         borderWidth: 3,
                         hoverOffset: 6,
                     }]
@@ -486,18 +495,18 @@
                         legend: {
                             position: "bottom",
                             labels: {
-                                color: textColor,
-                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 600 },
+                                color: initialColors.textColor,
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 700 },
                                 padding: 14,
                                 usePointStyle: true,
                                 pointStyle: "circle"
                             }
                         },
                         tooltip: {
-                            backgroundColor: "rgba(15, 23, 42, 0.9)",
-                            titleColor: "#ffffff",
-                            bodyColor: "#cbd5e1",
-                            borderColor: "rgba(255, 255, 255, 0.15)",
+                            backgroundColor: initialColors.tooltipBg,
+                            titleColor: initialColors.tooltipText,
+                            bodyColor: initialColors.tooltipBody,
+                            borderColor: "rgba(168, 85, 247, 0.3)",
                             borderWidth: 1,
                             padding: 10
                         }
@@ -505,6 +514,29 @@
                 }
             });
         }
+
+        // Dynamic theme listener: immediately update charts when theme toggles
+        window.addEventListener("adminThemeChanged", function(e) {
+            const colors = getChartColors();
+            if (window.glassLineChartInstance) {
+                window.glassLineChartInstance.options.scales.x.ticks.color = colors.textColor;
+                window.glassLineChartInstance.options.scales.y.ticks.color = colors.textColor;
+                window.glassLineChartInstance.options.scales.x.grid.color = colors.gridColor;
+                window.glassLineChartInstance.options.scales.y.grid.color = colors.gridColor;
+                window.glassLineChartInstance.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
+                window.glassLineChartInstance.options.plugins.tooltip.titleColor = colors.tooltipText;
+                window.glassLineChartInstance.options.plugins.tooltip.bodyColor = colors.tooltipBody;
+                window.glassLineChartInstance.update();
+            }
+            if (window.glassDonutChartInstance) {
+                window.glassDonutChartInstance.options.plugins.legend.labels.color = colors.textColor;
+                window.glassDonutChartInstance.data.datasets[0].borderColor = colors.donutBorder;
+                window.glassDonutChartInstance.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
+                window.glassDonutChartInstance.options.plugins.tooltip.titleColor = colors.tooltipText;
+                window.glassDonutChartInstance.options.plugins.tooltip.bodyColor = colors.tooltipBody;
+                window.glassDonutChartInstance.update();
+            }
+        });
     });
 </script>
 {% endblock %}

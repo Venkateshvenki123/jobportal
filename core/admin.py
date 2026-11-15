@@ -138,7 +138,7 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
     @admin.display(description="Email Address", ordering="email")
     def email_display(self, obj):
         return format_html(
-            '<span style="font-weight: 600; color: #1e293b; display: inline-flex; align-items: center; gap: 6px;">'
+            '<span class="admin-cell-email" style="display: inline-flex; align-items: center; gap: 6px;">'
             "📬 {}"
             "</span>",
             obj.email,
