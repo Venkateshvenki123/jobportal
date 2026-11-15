@@ -11,6 +11,11 @@ ALLOWED_THUMBNAIL_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"
 class CourseAdminForm(forms.ModelForm):
     """Admin form for Course with validation, helpful placeholders, and file guards."""
 
+    ai_generated_thumbnail_path = forms.CharField(
+        required=False,
+        widget=forms.HiddenInput(attrs={"id": "id_ai_generated_thumbnail_path"}),
+    )
+
     class Meta:
         model = Course
         fields = "__all__"
@@ -132,3 +137,15 @@ class CourseAdminForm(forms.ModelForm):
             cleaned_data["price_text"] = "Free"
 
         return cleaned_data
+
+    def save(self, commit=True):
+        course = super().save(commit=False)
+        ai_path = self.cleaned_data.get("ai_generated_thumbnail_path")
+        # Custom uploaded file always takes priority over AI thumbnail
+        if not self.cleaned_data.get("thumbnail") and ai_path:
+            course.thumbnail.name = ai_path
+        if commit:
+            course.save()
+            self.save_m2m()
+        return course
+

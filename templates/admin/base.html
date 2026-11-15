@@ -196,9 +196,12 @@
                         <span class="theme-icon-light">☀️</span>
                         <span class="theme-icon-dark">🌙</span>
                     </button>
-                    <a href="{% url 'admin:logout' %}" class="user-logout-btn" title="Sign out of Admin">
-                        <span>↪</span>
-                    </a>
+                    <form method="post" action="{% url 'admin:logout' %}" class="sidebar-logout-form" id="admin-logout-form">
+                        {% csrf_token %}
+                        <button type="submit" class="user-logout-btn" title="Sign out of Admin" aria-label="Sign out">
+                            <span>↪</span>
+                        </button>
+                    </form>
                 </div>
             </div>
         </div>

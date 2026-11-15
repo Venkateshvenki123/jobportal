@@ -1,12 +1,17 @@
+import json
 import re
 from decimal import Decimal, InvalidOperation
 
+from django.contrib.admin.views.decorators import staff_member_required
 from django.core.paginator import Paginator
 from django.db.models import F, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import strip_tags
+from django.views.decorators.http import require_POST
 
 from core.utils import is_safe_http_url
+from .ai_thumbnail import generate_and_save_course_thumbnail
 from .models import Course, CourseCategory
 
 
@@ -162,3 +167,48 @@ def course_enroll_redirect(request, slug):
         enrollment_clicks=F("enrollment_clicks") + 1
     )
     return redirect(course.course_url)
+
+
+@staff_member_required
+@require_POST
+def generate_ai_thumbnail_view(request):
+    """
+    Admin endpoint to generate or regenerate an AI course logo/thumbnail.
+    Parses title, provider, and category to synthesize a professional 16:9 banner.
+    """
+    try:
+        if request.content_type == "application/json":
+            data = json.loads(request.body.decode("utf-8") or "{}")
+        else:
+            data = request.POST
+
+        title = str(data.get("title") or "").strip()
+        provider = str(data.get("provider") or "").strip()
+        category_id = str(data.get("category_id") or "").strip()
+        category_name = str(data.get("category_name") or "").strip()
+
+        if not category_name and category_id:
+            try:
+                category_name = CourseCategory.objects.get(pk=category_id).name
+            except Exception:
+                pass
+
+        if not title:
+            return JsonResponse(
+                {"success": False, "message": "Please enter a Course Title first before generating an AI thumbnail."},
+                status=400,
+            )
+
+        result = generate_and_save_course_thumbnail(
+            title=title,
+            provider=provider,
+            category_name=category_name,
+        )
+        status_code = 200 if result.get("success") else 500
+        return JsonResponse(result, status=status_code)
+    except Exception as exc:
+        return JsonResponse(
+            {"success": False, "message": f"Server error generating thumbnail: {exc}"},
+            status=500,
+        )
+

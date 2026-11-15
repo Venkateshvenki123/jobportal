@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.urls import include, path
 
-from core.views import global_search_view
+from core.views import admin_logout_view, global_search_view
 from core.seo_views import robots_txt
 from core.sitemaps import sitemaps
 
@@ -16,6 +16,7 @@ admin.site.index_title = "Portal Operations & Content Management"
 urlpatterns = [
     path("robots.txt", robots_txt, name="robots_txt"),
     path("sitemap.xml", sitemap, {"sitemaps": sitemaps}, name="sitemap"),
+    path(f"{settings.ADMIN_URL}logout/", admin_logout_view, name="admin_safe_logout"),
     path(settings.ADMIN_URL, admin.site.urls, name="admin_entry"),
     path("jobs/", include("jobs.urls")),
     path("internships/", include("internships.urls")),

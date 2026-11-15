@@ -423,3 +423,73 @@ class CourseAdminTests(TestCase):
         self.assertIn("thumbnail", form.errors)
         self.assertTrue(any("Unsupported image format" in err for err in form.errors["thumbnail"]))
 
+    def test_ai_thumbnail_generation_api(self):
+        api_url = reverse("courses:generate_ai_thumbnail")
+        response = self.client.post(
+            api_url,
+            json.dumps({
+                "title": "AWS Solutions Architect Professional",
+                "provider": "AWS Skill Builder",
+                "category_id": self.category.pk,
+            }),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertTrue(data.get("success"))
+        self.assertIn("thumbnail_path", data)
+        self.assertIn("thumbnail_url", data)
+
+    def test_course_creation_with_ai_thumbnail(self):
+        from courses.ai_thumbnail import generate_and_save_course_thumbnail
+        gen = generate_and_save_course_thumbnail("Kubernetes Cloud Native", "Coursera", "DevOps")
+        self.assertTrue(gen["success"])
+
+        add_url = reverse("admin:courses_course_add")
+        post_data = {
+            "title": "Kubernetes Cloud Native",
+            "slug": "kubernetes-cloud-native",
+            "provider": "Coursera",
+            "category": self.category.pk,
+            "ai_generated_thumbnail_path": gen["thumbnail_path"],
+            "course_url": "https://coursera.org/k8s",
+            "pricing_type": Course.PricingType.FREE,
+            "price_text": "Free",
+            "level": Course.DifficultyLevel.ADVANCED,
+            "duration": "24 Hours",
+            "certificate_available": "on",
+            "skills_covered": "Kubernetes, Helm, Microservices",
+            "description": "Master production-grade Kubernetes.",
+            "status": Course.Status.PUBLISHED,
+        }
+        response = self.client.post(add_url, post_data, follow=True)
+        self.assertEqual(response.status_code, 200)
+
+        course = Course.objects.filter(slug="kubernetes-cloud-native").first()
+        self.assertIsNotNone(course)
+        self.assertEqual(course.thumbnail.name, gen["thumbnail_path"])
+        self.assertIn("courses/thumbnails/ai_thumb_", course.thumbnail.name)
+
+    def test_logout_view_get_and_post_destroys_session(self):
+        # 1. Test GET request to admin logout
+        logout_url = reverse("admin_safe_logout")
+        response = self.client.get(logout_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+        # 2. Log back in and test POST request to admin logout
+        self.client.force_login(self.admin)
+        response = self.client.post(logout_url)
+        self.assertEqual(response.status_code, 302)
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_change_form_renders_navigation_and_ai_studio(self):
+        add_url = reverse("admin:courses_course_add")
+        response = self.client.get(add_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Back to Courses")
+        self.assertContains(response, "Cancel")
+        self.assertContains(response, "AI Course Logo &amp; Thumbnail Studio")
+        self.assertContains(response, "Generate AI Thumbnail")
+
+

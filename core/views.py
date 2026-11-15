@@ -312,3 +312,19 @@ def create_initial_superuser(request):
             "admin_url": admin_url,
         },
     )
+
+
+def admin_logout_view(request):
+    """
+    Robust logout handler accepting both GET and POST requests.
+    Safely terminates authentication session and redirects to admin login.
+    """
+    from django.contrib.auth import logout as auth_logout
+    from django.urls import reverse
+
+    if request.user.is_authenticated:
+        auth_logout(request)
+        messages.success(request, "You have been successfully logged out of the Admin Panel.")
+
+    return redirect(f"{reverse('admin:login')}?logged_out=1")
+

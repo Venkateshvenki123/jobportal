@@ -1,0 +1,191 @@
+{% extends "admin/change_form.html" %}
+{% load i18n admin_urls admin_modify static %}
+
+{% block object-tools %}
+<div class="glass-form-action-bar">
+    <a href="{% url 'admin:courses_course_changelist' %}" class="glass-back-btn" title="Back to Course List">
+        <span class="back-arrow">←</span> Back to Courses
+    </a>
+    {% if change and not is_popup %}
+      <ul class="object-tools">
+        {% block object-tools-items %}
+          {% change_form_object_tools %}
+        {% endblock %}
+      </ul>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block form_top %}
+{{ block.super }}
+
+<!-- ======================================================================
+     AUTOMATIC AI COURSE LOGO & THUMBNAIL STUDIO
+     ====================================================================== -->
+<div class="glass-ai-studio-card" id="ai-thumbnail-studio">
+    <div class="studio-header">
+        <div class="studio-title-block">
+            <span class="studio-sparkle">✨</span>
+            <div>
+                <h3 class="studio-title">AI Course Logo &amp; Thumbnail Studio</h3>
+                <p class="studio-subtitle">
+                    Intelligently analyzes the course title to synthesize an ultra-crisp, 16:9 (1200×675) educational course banner. Custom file uploads always take priority.
+                </p>
+            </div>
+        </div>
+        <div class="studio-controls-row">
+            <button type="button" class="glass-ai-btn primary" id="btn-generate-ai-thumb" onclick="triggerAIThumbnailGeneration()">
+                <span class="btn-icon">✨</span> Generate AI Thumbnail
+            </button>
+            <button type="button" class="glass-ai-btn secondary" id="btn-regenerate-ai-thumb" onclick="triggerAIThumbnailGeneration()" style="display: none;">
+                <span class="btn-icon">🔄</span> Regenerate
+            </button>
+            <button type="button" class="glass-ai-btn danger" id="btn-remove-thumb" onclick="removeCourseThumbnail()">
+                <span class="btn-icon">🗑️</span> Remove
+            </button>
+        </div>
+    </div>
+
+    <!-- Real-time Synthesis Progress Bar -->
+    <div class="studio-status" id="ai-studio-status" style="display: none;">
+        <span class="studio-pulse"></span>
+        <span id="ai-studio-status-text">Analyzing course topic &amp; synthesizing 16:9 visual...</span>
+    </div>
+
+    <!-- Live Thumbnail Preview Box -->
+    <div class="studio-preview-box" id="ai-studio-preview" style="{% if not original.thumbnail %}display: none;{% endif %}">
+        <div class="preview-media-wrapper">
+            <img id="ai-studio-preview-img" src="{% if original.thumbnail %}{{ original.thumbnail.url }}{% endif %}" alt="Course Thumbnail Preview" />
+            <div class="preview-badge" id="ai-preview-badge">16:9 HD Educational Banner</div>
+        </div>
+        <div class="preview-info" id="ai-preview-info">
+            <span class="info-label">Active Preview:</span>
+            <span class="info-filename" id="ai-preview-filename">{% if original.thumbnail %}{{ original.thumbnail.name }}{% else %}Generated AI Thumbnail{% endif %}</span>
+            <span class="info-priority-tag">Stored &bull; High Resolution</span>
+        </div>
+    </div>
+</div>
+
+<script>
+  function triggerAIThumbnailGeneration() {
+    const titleInput = document.getElementById("id_title");
+    const providerInput = document.getElementById("id_provider");
+    const categorySelect = document.getElementById("id_category");
+    const statusBox = document.getElementById("ai-studio-status");
+    const statusText = document.getElementById("ai-studio-status-text");
+    const previewBox = document.getElementById("ai-studio-preview");
+    const previewImg = document.getElementById("ai-studio-preview-img");
+    const previewFilename = document.getElementById("ai-preview-filename");
+    const hiddenPathInput = document.getElementById("id_ai_generated_thumbnail_path");
+    const generateBtn = document.getElementById("btn-generate-ai-thumb");
+    const regenerateBtn = document.getElementById("btn-regenerate-ai-thumb");
+
+    const title = titleInput ? titleInput.value.trim() : "";
+    const provider = providerInput ? providerInput.value.trim() : "";
+    const categoryId = categorySelect ? categorySelect.value : "";
+    const categoryName = categorySelect && categorySelect.selectedIndex > 0 ? categorySelect.options[categorySelect.selectedIndex].text : "";
+
+    if (!title) {
+      alert("Please enter a Course Title first (e.g., 'Python Full-Stack Bootcamp' or 'AWS Cloud Architecture') so the AI can analyze the topic.");
+      if (titleInput) titleInput.focus();
+      return;
+    }
+
+    // Show Progress State
+    if (statusBox) statusBox.style.display = "flex";
+    if (statusText) statusText.textContent = "Analyzing '" + title + "' and generating 16:9 educational visual...";
+    if (generateBtn) generateBtn.disabled = true;
+    if (regenerateBtn) regenerateBtn.disabled = true;
+
+    // Get CSRF Token
+    let csrfToken = "";
+    const csrfInput = document.querySelector("input[name='csrfmiddlewaretoken']");
+    if (csrfInput) csrfToken = csrfInput.value;
+
+    fetch("/courses/api/generate-ai-thumbnail/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-CSRFToken": csrfToken,
+      },
+      body: JSON.stringify({
+        title: title,
+        provider: provider,
+        category_id: categoryId,
+        category_name: categoryName,
+      }),
+    })
+    .then(function(res) {
+      return res.json().then(function(data) {
+        return { status: res.status, data: data };
+      });
+    })
+    .then(function(result) {
+      if (statusBox) statusBox.style.display = "none";
+      if (generateBtn) generateBtn.disabled = false;
+      if (regenerateBtn) regenerateBtn.disabled = false;
+
+      if (result.data.success) {
+        // Display Image Preview
+        if (previewImg) previewImg.src = result.data.thumbnail_url;
+        if (previewBox) previewBox.style.display = "block";
+        if (previewFilename) previewFilename.textContent = result.data.thumbnail_path;
+        if (hiddenPathInput) hiddenPathInput.value = result.data.thumbnail_path;
+
+        // Toggle Buttons
+        if (generateBtn) generateBtn.style.display = "none";
+        if (regenerateBtn) regenerateBtn.style.display = "inline-flex";
+
+        // Show toast notification
+        if (typeof window.showGlassToast === "function") {
+          window.showGlassToast("success", result.data.message || "Thumbnail generated successfully!");
+        } else {
+          alert("✨ " + (result.data.message || "AI Course Thumbnail generated successfully!"));
+        }
+      } else {
+        alert("Failed to generate thumbnail: " + (result.data.message || "Unknown error"));
+      }
+    })
+    .catch(function(err) {
+      if (statusBox) statusBox.style.display = "none";
+      if (generateBtn) generateBtn.disabled = false;
+      if (regenerateBtn) regenerateBtn.disabled = false;
+      alert("Error contacting AI generation service: " + err.message);
+    });
+  }
+
+  function removeCourseThumbnail() {
+    const previewBox = document.getElementById("ai-studio-preview");
+    const previewImg = document.getElementById("ai-studio-preview-img");
+    const hiddenPathInput = document.getElementById("id_ai_generated_thumbnail_path");
+    const clearCheckbox = document.getElementById("thumbnail-clear_id");
+    const fileInput = document.getElementById("id_thumbnail");
+    const generateBtn = document.getElementById("btn-generate-ai-thumb");
+    const regenerateBtn = document.getElementById("btn-regenerate-ai-thumb");
+
+    if (previewBox) previewBox.style.display = "none";
+    if (previewImg) previewImg.src = "";
+    if (hiddenPathInput) hiddenPathInput.value = "";
+    if (fileInput) fileInput.value = "";
+    if (clearCheckbox) clearCheckbox.checked = true;
+
+    if (generateBtn) generateBtn.style.display = "inline-flex";
+    if (regenerateBtn) regenerateBtn.style.display = "none";
+
+    // Remove any live file preview element
+    const livePrev = document.querySelector(".live-upload-preview");
+    if (livePrev) livePrev.remove();
+  }
+
+  // Auto-switch to "Regenerate" button if thumbnail already exists on load
+  document.addEventListener("DOMContentLoaded", function() {
+    const previewImg = document.getElementById("ai-studio-preview-img");
+    const generateBtn = document.getElementById("btn-generate-ai-thumb");
+    const regenerateBtn = document.getElementById("btn-regenerate-ai-thumb");
+    if (previewImg && previewImg.getAttribute("src") && previewImg.getAttribute("src").length > 0) {
+      if (generateBtn) generateBtn.style.display = "none";
+      if (regenerateBtn) regenerateBtn.style.display = "inline-flex";
+    }
+  });
+</script>
+{% endblock %}

@@ -56,6 +56,9 @@ def normalize_admin_url(value):
 
 
 ADMIN_URL = normalize_admin_url(env("DJANGO_ADMIN_URL", default="portal-admin/"))
+LOGIN_URL = f"/{ADMIN_URL}login/"
+LOGIN_REDIRECT_URL = f"/{ADMIN_URL}"
+LOGOUT_REDIRECT_URL = f"/{ADMIN_URL}login/"
 GA_TRACKING_ID = env("GA_TRACKING_ID", default="").strip()
 GOOGLE_SITE_VERIFICATION = env("GOOGLE_SITE_VERIFICATION", default="").strip()
 if GA_TRACKING_ID and not re.fullmatch(r"G-[A-Z0-9]+", GA_TRACKING_ID):
