@@ -82,7 +82,7 @@
 
   // 4. Toast Notification Auto-Dismiss
   function initToasts() {
-    const toasts = document.querySelectorAll(".glass-toast");
+    const toasts = document.querySelectorAll(".glass-toast, .saas-toast");
     toasts.forEach(function (toast, index) {
       setTimeout(function () {
         toast.style.opacity = "0";

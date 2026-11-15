@@ -1,11 +1,11 @@
 {% load i18n %}
 
 {% if app_list %}
-  <div class="glass-apps-container">
+  <div class="saas-apps-container">
   {% for app in app_list %}
-    <div class="glass-app-card app-{{ app.app_label }}">
-      <div class="glass-app-header">
-        <h4 class="glass-app-title">
+    <div class="saas-app-card app-{{ app.app_label }}">
+      <div class="saas-app-header">
+        <h4 class="saas-app-title">
           <span class="app-icon">
             {% if app.app_label == 'jobs' %}💼
             {% elif app.app_label == 'courses' %}📚
@@ -18,20 +18,20 @@
           </span>
           <a href="{{ app.app_url }}" class="app-title-link">{{ app.name }}</a>
         </h4>
-        <span class="glass-model-count">
+        <span class="saas-model-count">
           {{ app.models|length }} Model{{ app.models|length|pluralize }}
         </span>
       </div>
 
-      <div class="glass-app-body">
-        <table class="glass-app-table">
+      <div class="saas-app-body">
+        <table class="saas-app-table">
           <tbody>
           {% for model in app.models %}
             <tr class="model-row model-{{ model.object_name|lower }}">
               <th scope="row" class="model-name-th">
                 {% if model.admin_url %}
                   <a href="{{ model.admin_url }}" class="model-name-link">
-                    <span class="model-neon-dot"></span>
+                    <span class="model-status-dot"></span>
                     <span>{{ model.name }}</span>
                   </a>
                 {% else %}
@@ -42,13 +42,13 @@
               <td class="model-actions-td">
                 <div class="model-actions-group">
                   {% if model.add_url %}
-                    <a href="{{ model.add_url }}" class="glass-btn-add" title="Add {{ model.name }}">
+                    <a href="{{ model.add_url }}" class="saas-btn-add" title="Add {{ model.name }}">
                       <span>+</span> {% translate 'Add' %}
                     </a>
                   {% endif %}
 
                   {% if model.admin_url and show_changelinks %}
-                    <a href="{{ model.admin_url }}" class="glass-btn-manage" title="Manage {{ model.name }}">
+                    <a href="{{ model.admin_url }}" class="saas-btn-manage" title="Manage {{ model.name }}">
                       {% if model.view_only %}
                         {% translate 'View' %} ↗
                       {% else %}
@@ -67,7 +67,7 @@
   {% endfor %}
   </div>
 {% else %}
-  <div class="glass-empty-state">
+  <div class="saas-empty-state">
     <p>{% translate 'You don’t have permission to view or edit anything.' %}</p>
   </div>
 {% endif %}

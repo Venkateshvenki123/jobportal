@@ -53,8 +53,10 @@ def get_admin_dashboard_stats():
         "internships": 0,
         "active_internships": 0,
         "courses": 0,
+        "active_courses": 0,
         "certified_courses": 0,
         "free_courses": 0,
+        "course_categories": 0,
         "companies": 0,
         "verified_companies": 0,
         "articles": 0,
@@ -64,6 +66,7 @@ def get_admin_dashboard_stats():
         "total_clicks": 0,
         "total_views": 0,
         "latest_jobs": [],
+        "latest_courses": [],
         "chart_categories": "[]",
         "chart_category_counts": "[]",
         "chart_segments": "[]",
@@ -75,7 +78,7 @@ def get_admin_dashboard_stats():
     try:
         from jobs.models import Job, JobCategory
         from internships.models import Internship
-        from courses.models import Course
+        from courses.models import Course, CourseCategory
         from companies.models import Company
         from articles.models import CareerArticle
         from core.models import NewsletterSubscriber
@@ -87,8 +90,10 @@ def get_admin_dashboard_stats():
         stats["internships"] = Internship.objects.count()
         stats["active_internships"] = Internship.objects.filter(status=Internship.Status.PUBLISHED).count()
         stats["courses"] = Course.objects.count()
+        stats["active_courses"] = Course.objects.filter(status=Course.Status.PUBLISHED).count()
         stats["certified_courses"] = Course.objects.filter(certificate_available=True).count()
         stats["free_courses"] = Course.objects.filter(pricing_type=Course.PricingType.FREE).count()
+        stats["course_categories"] = CourseCategory.objects.count()
         stats["companies"] = Company.objects.count()
         stats["verified_companies"] = Company.objects.filter(is_verified=True).count()
         stats["articles"] = CareerArticle.objects.count()
@@ -98,13 +103,19 @@ def get_admin_dashboard_stats():
 
         clicks_agg = Job.objects.aggregate(total=Sum("application_clicks"))
         views_agg = Job.objects.aggregate(total=Sum("view_count"))
-        stats["total_clicks"] = clicks_agg.get("total") or 0
-        stats["total_views"] = views_agg.get("total") or 0
+        stats["total_clicks"] = (clicks_agg.get("total") or 0) + (Course.objects.aggregate(total=Sum("enrollment_clicks")).get("total") or 0)
+        stats["total_views"] = (views_agg.get("total") or 0) + (Course.objects.aggregate(total=Sum("view_count")).get("total") or 0)
 
         # Latest job postings with company
         stats["latest_jobs"] = list(
             Job.objects.select_related("company", "category")
             .order_by("-posted_date", "-created_at")[:6]
+        )
+
+        # Latest course uploads with category
+        stats["latest_courses"] = list(
+            Course.objects.select_related("category")
+            .order_by("-created_at")[:6]
         )
 
         # Top Categories Distribution

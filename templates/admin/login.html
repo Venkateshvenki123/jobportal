@@ -4,7 +4,7 @@
 {% block title %}{% if form.errors %}{% translate "Error:" %} {% endif %}{{ block.super }}{% endblock %}
 {% block extrastyle %}{{ block.super }}{% endblock %}
 
-{% block bodyclass %}{{ block.super }} login glass-login-page{% endblock %}
+{% block bodyclass %}{{ block.super }} login saas-login-page{% endblock %}
 {% block usertools %}{% endblock %}
 {% block nav-global %}{% endblock %}
 {% block nav-sidebar %}{% endblock %}
@@ -12,75 +12,88 @@
 {% block nav-breadcrumbs %}{% endblock %}
 
 {% block content %}
-<div class="glass-login-container">
-    <div class="glass-login-card">
+<div class="saas-login-container">
+    <div class="saas-login-card">
         <!-- Brand Emblem -->
         <div class="login-brand-header">
-            <div class="login-emblem-wrapper">
-                <span class="login-emblem-rocket">🚀</span>
-                <span class="login-emblem-glow"></span>
+            <div class="login-logo-icon">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
             </div>
             <h2 class="login-title">CAREER PORTAL</h2>
-            <p class="login-subtitle">Enterprise Glassmorphism Command Center</p>
+            <p class="login-subtitle">Enterprise SaaS Administration Console</p>
         </div>
 
         {% no_superuser_exists as no_admin %}
         {% if no_admin %}
-        <div class="glass-setup-alert">
+        <div class="saas-setup-alert">
             <div class="setup-alert-title">
-                <span>⚠️</span> First Time Setup: No Superuser Found
+                <span>⚠️</span> Initial Setup: No Administrator Found
             </div>
             <p class="setup-alert-text">
-                No administrator account exists yet. Bootstrap your initial superuser credentials now.
+                No superuser account exists in the database. Bootstrap your administrator credentials now.
             </p>
             <a href="{% url 'core:create_initial_superuser' %}" class="setup-alert-btn">
-                🚀 Create Initial Superuser
+                Create Initial Administrator
             </a>
         </div>
         {% endif %}
 
         {% if form.errors and not form.non_field_errors %}
-        <div class="glass-error-banner">
+        <div class="saas-error-banner">
             {% blocktranslate count counter=form.errors.items|length %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
         </div>
         {% endif %}
 
         {% if form.non_field_errors %}
         {% for error in form.non_field_errors %}
-        <div class="glass-error-banner">
+        <div class="saas-error-banner">
             {{ error }}
         </div>
         {% endfor %}
         {% endif %}
 
         {% if user.is_authenticated %}
-        <div class="glass-warning-banner">
+        <div class="saas-warning-banner">
             {% blocktranslate trimmed %}
                 You are authenticated as {{ username }}, but are not authorized to
-                access this page. Would you like to login to a different account?
+                access this console. Would you like to log in with a different account?
             {% endblocktranslate %}
         </div>
         {% endif %}
 
-        <form action="{{ app_path }}" method="post" id="login-form" class="glass-login-form">{% csrf_token %}
-            <div class="glass-form-group">
+        <form action="{{ app_path }}" method="post" id="login-form" class="saas-login-form">{% csrf_token %}
+            <div class="saas-form-group">
                 {{ form.username.errors }}
-                <label for="id_username" class="glass-input-label">
+                <label for="id_username" class="saas-input-label">
                     <span>Username</span>
                 </label>
                 <div class="input-icon-wrapper">
-                    <span class="field-icon">👤</span>
+                    <span class="field-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </span>
                     {{ form.username }}
                 </div>
             </div>
 
-            <div class="glass-form-group">
+            <div class="saas-form-group">
                 {{ form.password.errors }}
-                <label for="id_password" class="glass-input-label">
+                <label for="id_password" class="saas-input-label">
                     <span>Password</span>
                 </label>
                 <div class="input-icon-wrapper">
-                    <span class="field-icon">🔒</span>
+                    <span class="field-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                        </svg>
+                    </span>
                     {{ form.password }}
                 </div>
                 <input type="hidden" name="next" value="{{ next }}">
@@ -94,8 +107,8 @@
             {% endif %}
 
             <div class="login-submit-row">
-                <button type="submit" class="glass-login-btn">
-                    <span>Authenticate & Access Portal</span>
+                <button type="submit" class="saas-login-btn">
+                    <span>Sign In to Console</span>
                     <span class="btn-arrow">→</span>
                 </button>
             </div>

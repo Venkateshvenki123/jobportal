@@ -2,69 +2,69 @@
 {% load i18n static portal_tags log %}
 
 {% block coltype %}colMS{% endblock %}
-{% block bodyclass %}{{ block.super }} dashboard glass-dashboard{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard saas-dashboard{% endblock %}
 {% block nav-breadcrumbs %}{% endblock %}
 
 {% block content %}
-<div id="content-main" class="glass-dashboard-main">
+<div id="content-main" class="saas-dashboard-main">
     {% get_admin_dashboard_stats as stats %}
 
     <!-- ==================================================================
-         1. WELCOME HERO SECTION & ADMIN PROFILE
+         1. WELCOME HERO SECTION & QUICK ACTIONS
          ================================================================== -->
-    <div class="glass-hero-card">
+    <div class="saas-hero-card">
         <div class="hero-content-col">
             <div class="hero-badge-tag">
                 <span class="pulse-dot"></span>
-                <span>SYSTEM ONLINE &bull; PRODUCTION READY</span>
+                <span>SYSTEM ONLINE &bull; PRODUCTION CLUSTER</span>
             </div>
             <h2 class="hero-greeting">
-                Welcome back, <span class="gradient-text">{{ user.get_full_name|default:user.username }}</span>! 👋
+                Welcome back, <span class="gradient-text">{{ user.get_full_name|default:user.username }}</span> 👋
             </h2>
             <p class="hero-subtitle">
-                Manage private-sector jobs, internships, courses, and enterprise recruiters with real-time telemetry.
+                Overview and real-time management of jobs, internships, educational courses, and corporate partners.
             </p>
             <div class="hero-quick-actions">
-                <a href="{% url 'admin:jobs_job_add' %}" class="glass-action-btn primary-glow">
-                    <span>+</span> Post a Job
+                <a href="{% url 'admin:courses_course_add' %}" class="saas-action-btn primary-glow">
+                    <span class="btn-icon">+</span> New Course
                 </a>
-                <a href="{% url 'admin:internships_internship_add' %}" class="glass-action-btn">
-                    <span>+</span> Add Internship
+                <a href="{% url 'admin:jobs_job_add' %}" class="saas-action-btn">
+                    <span class="btn-icon">+</span> Post Job
                 </a>
-                <a href="{% url 'admin:courses_course_add' %}" class="glass-action-btn">
-                    <span>+</span> New Course
+                <a href="{% url 'admin:internships_internship_add' %}" class="saas-action-btn">
+                    <span class="btn-icon">+</span> Add Internship
                 </a>
-                <a href="{% url 'admin:auth_user_add' %}" class="glass-action-btn purple-glow">
-                    <span>👑</span> Create Superuser
+                <a href="{% url 'admin:auth_user_add' %}" class="saas-action-btn outline">
+                    <span class="btn-icon">+</span> Add User
                 </a>
             </div>
         </div>
 
         <div class="hero-profile-col">
-            <div class="glass-profile-card">
+            <div class="saas-profile-summary-card">
                 <div class="profile-header-meta">
-                    <div class="profile-avatar-large">
+                    <div class="profile-avatar-circle">
                         {{ user.username|make_list|first|upper|default:"A" }}
                     </div>
-                    <div>
+                    <div class="profile-text-meta">
                         <div class="profile-name">{{ user.get_full_name|default:user.username }}</div>
                         <div class="profile-role">
-                            {% if user.is_superuser %}Super Administrator{% elif user.is_staff %}Staff Manager{% else %}User{% endif %}
+                            {% if user.is_superuser %}Super Administrator{% elif user.is_staff %}Staff Administrator{% else %}Member{% endif %}
                         </div>
                     </div>
                 </div>
                 <div class="profile-metrics-row">
                     <div class="p-metric">
+                        <span class="p-val">{{ stats.active_courses }}</span>
+                        <span class="p-lbl">Courses</span>
+                    </div>
+                    <div class="p-metric">
                         <span class="p-val">{{ stats.active_jobs }}</span>
-                        <span class="p-lbl">Live Jobs</span>
+                        <span class="p-lbl">Jobs</span>
                     </div>
                     <div class="p-metric">
                         <span class="p-val">{{ stats.total_clicks }}</span>
                         <span class="p-lbl">Clicks</span>
-                    </div>
-                    <div class="p-metric">
-                        <span class="p-val">{{ stats.users }}</span>
-                        <span class="p-lbl">Users</span>
                     </div>
                 </div>
                 <a href="/" target="_blank" rel="noopener noreferrer" class="profile-live-link">
@@ -76,90 +76,126 @@
     </div>
 
     <!-- ==================================================================
-         2. STATISTICS CARDS GRID (6 GLASS CARDS)
+         2. TELEMETRY METRIC CARDS (6 RESPONSIVE SAAS CARDS)
          ================================================================== -->
-    <div class="glass-stats-grid">
-        <!-- Card 1: Jobs Published -->
-        <a href="{% url 'admin:jobs_job_changelist' %}" class="glass-stat-card card-glow-blue">
+    <div class="saas-stats-grid">
+        <!-- Card 1: Courses & Education -->
+        <a href="{% url 'admin:courses_course_changelist' %}" class="saas-stat-card card-indigo">
             <div class="stat-top-row">
-                <div class="stat-icon-box icon-blue">💼</div>
-                <span class="stat-trend-tag positive">+12% MoM</span>
+                <div class="stat-icon-box icon-indigo">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">Education</span>
+            </div>
+            <div class="stat-main-number">{{ stats.courses }}</div>
+            <div class="stat-label-title">Total Courses</div>
+            <div class="stat-footer-meta">
+                <span class="dot-indicator dot-indigo"></span>
+                <span>{{ stats.active_courses }} published &bull; {{ stats.certified_courses }} with certificate</span>
+            </div>
+        </a>
+
+        <!-- Card 2: Jobs Published -->
+        <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-stat-card card-blue">
+            <div class="stat-top-row">
+                <div class="stat-icon-box icon-blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">Recruitment</span>
             </div>
             <div class="stat-main-number">{{ stats.jobs }}</div>
             <div class="stat-label-title">Jobs Published</div>
             <div class="stat-footer-meta">
                 <span class="dot-indicator dot-emerald"></span>
-                <span>{{ stats.active_jobs }} currently active & published</span>
+                <span>{{ stats.active_jobs }} active &bull; {{ stats.internships }} internships</span>
             </div>
         </a>
 
-        <!-- Card 2: Total Applications & Clicks -->
-        <a href="{% url 'admin:jobs_job_changelist' %}?status__exact=Published" class="glass-stat-card card-glow-purple">
+        <!-- Card 3: Total Applications & Clicks -->
+        <a href="{% url 'admin:jobs_job_changelist' %}?status__exact=Published" class="saas-stat-card card-purple">
             <div class="stat-top-row">
-                <div class="stat-icon-box icon-purple">📈</div>
-                <span class="stat-trend-tag positive">High Intent</span>
+                <div class="stat-icon-box icon-purple">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">Traffic</span>
             </div>
             <div class="stat-main-number">{{ stats.total_clicks }}</div>
-            <div class="stat-label-title">Total Applications / Clicks</div>
+            <div class="stat-label-title">Applications & Clicks</div>
             <div class="stat-footer-meta">
                 <span class="dot-indicator dot-cyan"></span>
                 <span>{{ stats.total_views }} total candidate views</span>
             </div>
         </a>
 
-        <!-- Card 3: Registered Users -->
-        <a href="{% url 'admin:auth_user_changelist' %}" class="glass-stat-card card-glow-cyan">
+        <!-- Card 4: Registered Users -->
+        <a href="{% url 'admin:auth_user_changelist' %}" class="saas-stat-card card-teal">
             <div class="stat-top-row">
-                <div class="stat-icon-box icon-cyan">👥</div>
-                <span class="stat-trend-tag">Portal Staff</span>
+                <div class="stat-icon-box icon-teal">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag">Accounts</span>
             </div>
             <div class="stat-main-number">{{ stats.users }}</div>
             <div class="stat-label-title">Registered Users</div>
             <div class="stat-footer-meta">
-                <span class="dot-indicator dot-purple"></span>
-                <span>{{ stats.staff_users }} staff & superusers</span>
+                <span class="dot-indicator dot-teal"></span>
+                <span>{{ stats.staff_users }} administrative staff</span>
             </div>
         </a>
 
-        <!-- Card 4: Active Internships -->
-        <a href="{% url 'admin:internships_internship_changelist' %}" class="glass-stat-card card-glow-emerald">
+        <!-- Card 5: Verified Employers -->
+        <a href="{% url 'admin:companies_company_changelist' %}" class="saas-stat-card card-amber">
             <div class="stat-top-row">
-                <div class="stat-icon-box icon-emerald">🎓</div>
-                <span class="stat-trend-tag positive">Active</span>
-            </div>
-            <div class="stat-main-number">{{ stats.internships }}</div>
-            <div class="stat-label-title">Active Internships</div>
-            <div class="stat-footer-meta">
-                <span class="dot-indicator dot-emerald"></span>
-                <span>{{ stats.active_internships }} open for applications</span>
-            </div>
-        </a>
-
-        <!-- Card 5: Courses & Certifications -->
-        <a href="{% url 'admin:courses_course_changelist' %}" class="glass-stat-card card-glow-amber">
-            <div class="stat-top-row">
-                <div class="stat-icon-box icon-amber">📚</div>
-                <span class="stat-trend-tag">Education</span>
-            </div>
-            <div class="stat-main-number">{{ stats.courses }}</div>
-            <div class="stat-label-title">Courses & Learning</div>
-            <div class="stat-footer-meta">
-                <span class="dot-indicator dot-amber"></span>
-                <span>{{ stats.certified_courses }} with verified certificates</span>
-            </div>
-        </a>
-
-        <!-- Card 6: Verified Employers -->
-        <a href="{% url 'admin:companies_company_changelist' %}" class="glass-stat-card card-glow-rose">
-            <div class="stat-top-row">
-                <div class="stat-icon-box icon-rose">🏢</div>
-                <span class="stat-trend-tag positive">Verified</span>
+                <div class="stat-icon-box icon-amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="2" width="16" height="20" rx="2" ry="2"></rect>
+                        <line x1="9" y1="22" x2="9" y2="22.01"></line>
+                        <line x1="15" y1="22" x2="15" y2="22.01"></line>
+                        <line x1="9" y1="6" x2="9" y2="6.01"></line>
+                        <line x1="15" y1="6" x2="15" y2="6.01"></line>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">Partners</span>
             </div>
             <div class="stat-main-number">{{ stats.companies }}</div>
-            <div class="stat-label-title">Partner Employers</div>
+            <div class="stat-label-title">Corporate Employers</div>
             <div class="stat-footer-meta">
-                <span class="dot-indicator dot-blue"></span>
-                <span>{{ stats.verified_companies }} verified corporate profiles</span>
+                <span class="dot-indicator dot-amber"></span>
+                <span>{{ stats.verified_companies }} verified company profiles</span>
+            </div>
+        </a>
+
+        <!-- Card 6: Career Articles & CMS -->
+        <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="saas-stat-card card-rose">
+            <div class="stat-top-row">
+                <div class="stat-icon-box icon-rose">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag">Content</span>
+            </div>
+            <div class="stat-main-number">{{ stats.articles }}</div>
+            <div class="stat-label-title">Published Articles</div>
+            <div class="stat-footer-meta">
+                <span class="dot-indicator dot-rose"></span>
+                <span>{{ stats.subscribers }} newsletter subscribers</span>
             </div>
         </a>
     </div>
@@ -167,56 +203,151 @@
     <!-- ==================================================================
          3. INTERACTIVE ANALYTICS CHARTS (CHART.JS)
          ================================================================== -->
-    <div class="glass-analytics-section" id="analytics-section">
-        <!-- Chart 1: Job Postings & Candidate Traffic -->
-        <div class="glass-chart-card">
+    <div class="saas-analytics-section" id="analytics-section">
+        <!-- Chart 1: Application & Posting Trends -->
+        <div class="saas-chart-card">
             <div class="chart-card-header">
                 <div>
-                    <h3 class="chart-card-title">📈 Application & Posting Trajectory</h3>
-                    <p class="chart-card-subtitle">Monthly trajectory of listings and candidate click-through volume</p>
+                    <h3 class="chart-card-title">Candidate Traffic & Applications</h3>
+                    <p class="chart-card-subtitle">Monthly engagement trajectory across courses and job listings</p>
                 </div>
                 <div class="chart-legend-pills">
-                    <span class="legend-pill blue"><span class="legend-dot"></span> Applications</span>
-                    <span class="legend-pill purple"><span class="legend-dot"></span> Jobs</span>
+                    <span class="legend-pill indigo"><span class="legend-dot"></span> Applications</span>
+                    <span class="legend-pill purple"><span class="legend-dot"></span> New Jobs</span>
                 </div>
             </div>
             <div class="chart-canvas-wrapper">
-                <canvas id="glassLineChart"></canvas>
+                <canvas id="saasLineChart"></canvas>
             </div>
         </div>
 
         <!-- Chart 2: Portal Distribution Doughnut -->
-        <div class="glass-chart-card">
+        <div class="saas-chart-card">
             <div class="chart-card-header">
                 <div>
-                    <h3 class="chart-card-title">🍩 Segment Distribution</h3>
-                    <p class="chart-card-subtitle">Breakdown across jobs, internships, courses, and guides</p>
+                    <h3 class="chart-card-title">Platform Content Breakdown</h3>
+                    <p class="chart-card-subtitle">Distribution across courses, jobs, internships & guides</p>
                 </div>
             </div>
             <div class="chart-canvas-wrapper chart-doughnut-wrapper">
-                <canvas id="glassDoughnutChart"></canvas>
+                <canvas id="saasDoughnutChart"></canvas>
             </div>
         </div>
     </div>
 
     <!-- ==================================================================
-         4. LATEST JOB LISTINGS GLASS TABLE
+         4. LATEST COURSE UPLOADS TABLE
          ================================================================== -->
-    <div class="glass-card-section">
+    <div class="saas-card-section">
+        <div class="section-header-row">
+            <div>
+                <h3 class="section-title">📚 Latest Course Uploads</h3>
+                <p class="section-subtitle">Recently added educational courses, certifications, and learning tracks</p>
+            </div>
+            <div class="section-actions-row">
+                <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Add Course</a>
+                <a href="{% url 'admin:courses_course_changelist' %}" class="saas-link-btn">
+                    <span>View All Courses</span> <span>→</span>
+                </a>
+            </div>
+        </div>
+
+        {% if stats.latest_courses %}
+        <div class="saas-table-responsive">
+            <table class="saas-table">
+                <thead>
+                    <tr>
+                        <th>Course Title & Category</th>
+                        <th>Provider</th>
+                        <th>Level</th>
+                        <th>Pricing</th>
+                        <th>Certificate</th>
+                        <th style="text-align: right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for course in stats.latest_courses %}
+                    <tr>
+                        <td>
+                            <div class="table-item-cell">
+                                {% if course.thumbnail %}
+                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="table-course-thumb">
+                                {% else %}
+                                    <div class="table-course-placeholder">📚</div>
+                                {% endif %}
+                                <div>
+                                    <a href="{% url 'admin:courses_course_change' course.id %}" class="table-item-title">{{ course.title }}</a>
+                                    <div class="table-item-sub">{{ course.category.name|default:"General" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="saas-text-medium">{{ course.provider|default:"Direct" }}</span>
+                        </td>
+                        <td>
+                            <span class="saas-pill pill-subtle">{{ course.level|default:"All Levels" }}</span>
+                        </td>
+                        <td>
+                            {% if course.pricing_type == 'Free' or not course.price %}
+                                <span class="saas-badge badge-free">Free</span>
+                            {% else %}
+                                <span class="saas-badge badge-paid">Paid</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if course.certificate_available %}
+                                <span class="saas-badge badge-cert">✓ Verified</span>
+                            {% else %}
+                                <span class="saas-text-muted-xs">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: right;">
+                            <div class="table-actions-inline">
+                                {% if course.affiliate_link or course.course_url %}
+                                <a href="{{ course.affiliate_link|default:course.course_url }}" target="_blank" rel="noopener noreferrer" class="saas-preview-btn" title="View external source">
+                                    <span>Preview</span> ↗
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'admin:courses_course_change' course.id %}" class="saas-edit-btn" title="Edit Course">
+                                    Edit
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="saas-empty-state">
+            <div class="empty-icon-wrap">📚</div>
+            <h4>No courses found</h4>
+            <p>Get started by uploading your first educational course or certificate program.</p>
+            <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Upload New Course</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==================================================================
+         5. LATEST JOB LISTINGS TABLE
+         ================================================================== -->
+    <div class="saas-card-section">
         <div class="section-header-row">
             <div>
                 <h3 class="section-title">💼 Latest Job Listings</h3>
-                <p class="section-subtitle">Real-time status, compensation, and instant live preview</p>
+                <p class="section-subtitle">Real-time status, work arrangements, and recruitment postings</p>
             </div>
-            <a href="{% url 'admin:jobs_job_changelist' %}" class="glass-link-btn">
-                <span>View All Jobs</span>
-                <span>→</span>
-            </a>
+            <div class="section-actions-row">
+                <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post Job</a>
+                <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-link-btn">
+                    <span>View All Jobs</span> <span>→</span>
+                </a>
+            </div>
         </div>
 
         {% if stats.latest_jobs %}
-        <div class="glass-table-responsive">
-            <table class="glass-table">
+        <div class="saas-table-responsive">
+            <table class="saas-table">
                 <thead>
                     <tr>
                         <th>Job Title & Company</th>
@@ -231,61 +362,61 @@
                     {% for job in stats.latest_jobs %}
                     <tr>
                         <td>
-                            <div class="table-job-item">
+                            <div class="table-item-cell">
                                 {% if job.company.logo %}
                                     <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="table-company-logo">
                                 {% else %}
                                     <div class="table-company-placeholder">🏢</div>
                                 {% endif %}
                                 <div>
-                                    <a href="{% url 'admin:jobs_job_change' job.id %}" class="table-job-title">{{ job.title }}</a>
-                                    <div class="table-job-company">
+                                    <a href="{% url 'admin:jobs_job_change' job.id %}" class="table-item-title">{{ job.title }}</a>
+                                    <div class="table-item-sub">
                                         {{ job.company.name }}
-                                        {% if job.company.is_verified %}<span style="color: #38bdf8;">✓</span>{% endif %}
+                                        {% if job.company.is_verified %}<span style="color: #4f46e5; margin-left: 3px;">✓</span>{% endif %}
                                     </div>
                                 </div>
                             </div>
                         </td>
                         <td>
-                            <span class="glass-pill pill-subtle">{{ job.category.name|default:"General" }}</span>
+                            <span class="saas-pill pill-subtle">{{ job.category.name|default:"General" }}</span>
                         </td>
                         <td>
                             {% if job.work_mode == 'Remote' %}
-                                <span class="glass-pill pill-blue">🌐 Remote</span>
+                                <span class="saas-pill pill-blue">🌐 Remote</span>
                             {% elif job.work_mode == 'Hybrid' %}
-                                <span class="glass-pill pill-purple">🏢 Hybrid</span>
+                                <span class="saas-pill pill-purple">🏢 Hybrid</span>
                             {% else %}
-                                <span class="glass-pill pill-slate">📍 On-site</span>
+                                <span class="saas-pill pill-slate">📍 On-site</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if job.salary %}
-                                <span class="glass-pill pill-emerald">{{ job.salary }}</span>
+                                <span class="saas-pill pill-emerald">{{ job.salary }}</span>
                             {% else %}
-                                <span class="text-muted-xs">Undisclosed</span>
+                                <span class="saas-text-muted-xs">Undisclosed</span>
                             {% endif %}
                         </td>
                         <td>
                             {% if job.status == 'Published' %}
-                                <span class="glass-status-badge badge-published">
+                                <span class="saas-status-badge badge-published">
                                     <span class="badge-dot"></span> Published
                                 </span>
                             {% elif job.status == 'Draft' %}
-                                <span class="glass-status-badge badge-draft">
+                                <span class="saas-status-badge badge-draft">
                                     <span class="badge-dot"></span> Draft
                                 </span>
                             {% else %}
-                                <span class="glass-status-badge badge-expired">
+                                <span class="saas-status-badge badge-expired">
                                     <span class="badge-dot"></span> Expired
                                 </span>
                             {% endif %}
                         </td>
                         <td style="text-align: right;">
                             <div class="table-actions-inline">
-                                <a href="{% url 'jobs:job_detail' job.slug %}" target="_blank" class="admin-preview-btn" title="Preview on live site">
+                                <a href="{% url 'jobs:job_detail' job.slug %}" target="_blank" class="saas-preview-btn" title="Preview on live site">
                                     <span>Preview</span> ↗
                                 </a>
-                                <a href="{% url 'admin:jobs_job_change' job.id %}" class="table-edit-btn" title="Edit in admin">
+                                <a href="{% url 'admin:jobs_job_change' job.id %}" class="saas-edit-btn" title="Edit in admin">
                                     Edit
                                 </a>
                             </div>
@@ -296,22 +427,23 @@
             </table>
         </div>
         {% else %}
-        <div class="glass-empty-state">
-            <span class="empty-icon">💼</span>
-            <p>No job postings found yet. Start by posting your first role!</p>
-            <a href="{% url 'admin:jobs_job_add' %}" class="glass-action-btn primary-glow">+ Post a Job</a>
+        <div class="saas-empty-state">
+            <div class="empty-icon-wrap">💼</div>
+            <h4>No jobs found</h4>
+            <p>Start publishing roles for candidates and job seekers.</p>
+            <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post a Job</a>
         </div>
         {% endif %}
     </div>
 
     <!-- ==================================================================
-         5. STANDARD DJANGO APP MODULES IN GLASS CARDS
+         6. CORE SYSTEM APPS & MODULES
          ================================================================== -->
-    <div class="glass-card-section">
+    <div class="saas-card-section">
         <div class="section-header-row">
             <div>
                 <h3 class="section-title">📁 Applications & Content Modules</h3>
-                <p class="section-subtitle">Manage all platform databases, configurations, and models</p>
+                <p class="section-subtitle">Manage all system databases, models, configurations, and permissions</p>
             </div>
         </div>
         {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
@@ -320,20 +452,26 @@
 {% endblock %}
 
 {% block sidebar %}
-<div id="content-related" class="glass-sidebar-related">
-    <!-- Recent Activity Timeline Module -->
-    <div class="glass-activity-card" id="recent-actions-module">
+<div id="content-related" class="saas-sidebar-related">
+    <!-- Live Audit Stream / Recent Actions -->
+    <div class="saas-activity-card" id="recent-actions-module">
         <div class="activity-header">
-            <span class="activity-icon">⚡</span>
-            <h3 class="activity-title">Live Audit Stream</h3>
+            <div class="activity-icon-wrap">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+            </div>
+            <div>
+                <h3 class="activity-title">Live Audit Stream</h3>
+                <p class="activity-subtitle">Recent administrative events</p>
+            </div>
         </div>
-        <p class="activity-subtitle">Recent administrative events</p>
 
-        {% get_admin_log 8 as admin_log for_user user %}
+        {% get_admin_log 10 as admin_log for_user user %}
         {% if not admin_log %}
-            <div class="glass-empty-stream">No recent activity logged.</div>
+            <div class="saas-empty-stream">No recent activity logged yet.</div>
         {% else %}
-            <div class="glass-timeline">
+            <div class="saas-timeline">
             {% for entry in admin_log %}
                 <div class="timeline-item">
                     <div class="timeline-marker {% if entry.is_addition %}marker-add{% elif entry.is_change %}marker-change{% else %}marker-del{% endif %}"></div>
@@ -365,39 +503,40 @@
 {% block extra_scripts %}
 <script>
     document.addEventListener("DOMContentLoaded", function() {
-        function getChartColors() {
+        function getSaaSChartColors() {
             const isDark = document.documentElement.getAttribute("data-theme") !== "light";
             return {
                 isDark: isDark,
-                textColor: isDark ? "rgba(226, 232, 240, 0.85)" : "#1e293b",
-                gridColor: isDark ? "rgba(255, 255, 255, 0.08)" : "rgba(0, 0, 0, 0.08)",
-                donutBorder: isDark ? "#0f172a" : "#ffffff",
-                tooltipBg: isDark ? "rgba(15, 23, 42, 0.95)" : "rgba(255, 255, 255, 0.95)",
+                textColor: isDark ? "#94a3b8" : "#475569",
+                gridColor: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)",
+                donutBorder: isDark ? "#111827" : "#ffffff",
+                tooltipBg: isDark ? "#1e293b" : "#ffffff",
                 tooltipText: isDark ? "#ffffff" : "#0f172a",
-                tooltipBody: isDark ? "#c7d2fe" : "#334155",
+                tooltipBody: isDark ? "#cbd5e1" : "#334155",
+                tooltipBorder: isDark ? "#334155" : "#e2e8f0"
             };
         }
 
-        const initialColors = getChartColors();
+        const colors = getSaaSChartColors();
 
         // Chart 1: Line Chart
-        const lineCanvas = document.getElementById("glassLineChart");
+        const lineCanvas = document.getElementById("saasLineChart");
         if (lineCanvas && typeof Chart !== "undefined") {
             const ctx = lineCanvas.getContext("2d");
             
-            const blueGradient = ctx.createLinearGradient(0, 0, 0, 300);
-            blueGradient.addColorStop(0, "rgba(56, 189, 248, 0.45)");
-            blueGradient.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+            const indigoGradient = ctx.createLinearGradient(0, 0, 0, 300);
+            indigoGradient.addColorStop(0, "rgba(79, 70, 229, 0.35)");
+            indigoGradient.addColorStop(1, "rgba(79, 70, 229, 0.0)");
 
             const purpleGradient = ctx.createLinearGradient(0, 0, 0, 300);
-            purpleGradient.addColorStop(0, "rgba(168, 85, 247, 0.45)");
-            purpleGradient.addColorStop(1, "rgba(168, 85, 247, 0.0)");
+            purpleGradient.addColorStop(0, "rgba(139, 92, 246, 0.35)");
+            purpleGradient.addColorStop(1, "rgba(139, 92, 246, 0.0)");
 
             const monthsData = {{ stats.chart_months|safe }};
             const jobsData = {{ stats.chart_trend_jobs|safe }};
             const appsData = {{ stats.chart_trend_apps|safe }};
 
-            window.glassLineChartInstance = new Chart(ctx, {
+            window.saasLineChartInstance = new Chart(ctx, {
                 type: "line",
                 data: {
                     labels: monthsData.length ? monthsData : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
@@ -405,30 +544,30 @@
                         {
                             label: "Candidate Applications",
                             data: appsData.length ? appsData : [12, 19, 24, 38, 45, 62],
-                            borderColor: "#38bdf8",
-                            backgroundColor: blueGradient,
-                            borderWidth: 3,
+                            borderColor: "#4f46e5",
+                            backgroundColor: indigoGradient,
+                            borderWidth: 2.5,
                             fill: true,
-                            tension: 0.4,
-                            pointBackgroundColor: "#38bdf8",
+                            tension: 0.35,
+                            pointBackgroundColor: "#4f46e5",
                             pointBorderColor: "#ffffff",
                             pointBorderWidth: 2,
                             pointRadius: 4,
-                            pointHoverRadius: 7,
+                            pointHoverRadius: 6,
                         },
                         {
                             label: "New Job Posts",
                             data: jobsData.length ? jobsData : [5, 9, 14, 18, 22, 28],
-                            borderColor: "#a855f7",
+                            borderColor: "#8b5cf6",
                             backgroundColor: purpleGradient,
-                            borderWidth: 3,
+                            borderWidth: 2.5,
                             fill: true,
-                            tension: 0.4,
-                            pointBackgroundColor: "#a855f7",
+                            tension: 0.35,
+                            pointBackgroundColor: "#8b5cf6",
                             pointBorderColor: "#ffffff",
                             pointBorderWidth: 2,
                             pointRadius: 4,
-                            pointHoverRadius: 7,
+                            pointHoverRadius: 6,
                         }
                     ]
                 },
@@ -438,24 +577,26 @@
                     plugins: {
                         legend: { display: false },
                         tooltip: {
-                            backgroundColor: initialColors.tooltipBg,
-                            titleColor: initialColors.tooltipText,
-                            bodyColor: initialColors.tooltipBody,
-                            borderColor: "rgba(168, 85, 247, 0.3)",
+                            backgroundColor: colors.tooltipBg,
+                            titleColor: colors.tooltipText,
+                            bodyColor: colors.tooltipBody,
+                            borderColor: colors.tooltipBorder,
                             borderWidth: 1,
                             padding: 12,
                             boxPadding: 6,
                             usePointStyle: true,
+                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", weight: 700, size: 12 },
+                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
                         }
                     },
                     scales: {
                         x: {
-                            grid: { color: initialColors.gridColor },
-                            ticks: { color: initialColors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 } }
+                            grid: { color: colors.gridColor },
+                            ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 } }
                         },
                         y: {
-                            grid: { color: initialColors.gridColor },
-                            ticks: { color: initialColors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 }, precision: 0 }
+                            grid: { color: colors.gridColor },
+                            ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 }, precision: 0 }
                         }
                     }
                 }
@@ -463,26 +604,26 @@
         }
 
         // Chart 2: Doughnut Chart
-        const donutCanvas = document.getElementById("glassDoughnutChart");
+        const donutCanvas = document.getElementById("saasDoughnutChart");
         if (donutCanvas && typeof Chart !== "undefined") {
             const donutCtx = donutCanvas.getContext("2d");
             const segLabels = {{ stats.chart_segments|safe }};
             const segCounts = {{ stats.chart_segment_counts|safe }};
 
-            window.glassDonutChartInstance = new Chart(donutCtx, {
+            window.saasDonutChartInstance = new Chart(donutCtx, {
                 type: "doughnut",
                 data: {
                     labels: segLabels.length ? segLabels : ["Jobs", "Internships", "Courses", "Guides", "Employers"],
                     datasets: [{
                         data: segCounts.length ? segCounts : [25, 12, 8, 14, 10],
                         backgroundColor: [
-                            "#38bdf8",
-                            "#a855f7",
-                            "#10b981",
-                            "#f59e0b",
-                            "#ec4899",
+                            "#4f46e5",
+                            "#0284c7",
+                            "#8b5cf6",
+                            "#0d9488",
+                            "#d97706",
                         ],
-                        borderColor: initialColors.donutBorder,
+                        borderColor: colors.donutBorder,
                         borderWidth: 3,
                         hoverOffset: 6,
                     }]
@@ -490,25 +631,27 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: "70%",
+                    cutout: "68%",
                     plugins: {
                         legend: {
                             position: "bottom",
                             labels: {
-                                color: initialColors.textColor,
-                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 700 },
+                                color: colors.textColor,
+                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 600 },
                                 padding: 14,
                                 usePointStyle: true,
                                 pointStyle: "circle"
                             }
                         },
                         tooltip: {
-                            backgroundColor: initialColors.tooltipBg,
-                            titleColor: initialColors.tooltipText,
-                            bodyColor: initialColors.tooltipBody,
-                            borderColor: "rgba(168, 85, 247, 0.3)",
+                            backgroundColor: colors.tooltipBg,
+                            titleColor: colors.tooltipText,
+                            bodyColor: colors.tooltipBody,
+                            borderColor: colors.tooltipBorder,
                             borderWidth: 1,
-                            padding: 10
+                            padding: 10,
+                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", weight: 700, size: 12 },
+                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
                         }
                     }
                 }
@@ -517,24 +660,26 @@
 
         // Dynamic theme listener: immediately update charts when theme toggles
         window.addEventListener("adminThemeChanged", function(e) {
-            const colors = getChartColors();
-            if (window.glassLineChartInstance) {
-                window.glassLineChartInstance.options.scales.x.ticks.color = colors.textColor;
-                window.glassLineChartInstance.options.scales.y.ticks.color = colors.textColor;
-                window.glassLineChartInstance.options.scales.x.grid.color = colors.gridColor;
-                window.glassLineChartInstance.options.scales.y.grid.color = colors.gridColor;
-                window.glassLineChartInstance.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
-                window.glassLineChartInstance.options.plugins.tooltip.titleColor = colors.tooltipText;
-                window.glassLineChartInstance.options.plugins.tooltip.bodyColor = colors.tooltipBody;
-                window.glassLineChartInstance.update();
+            const newColors = getSaaSChartColors();
+            if (window.saasLineChartInstance) {
+                window.saasLineChartInstance.options.scales.x.ticks.color = newColors.textColor;
+                window.saasLineChartInstance.options.scales.y.ticks.color = newColors.textColor;
+                window.saasLineChartInstance.options.scales.x.grid.color = newColors.gridColor;
+                window.saasLineChartInstance.options.scales.y.grid.color = newColors.gridColor;
+                window.saasLineChartInstance.options.plugins.tooltip.backgroundColor = newColors.tooltipBg;
+                window.saasLineChartInstance.options.plugins.tooltip.titleColor = newColors.tooltipText;
+                window.saasLineChartInstance.options.plugins.tooltip.bodyColor = newColors.tooltipBody;
+                window.saasLineChartInstance.options.plugins.tooltip.borderColor = newColors.tooltipBorder;
+                window.saasLineChartInstance.update();
             }
-            if (window.glassDonutChartInstance) {
-                window.glassDonutChartInstance.options.plugins.legend.labels.color = colors.textColor;
-                window.glassDonutChartInstance.data.datasets[0].borderColor = colors.donutBorder;
-                window.glassDonutChartInstance.options.plugins.tooltip.backgroundColor = colors.tooltipBg;
-                window.glassDonutChartInstance.options.plugins.tooltip.titleColor = colors.tooltipText;
-                window.glassDonutChartInstance.options.plugins.tooltip.bodyColor = colors.tooltipBody;
-                window.glassDonutChartInstance.update();
+            if (window.saasDonutChartInstance) {
+                window.saasDonutChartInstance.options.plugins.legend.labels.color = newColors.textColor;
+                window.saasDonutChartInstance.data.datasets[0].borderColor = newColors.donutBorder;
+                window.saasDonutChartInstance.options.plugins.tooltip.backgroundColor = newColors.tooltipBg;
+                window.saasDonutChartInstance.options.plugins.tooltip.titleColor = newColors.tooltipText;
+                window.saasDonutChartInstance.options.plugins.tooltip.bodyColor = newColors.tooltipBody;
+                window.saasDonutChartInstance.options.plugins.tooltip.borderColor = newColors.tooltipBorder;
+                window.saasDonutChartInstance.update();
             }
         });
     });
