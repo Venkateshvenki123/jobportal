@@ -38,6 +38,9 @@
   /* Interactive Elements */
   --glass-input-bg: rgba(255, 255, 255, 0.06);
   --glass-input-border: rgba(255, 255, 255, 0.15);
+  --glass-input-border-hover: rgba(56, 189, 248, 0.5);
+  --glass-input-bg-focus: rgba(255, 255, 255, 0.09);
+  --glass-input-placeholder: rgba(255, 255, 255, 0.45);
   --glass-input-text: #ffffff;
   --glass-btn-bg: rgba(255, 255, 255, 0.08);
   --glass-btn-text: #ffffff;
@@ -103,6 +106,9 @@
   /* Interactive Elements */
   --glass-input-bg: #ffffff;
   --glass-input-border: #cbd5e1;
+  --glass-input-border-hover: #94a3b8;
+  --glass-input-bg-focus: #ffffff;
+  --glass-input-placeholder: #94a3b8;
   --glass-input-text: #0f172a;
   --glass-btn-bg: #ffffff;
   --glass-btn-text: #0f172a;
@@ -551,12 +557,25 @@ html, body {
 }
 
 .glass-sidebar.collapsed .glass-sidebar-brand {
-  justify-content: center;
-  padding: 18px 0;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 16px 8px !important;
+  gap: 12px !important;
 }
 
 .glass-sidebar.collapsed .sidebar-collapse-btn {
-  display: none;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 auto !important;
+  width: 32px !important;
+  height: 32px !important;
+}
+
+.glass-sidebar.collapsed .sidebar-collapse-btn .collapse-icon {
+  transform: rotate(180deg) !important;
+  display: inline-block !important;
 }
 
 .glass-sidebar.collapsed .glass-nav-item {
@@ -2176,69 +2195,422 @@ fieldset.module h2 {
   margin-bottom: 20px !important;
 }
 
+/* Stacked Modern Form Rows & Containers */
 .form-row {
+  display: block !important;
+  width: 100% !important;
   border-bottom: 1px solid var(--glass-border-subtle) !important;
-  padding: 16px 0 !important;
+  padding: 18px 0 !important;
+  box-sizing: border-box !important;
+  clear: both !important;
 }
 
 .form-row:last-child { border-bottom: none !important; }
 
-.form-row label {
-  font-size: 0.88rem !important;
-  font-weight: 700 !important;
-  color: var(--glass-text-title) !important;
-  padding-top: 6px !important;
+.form-row > div {
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-.form-row label.required::after {
+/* Stack Labels Consistently Above Fields (Clean SaaS UI) */
+.aligned label,
+.form-row label:not(.vCheckboxLabel) {
+  display: block !important;
+  float: none !important;
+  width: auto !important;
+  text-align: left !important;
+  font-size: 0.875rem !important;
+  font-weight: 700 !important;
+  color: var(--glass-text-title) !important;
+  margin: 0 0 8px 0 !important;
+  padding: 0 !important;
+  line-height: 1.3 !important;
+  letter-spacing: -0.01em !important;
+}
+
+.form-row label.required::after,
+.aligned label.required::after {
   content: " *" !important;
-  color: var(--accent-rose) !important;
+  color: var(--accent-rose, #ef4444) !important;
   font-weight: 800 !important;
 }
 
-.form-row .help {
-  font-size: 0.8rem !important;
-  color: var(--glass-text-muted) !important;
-  margin-top: 6px !important;
-  line-height: 1.4 !important;
+/* Reset Legacy Django Float Margins */
+form .aligned input + p.help,
+form .aligned textarea + p.help,
+form .aligned select + p.help,
+form .aligned input + div.help,
+form .aligned textarea + div.help,
+form .aligned select + div.help,
+.aligned label + p,
+.aligned label + div.readonly {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
 }
 
-/* Glass Inputs, Selects, and Textareas */
+/* Glass Inputs, Textboxes, Selects, and Textareas */
 input[type="text"],
 input[type="password"],
 input[type="email"],
 input[type="url"],
 input[type="number"],
 input[type="date"],
+input[type="time"],
+input[type="tel"],
+.vTextField,
+.vURLField,
+.vLargeTextField,
+.vIntegerField,
 textarea,
 select {
+  display: block !important;
+  width: 100% !important;
+  max-width: 740px !important;
+  min-height: 44px !important;
   background: var(--glass-input-bg) !important;
-  border: 1px solid var(--glass-input-border) !important;
-  border-radius: var(--glass-radius) !important;
+  border: 1.5px solid var(--glass-input-border) !important;
+  border-radius: 10px !important;
   padding: 10px 14px !important;
-  font-size: 0.9rem !important;
+  font-size: 0.92rem !important;
+  font-family: inherit !important;
+  line-height: 1.5 !important;
   color: var(--glass-input-text) !important;
   box-sizing: border-box !important;
-  transition: all 0.2s ease !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+/* Textarea Sizing and Readability */
+textarea,
+.vLargeTextField {
+  min-height: 140px !important;
+  max-width: 820px !important;
+  resize: vertical !important;
+  line-height: 1.6 !important;
+}
+
+/* Readable Placeholders in Both Themes */
+input::placeholder,
+textarea::placeholder {
+  color: var(--glass-input-placeholder, #94a3b8) !important;
+  opacity: 1 !important;
+}
+
+/* Select Dropdown Styling */
+select {
+  cursor: pointer !important;
+  appearance: auto !important;
 }
 
 select option {
-  background: var(--glass-bg-base);
-  color: var(--glass-text-title);
+  background: var(--glass-bg-base) !important;
+  color: var(--glass-text-title) !important;
+  padding: 6px 10px !important;
 }
 
 [data-theme="light"] select option {
-  background: #ffffff;
-  color: #0f172a;
+  background: #ffffff !important;
+  color: #0f172a !important;
+}
+
+/* Focus, Hover, and Disabled States */
+input:hover:not(:disabled),
+textarea:hover:not(:disabled),
+select:hover:not(:disabled) {
+  border-color: var(--glass-input-border-hover, #38bdf8) !important;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-  background: var(--glass-surface-3) !important;
-  border-color: var(--accent-blue) !important;
-  box-shadow: 0 0 0 3px var(--accent-blue-glow) !important;
+  background: var(--glass-input-bg-focus, var(--glass-surface-3)) !important;
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22) !important;
   outline: none !important;
+}
+
+input:disabled,
+textarea:disabled,
+select:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  background: rgba(148, 163, 184, 0.12) !important;
+}
+
+/* Checkbox and Radio Alignment */
+.checkbox-row {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 6px 0 !important;
+}
+
+.checkbox-row input[type="checkbox"],
+.form-row input[type="checkbox"],
+.form-row input[type="radio"] {
+  display: inline-block !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  margin: 0 !important;
+  cursor: pointer !important;
+  accent-color: #6366f1 !important;
+  border-radius: 5px !important;
+  vertical-align: middle !important;
+}
+
+.checkbox-row label,
+.form-row label.vCheckboxLabel {
+  display: inline-flex !important;
+  align-items: center !important;
+  float: none !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  cursor: pointer !important;
+  font-weight: 500 !important;
+  font-size: 0.9rem !important;
+  color: var(--glass-text-title) !important;
+}
+
+/* Modern Frosted File Upload Widget (Thumbnails, Images, Documents) */
+.file-upload {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 16px 20px !important;
+  background: var(--glass-surface-2) !important;
+  border: 1.5px dashed var(--glass-border) !important;
+  border-radius: 14px !important;
+  max-width: 740px !important;
+  box-sizing: border-box !important;
+  color: var(--glass-text-body) !important;
+  font-size: 0.88rem !important;
+  line-height: 1.5 !important;
+  margin-top: 6px !important;
+}
+
+[data-theme="light"] .file-upload {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.file-upload a {
+  color: var(--accent-blue, #0284c7) !important;
+  font-weight: 600 !important;
+  text-decoration: underline !important;
+  word-break: break-all !important;
+}
+
+.file-upload .clearable-file-input {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 0.82rem !important;
+  color: var(--glass-text-muted) !important;
+}
+
+input[type="file"] {
+  display: block !important;
+  font-size: 0.88rem !important;
+  color: var(--glass-text-body) !important;
+  cursor: pointer !important;
+  padding: 6px 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+input[type="file"]::file-selector-button {
+  background: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 8px !important;
+  padding: 8px 18px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  margin-right: 14px !important;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3) !important;
+  transition: all 0.2s ease !important;
+}
+
+input[type="file"]::file-selector-button:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45) !important;
+}
+
+/* Field Help Text (Informative & High Contrast) */
+.form-row .help,
+form .aligned p.help,
+form .aligned div.help,
+p.help,
+div.help {
+  display: block !important;
+  clear: both !important;
+  width: 100% !important;
+  max-width: 740px !important;
+  font-size: 0.8125rem !important;
+  color: var(--glass-text-muted) !important;
+  margin: 6px 0 0 0 !important;
+  padding: 0 !important;
+  line-height: 1.4 !important;
+}
+
+/* Form Error Alerts and Inline Validation */
+.errorlist {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border: 1px solid rgba(239, 68, 68, 0.35) !important;
+  border-radius: 8px !important;
+  padding: 10px 14px !important;
+  margin: 0 0 12px 0 !important;
+  list-style: none !important;
+  color: #f87171 !important;
+  font-size: 0.86rem !important;
+  font-weight: 600 !important;
+}
+
+[data-theme="light"] .errorlist {
+  background: #fef2f2 !important;
+  border-color: #fecaca !important;
+  color: #b91c1c !important;
+}
+
+.errors input,
+.errors textarea,
+.errors select,
+input.error,
+textarea.error {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2) !important;
+}
+
+/* Django Filter Horizontal / Multiple Selector Widget (Groups & Permissions) */
+.selector {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 16px !important;
+  width: 100% !important;
+  max-width: 860px !important;
+}
+
+.selector .selector-available,
+.selector .selector-chosen {
+  flex: 1 1 340px !important;
+  background: var(--glass-surface-2) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 12px !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+}
+
+[data-theme="light"] .selector .selector-available,
+[data-theme="light"] .selector .selector-chosen {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.selector h2 {
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  color: var(--glass-text-title) !important;
+  margin: 0 0 10px 0 !important;
+  padding-bottom: 6px !important;
+  border-bottom: 1px solid var(--glass-border-subtle) !important;
+}
+
+.selector .selector-filter {
+  margin-bottom: 8px !important;
+}
+
+.selector .selector-filter input {
+  min-height: 36px !important;
+  font-size: 0.84rem !important;
+  padding: 6px 10px !important;
+}
+
+.selector select {
+  width: 100% !important;
+  height: 220px !important;
+  background: var(--glass-input-bg) !important;
+  border: 1px solid var(--glass-input-border) !important;
+  color: var(--glass-input-text) !important;
+  border-radius: 8px !important;
+  padding: 6px !important;
+}
+
+.selector select option {
+  padding: 6px 10px !important;
+  border-radius: 4px !important;
+  margin-bottom: 2px !important;
+  font-size: 0.85rem !important;
+}
+
+.selector .selector-chooser {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  justify-content: center !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.selector .selector-chooser a {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  background: var(--glass-surface-3) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 8px !important;
+  color: var(--glass-text-title) !important;
+  font-size: 14px !important;
+  text-decoration: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.selector .selector-chooser a:hover {
+  background: #6366f1 !important;
+  color: #ffffff !important;
+  border-color: #6366f1 !important;
+}
+
+/* Date & Time Shortcuts and Popups */
+.datetimeshortcuts {
+  font-size: 0.8rem !important;
+  color: var(--glass-text-muted) !important;
+  margin-top: 4px !important;
+  display: inline-block !important;
+}
+
+.datetimeshortcuts a {
+  color: var(--accent-blue, #0284c7) !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  padding: 0 4px !important;
+}
+
+.calendarbox,
+.clockbox {
+  background: var(--glass-card-bg) !important;
+  backdrop-filter: var(--glass-blur-heavy) !important;
+  -webkit-backdrop-filter: var(--glass-blur-heavy) !important;
+  border: 1px solid var(--glass-border-glow) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--glass-shadow-lg) !important;
+  color: var(--glass-text-body) !important;
+  z-index: 9999 !important;
+  padding: 10px !important;
+}
+
+[data-theme="light"] .calendarbox,
+[data-theme="light"] .clockbox {
+  background: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
+  color: #0f172a !important;
 }
 
 /* Sticky Frosted-Glass Submit Row */
@@ -2285,6 +2657,18 @@ select:focus {
 .submit-row input[name="_save"]:hover {
   transform: translateY(-2px) !important;
   box-shadow: 0 8px 24px var(--accent-blue-glow) !important;
+}
+
+.submit-row input[type="submit"]:disabled {
+  opacity: 0.65 !important;
+  cursor: wait !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.submit-row.is-submitting input[type="submit"] {
+  pointer-events: none !important;
+  filter: grayscale(20%) !important;
 }
 
 .submit-row input[name="_continue"],
@@ -2684,7 +3068,7 @@ body.glass-login-page {
 .glass-footer .footer-links a:hover { color: var(--accent-blue); }
 
 /* --------------------------------------------------------------------------
-   14. Responsive Mobile Styling
+   14. Responsive Mobile & Tablet Styling
    -------------------------------------------------------------------------- */
 @media (max-width: 1024px) {
   .glass-sidebar {
@@ -2698,8 +3082,9 @@ body.glass-login-page {
   .glass-sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
+    background: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
     z-index: 850;
     opacity: 0;
     pointer-events: none;
@@ -2716,20 +3101,192 @@ body.glass-login-page {
   }
 
   .mobile-hamburger-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
   }
 
   .glass-content-surface {
-    padding: 20px 16px;
+    padding: 20px 16px !important;
   }
 
   .glass-hero-card {
-    padding: 24px 20px;
+    padding: 24px 20px !important;
+    flex-direction: column !important;
+    gap: 24px !important;
   }
 
+  .hero-profile-col {
+    width: 100% !important;
+  }
+
+  .glass-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 16px !important;
+  }
+
+  .glass-analytics-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .glass-recent-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  /* Changelist Filter Stacking */
+  #changelist.filtered {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  #changelist-filter {
+    width: 100% !important;
+    min-width: auto !important;
+    border-left: none !important;
+    border-top: 1px solid var(--glass-border) !important;
+    padding: 16px !important;
+  }
+
+  #changelist-form .results {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    width: 100% !important;
+  }
+
+  #result_list {
+    min-width: 700px !important;
+  }
+}
+
+@media (max-width: 768px) {
   .glass-top-header {
-    padding: 0 16px;
+    height: auto !important;
+    min-height: 56px !important;
+    padding: 10px 14px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  .header-breadcrumbs .breadcrumbs {
+    font-size: 0.8rem !important;
+    max-width: 200px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .header-right-col {
+    gap: 8px !important;
+  }
+
+  .glass-stats-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  .hero-quick-actions {
+    flex-wrap: wrap !important;
+  }
+
+  .hero-quick-actions .glass-action-btn {
+    flex: 1 1 calc(50% - 8px) !important;
+    justify-content: center !important;
+    text-align: center !important;
+  }
+
+  /* Form Fields Take Full Screen Width on Mobile */
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="url"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="tel"],
+  .vTextField,
+  .vURLField,
+  .vLargeTextField,
+  .vIntegerField,
+  textarea,
+  select,
+  .file-upload,
+  .form-row .help,
+  p.help,
+  div.help {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  /* Stack Multiple Selectors */
+  .selector {
+    flex-direction: column !important;
+  }
+
+  .selector .selector-available,
+  .selector .selector-chosen {
+    width: 100% !important;
+    flex: 1 1 100% !important;
+  }
+
+  .selector .selector-chooser {
+    flex-direction: row !important;
+    margin: 8px 0 !important;
+  }
+
+  /* Responsive Submit Row */
+  .submit-row {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    position: static !important;
+    padding: 16px !important;
+    margin-top: 16px !important;
+    gap: 8px !important;
+  }
+
+  .submit-row input[type="submit"],
+  .submit-row input[name="_delete"],
+  .deletelink {
+    width: 100% !important;
+    text-align: center !important;
+    justify-content: center !important;
+    margin: 0 !important;
+  }
+
+  /* Responsive Confirmation Modal */
+  .glass-modal-card {
+    width: calc(100% - 32px) !important;
+    max-width: 440px !important;
+    padding: 20px !important;
+  }
+
+  .glass-footer {
+    flex-direction: column !important;
+    gap: 12px !important;
+    text-align: center !important;
+    padding: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-quick-actions .glass-action-btn {
+    flex: 1 1 100% !important;
+  }
+
+  .glass-system-pill .status-pill-text {
+    display: none !important;
+  }
+
+  .glass-system-pill {
+    padding: 6px 8px !important;
+  }
+
+  .glass-icon-pill {
+    font-size: 0.78rem !important;
+    padding: 6px 10px !important;
+  }
+
+  .glass-live-btn {
+    padding: 6px 10px !important;
+    font-size: 0.78rem !important;
   }
 }

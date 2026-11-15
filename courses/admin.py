@@ -1,9 +1,13 @@
+import logging
 from django.contrib import admin
 from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
+from .forms import CourseAdminForm
 from .models import Course, CourseCategory
+
+logger = logging.getLogger(__name__)
 
 
 @admin.register(CourseCategory)
@@ -27,6 +31,7 @@ class CourseCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
+    form = CourseAdminForm
     list_display = (
         "thumbnail_preview",
         "title",
@@ -49,12 +54,21 @@ class CourseAdmin(admin.ModelAdmin):
         "category",
     )
     search_fields = ("title", "provider", "skills_covered", "description")
+    prepopulated_fields = {"slug": ("title",)}
     list_per_page = 25
     readonly_fields = ("thumbnail_preview_large",)
     fieldsets = (
         (
             "Course Overview",
-            {"fields": ("title", "slug", "provider", "category", "course_url")},
+            {
+                "fields": (
+                    "title",
+                    "slug",
+                    "provider",
+                    "category",
+                    "course_url",
+                )
+            },
         ),
         ("Visuals", {"fields": ("thumbnail", "thumbnail_preview_large")}),
         (
@@ -81,28 +95,41 @@ class CourseAdmin(admin.ModelAdmin):
     )
     actions = ("mark_as_published", "mark_as_draft", "mark_as_archived")
 
+    def save_model(self, request, obj, form, change):
+        try:
+            super().save_model(request, obj, form, change)
+        except Exception as exc:
+            logger.exception("Failed to save Course (%s) in Admin: %s", obj, exc)
+            raise
+
     @admin.display(description="Thumbnail")
     def thumbnail_preview(self, obj):
         if obj.thumbnail:
-            return format_html(
-                '<img src="{}" style="width: 52px; height: 34px; '
-                'object-fit: cover; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid #e2e8f0;" />',
-                obj.thumbnail.url,
-            )
+            try:
+                return format_html(
+                    '<img src="{}" style="width: 52px; height: 34px; '
+                    'object-fit: cover; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border: 1px solid var(--glass-border-subtle, #e2e8f0);" />',
+                    obj.thumbnail.url,
+                )
+            except Exception:
+                pass
         return format_html(
-            '<div style="width: 52px; height: 34px; background: #f1f5f9; border-radius: 6px; '
-            'display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid #e2e8f0;">'
+            '<div style="width: 52px; height: 34px; background: rgba(255,255,255,0.06); border-radius: 6px; '
+            'display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid var(--glass-border-subtle, #e2e8f0);">'
             "📚</div>"
         )
 
     @admin.display(description="Preview Image")
     def thumbnail_preview_large(self, obj):
         if obj.thumbnail:
-            return format_html(
-                '<img src="{}" style="max-width: 320px; max-height: 190px; '
-                'border-radius: 8px; object-fit: cover; box-shadow: 0 4px 6px rgba(0,0,0,0.1);" />',
-                obj.thumbnail.url,
-            )
+            try:
+                return format_html(
+                    '<img src="{}" style="max-width: 320px; max-height: 190px; '
+                    'border-radius: 8px; object-fit: cover; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border: 1px solid var(--glass-border-subtle, #e2e8f0);" />',
+                    obj.thumbnail.url,
+                )
+            except Exception:
+                return "Image preview unavailable."
         return "No image uploaded yet."
 
     @admin.display(description="Pricing", ordering="pricing_type")
@@ -124,9 +151,10 @@ class CourseAdmin(admin.ModelAdmin):
     @admin.display(description="Level", ordering="level")
     def level_badge(self, obj):
         colors = {
-            Course.Level.BEGINNER: ("#ecfdf5", "#065f46", "#a7f3d0"),
-            Course.Level.INTERMEDIATE: ("#eff6ff", "#1e40af", "#bfdbfe"),
-            Course.Level.ADVANCED: ("#f5f3ff", "#5b21b6", "#ddd6fe"),
+            Course.DifficultyLevel.BEGINNER: ("#ecfdf5", "#065f46", "#a7f3d0"),
+            Course.DifficultyLevel.INTERMEDIATE: ("#eff6ff", "#1e40af", "#bfdbfe"),
+            Course.DifficultyLevel.ADVANCED: ("#f5f3ff", "#5b21b6", "#ddd6fe"),
+            Course.DifficultyLevel.ALL: ("#f8fafc", "#334155", "#cbd5e1"),
         }
         bg, fg, border = colors.get(
             obj.level, ("#f8fafc", "#334155", "#cbd5e1")
@@ -198,13 +226,18 @@ class CourseAdmin(admin.ModelAdmin):
 
     @admin.display(description="Live Preview")
     def preview_button(self, obj):
-        url = reverse("courses:course_detail", kwargs={"slug": obj.slug})
-        return format_html(
-            '<a href="{}" target="_blank" class="admin-preview-btn">'
-            '<span>Preview</span><span style="font-size: 12px;">↗</span>'
-            "</a>",
-            url,
-        )
+        if not obj.slug:
+            return "—"
+        try:
+            url = reverse("courses:course_detail", kwargs={"slug": obj.slug})
+            return format_html(
+                '<a href="{}" target="_blank" class="admin-preview-btn">'
+                '<span>Preview</span><span style="font-size: 12px;">↗</span>'
+                "</a>",
+                url,
+            )
+        except Exception:
+            return "—"
 
     @admin.action(description="Mark selected courses as Published")
     def mark_as_published(self, request, queryset):

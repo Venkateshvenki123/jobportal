@@ -14,10 +14,12 @@
 <!-- Chart.js for Interactive SaaS Analytics -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
-<!-- Base Admin Stylesheet & Glassmorphism Theme -->
+<!-- Base Admin Stylesheet & Extensions -->
 <link rel="stylesheet" href="{% block stylesheet %}{% static 'admin/css/base.css' %}{% endblock %}">
-<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
 {% block extrastyle %}{% endblock %}
+
+<!-- Authoritative Glassmorphism Theme (Loaded after Django defaults for complete priority) -->
+<link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
 {% block extrahead %}{% endblock %}
 
 <script>

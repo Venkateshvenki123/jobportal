@@ -55,6 +55,8 @@ class Course(TimeStampedModel, SEOModel):
         INTERMEDIATE = "Intermediate", "Intermediate"
         ADVANCED = "Advanced", "Advanced"
 
+    Level = DifficultyLevel  # Backward compatibility alias for enum reference
+
     class Status(models.TextChoices):
         DRAFT = "Draft", "Draft"
         PUBLISHED = "Published", "Published"

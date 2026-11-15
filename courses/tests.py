@@ -1,10 +1,15 @@
 import json
 import re
+from io import BytesIO
 
+from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
+from PIL import Image
 
+from courses.forms import CourseAdminForm
 from courses.models import Course, CourseCategory
 
 
@@ -266,3 +271,155 @@ class CourseViewTests(TestCase):
             reverse("courses:course_detail", kwargs={"slug": self.course.slug})
         )
         self.assertEqual(list(response.context["related_courses"]), [related])
+
+
+class CourseAdminTests(TestCase):
+    def setUp(self):
+        User = get_user_model()
+        self.admin = User.objects.create_superuser(
+            username="courseadmin",
+            email="courseadmin@example.com",
+            password="adminpassword123",
+        )
+        self.client.force_login(self.admin)
+        self.category = CourseCategory.objects.create(name="DevOps & Cloud")
+
+    def _generate_valid_image(self, name="thumb.jpg", format="JPEG"):
+        img_io = BytesIO()
+        img = Image.new("RGB", (160, 90), color=(50, 100, 150))
+        img.save(img_io, format=format)
+        return SimpleUploadedFile(name, img_io.getvalue(), content_type=f"image/{format.lower()}")
+
+    def test_course_admin_changelist_renders_200_with_all_levels(self):
+        Course.objects.create(
+            title="Beginner Course",
+            provider="Coursera",
+            category=self.category,
+            level=Course.DifficultyLevel.BEGINNER,
+            duration="5h",
+            skills_covered="Docker",
+            course_url="https://example.com/c1",
+        )
+        Course.objects.create(
+            title="Intermediate Course",
+            provider="Udemy",
+            category=self.category,
+            level=Course.DifficultyLevel.INTERMEDIATE,
+            duration="10h",
+            skills_covered="K8s",
+            course_url="https://example.com/c2",
+        )
+        Course.objects.create(
+            title="Advanced Course",
+            provider="Pluralsight",
+            category=self.category,
+            level=Course.DifficultyLevel.ADVANCED,
+            duration="15h",
+            skills_covered="Terraform",
+            course_url="https://example.com/c3",
+        )
+        Course.objects.create(
+            title="All Levels Course",
+            provider="edX",
+            category=self.category,
+            level=Course.DifficultyLevel.ALL,
+            duration="20h",
+            skills_covered="Linux",
+            course_url="https://example.com/c4",
+        )
+
+        changelist_url = reverse("admin:courses_course_changelist")
+        response = self.client.get(changelist_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Beginner Course")
+        self.assertContains(response, "Intermediate Course")
+        self.assertContains(response, "Advanced Course")
+        self.assertContains(response, "All Levels Course")
+
+    def test_course_admin_add_course_successful_upload(self):
+        add_url = reverse("admin:courses_course_add")
+        image = self._generate_valid_image("cover.png", "PNG")
+
+        post_data = {
+            "title": "Complete Microservices with Spring Boot",
+            "slug": "complete-microservices-spring-boot",
+            "provider": "Udemy",
+            "category": self.category.pk,
+            "thumbnail": image,
+            "course_url": "https://example.com/spring-boot-course",
+            "pricing_type": Course.PricingType.PAID,
+            "price_text": "$49.99",
+            "level": Course.DifficultyLevel.INTERMEDIATE,
+            "duration": "18 Hours",
+            "certificate_available": "on",
+            "skills_covered": "Java, Spring Boot, Microservices, Docker",
+            "description": "Learn to design, build, and deploy resilient microservices.",
+            "status": Course.Status.PUBLISHED,
+        }
+
+        response = self.client.post(add_url, post_data, follow=True)
+        self.assertEqual(response.status_code, 200)
+
+        course = Course.objects.filter(slug="complete-microservices-spring-boot").first()
+        self.assertIsNotNone(course)
+        self.assertEqual(course.title, "Complete Microservices with Spring Boot")
+        self.assertTrue(bool(course.thumbnail))
+
+    def test_course_admin_form_file_size_validation(self):
+        img_io = BytesIO()
+        img = Image.new("RGB", (100, 100))
+        img.save(img_io, format="JPEG")
+        # Oversized JPEG image > 5MB
+        huge_bytes = img_io.getvalue() + (b"X" * (6 * 1024 * 1024))
+        huge_file = SimpleUploadedFile(
+            "large.jpg",
+            huge_bytes,
+            content_type="image/jpeg",
+        )
+        form = CourseAdminForm(
+            data={
+                "title": "Valid Title",
+                "provider": "Udemy",
+                "category": self.category.pk,
+                "course_url": "https://example.com",
+                "duration": "5h",
+                "skills_covered": "Cloud",
+                "description": "Description",
+                "pricing_type": "Free",
+                "level": "Beginner",
+                "status": "Published",
+            },
+            files={"thumbnail": huge_file},
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("thumbnail", form.errors)
+        self.assertTrue(any("exceeds the maximum limit of 5MB" in err for err in form.errors["thumbnail"]))
+
+    def test_course_admin_form_invalid_extension_validation(self):
+        img_io = BytesIO()
+        img = Image.new("RGB", (50, 50))
+        img.save(img_io, format="BMP")
+        bmp_file = SimpleUploadedFile(
+            "test_image.bmp",
+            img_io.getvalue(),
+            content_type="image/bmp",
+        )
+        form = CourseAdminForm(
+            data={
+                "title": "Valid Title",
+                "provider": "Udemy",
+                "category": self.category.pk,
+                "course_url": "https://example.com",
+                "duration": "5h",
+                "skills_covered": "Cloud",
+                "description": "Description",
+                "pricing_type": "Free",
+                "level": "Beginner",
+                "status": "Published",
+            },
+            files={"thumbnail": bmp_file},
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("thumbnail", form.errors)
+        self.assertTrue(any("Unsupported image format" in err for err in form.errors["thumbnail"]))
+
