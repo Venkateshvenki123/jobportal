@@ -1,5 +1,7 @@
 # Career Opportunities & Professional Development Portal
 
+[![Release](https://img.shields.io/badge/release-v1.0.0-indigo.svg)](https://github.com/Venkateshvenki123/jobportal/releases)
+[![Tests](https://img.shields.io/badge/tests-112%20passed-success.svg)](https://github.com/Venkateshvenki123/jobportal)
 [![Python Version](https://img.shields.io/badge/python-3.12%2B-blue.svg)](https://www.python.org/)
 [![Django Version](https://img.shields.io/badge/django-5.x-green.svg)](https://www.djangoproject.com/)
 [![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL%2016-336791.svg)](https://www.postgresql.org/)
