@@ -377,12 +377,42 @@ def generate_and_save_course_thumbnail(title: str, provider: str = "", category_
 
     if gemini_key:
         try:
-            # Optional Google Gemini / Imagen generation if SDK or REST is available
-            import urllib.request
+            # Google Gemini Imagen 3 REST API Integration
+            import base64
             import json
+            import urllib.request
 
-            logger.info("Attempting AI generation with Gemini/Imagen...")
-            # If external API is reached and returns image bytes, image_bytes = ...
+            logger.info("Attempting AI generation with Google Gemini / Imagen...")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key={gemini_key}"
+            payload = json.dumps({
+                "instances": [
+                    {
+                        "prompt": f"A clean, modern, professional 16:9 course thumbnail banner for '{cleaned_title}'. Topic: {category_name or 'Technology'}. Minimalist ed-tech design, clean typography, vibrant tech gradients."
+                    }
+                ],
+                "parameters": {
+                    "sampleCount": 1,
+                    "aspectRatio": "16:9"
+                }
+            }).encode("utf-8")
+
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST"
+            )
+            with urllib.request.urlopen(req, timeout=15) as response:
+                res_data = json.loads(response.read().decode())
+                predictions = res_data.get("predictions", [])
+                if predictions and "bytesBase64Encoded" in predictions[0]:
+                    raw_bytes = base64.b64decode(predictions[0]["bytesBase64Encoded"])
+                    with Image.open(io.BytesIO(raw_bytes)) as loaded_img:
+                        resized = loaded_img.resize((CANVAS_WIDTH, CANVAS_HEIGHT), Image.Resampling.LANCZOS)
+                        buf = io.BytesIO()
+                        resized.convert("RGB").save(buf, format="JPEG", quality=92)
+                        image_bytes = buf.getvalue()
+                        generation_source = "Google Gemini Imagen"
         except Exception as exc:
             logger.warning("Gemini AI generation failed, falling back to synthesizer: %s", exc)
 
