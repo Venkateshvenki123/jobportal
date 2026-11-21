@@ -2642,3 +2642,457 @@ textarea {
     text-align: center;
   }
 }
+
+
+/* ==========================================================================
+   18. Strict Admin Alignment & Tabular Precision
+   ========================================================================== */
+.tabular-nums,
+.stat-main-number,
+.saas-table td.num-cell,
+.saas-table th.num-cell {
+  font-variant-numeric: tabular-nums !important;
+  font-feature-settings: "tnum" 1 !important;
+  text-align: right !important;
+}
+
+.text-left { text-align: left !important; }
+.text-center { text-align: center !important; }
+.text-right { text-align: right !important; }
+
+/* Enforce Strict 24px Section Gaps & 20px Card Padding */
+.saas-dashboard-main {
+  gap: 24px !important;
+}
+
+.saas-card-section {
+  padding: 20px !important;
+  margin-bottom: 24px !important;
+}
+
+/* ==========================================================================
+   19. Command Palette Modal (Cmd+K / Ctrl+K)
+   ========================================================================== */
+.saas-cmd-trigger-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--saas-radius-pill);
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  color: var(--saas-text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.saas-cmd-trigger-btn:hover {
+  border-color: var(--saas-primary-border);
+  color: var(--saas-text-title);
+  background: var(--saas-bg-subtle);
+}
+
+.saas-kbd {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+}
+
+.saas-command-palette-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 999999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.2s ease;
+}
+
+.saas-command-palette-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.saas-command-palette-card {
+  width: 90%;
+  max-width: 600px;
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-xl);
+  box-shadow: var(--saas-shadow-xl);
+  overflow: hidden;
+  transform: scale(0.96) translateY(-10px);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.saas-command-palette-overlay.active .saas-command-palette-card {
+  transform: scale(1) translateY(0);
+}
+
+.cmd-search-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--saas-border);
+  gap: 12px;
+}
+
+.cmd-search-header input {
+  flex: 1;
+  border: none !important;
+  background: transparent !important;
+  font-size: 1rem !important;
+  color: var(--saas-text-title) !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.cmd-items-list {
+  max-height: 380px;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.cmd-group-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--saas-text-muted);
+  padding: 8px 12px 4px 12px;
+}
+
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: var(--saas-radius-sm);
+  color: var(--saas-text-body);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cmd-item:hover,
+.cmd-item.active {
+  background: var(--saas-primary-subtle);
+  color: var(--saas-primary);
+  transform: translateX(3px);
+}
+
+.cmd-item-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   20. Interactive Candidate Pipeline View (Table & Kanban View Switcher)
+   ========================================================================== */
+.saas-view-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-pill);
+  padding: 3px;
+  gap: 2px;
+}
+
+.saas-view-tab {
+  border: none;
+  background: transparent;
+  padding: 6px 14px;
+  border-radius: var(--saas-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.saas-view-tab:hover {
+  color: var(--saas-text-title);
+}
+
+.saas-view-tab.active {
+  background: var(--saas-surface-card);
+  color: var(--saas-primary);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* 5-Column Kanban Board */
+.kanban-board-container {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(240px, 1fr));
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+
+.kanban-column {
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-lg);
+  display: flex;
+  flex-direction: column;
+  min-height: 480px;
+}
+
+.kanban-column-header {
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--saas-border);
+  background: var(--saas-surface-card);
+  border-radius: var(--saas-radius-lg) var(--saas-radius-lg) 0 0;
+}
+
+.kanban-col-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--saas-text-title);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kanban-count-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--saas-radius-pill);
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  color: var(--saas-text-muted);
+}
+
+.kanban-column-cards {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+}
+
+.kanban-candidate-card {
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius);
+  padding: 14px;
+  box-shadow: var(--saas-shadow-xs);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kanban-candidate-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--saas-shadow-md);
+  border-color: var(--saas-primary-border);
+}
+
+.cand-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cand-name {
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--saas-text-title);
+}
+
+.cand-score {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: var(--saas-radius-pill);
+  background: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.cand-role {
+  font-size: 0.78rem;
+  color: var(--saas-text-muted);
+}
+
+.cand-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--saas-border-subtle);
+  padding-top: 8px;
+  margin-top: 4px;
+  font-size: 0.72rem;
+  color: var(--saas-text-subtle);
+}
+
+.cand-advance-btn {
+  border: none;
+  background: var(--saas-primary-subtle);
+  color: var(--saas-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: var(--saas-radius-sm);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.cand-advance-btn:hover {
+  background: var(--saas-primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   21. Split-Screen Candidate Review Drawer
+   ========================================================================== */
+.cand-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 99998;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.25s ease;
+}
+
+.cand-drawer-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.candidate-review-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 90%;
+  max-width: 960px;
+  height: 100vh;
+  background: var(--saas-surface-card);
+  border-left: 1px solid var(--saas-border);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+  z-index: 99999;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+.candidate-review-drawer.active {
+  transform: translateX(0%);
+}
+
+.cand-drawer-header {
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--saas-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cand-drawer-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  overflow: hidden;
+}
+
+.cand-drawer-left {
+  padding: 28px;
+  overflow-y: auto;
+  border-right: 1px solid var(--saas-border);
+}
+
+.cand-drawer-right {
+  padding: 28px;
+  overflow-y: auto;
+  background: var(--saas-bg-subtle);
+}
+
+/* Stage Progress Stepper */
+.stage-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16px 0 24px 0;
+  position: relative;
+}
+
+.stage-step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+  cursor: pointer;
+}
+
+.stage-step-item.active {
+  color: var(--saas-primary);
+}
+
+.step-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--saas-border);
+  background: var(--saas-surface-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.stage-step-item.active .step-circle {
+  background: var(--saas-primary);
+  border-color: var(--saas-primary);
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   22. Animated Skeleton Shimmer Placeholders
+   ========================================================================== */
+@keyframes saasShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.saas-skeleton {
+  background: linear-gradient(90deg, var(--saas-bg-subtle) 25%, var(--saas-surface-hover) 50%, var(--saas-bg-subtle) 75%);
+  background-size: 200% 100%;
+  animation: saasShimmer 1.5s infinite;
+  border-radius: var(--saas-radius-sm);
+}

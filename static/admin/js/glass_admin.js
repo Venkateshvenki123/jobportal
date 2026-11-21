@@ -15,6 +15,10 @@
     initDeleteModalConfirmations();
     initFormSubmissionGuards();
     initLiveImagePreviews();
+    initCommandPalette();
+    initPipelineViewSwitcher();
+    initKanbanInteractions();
+    initCandidateReviewDrawer();
   });
 
   // 2. Theme Toggle (Dark Glass / Light Glass)
@@ -214,4 +218,257 @@
     div.textContent = text;
     return div.innerHTML;
   }
+
+  // 8. Command Palette (Ctrl+K / Cmd+K)
+  function initCommandPalette() {
+    const overlay = document.getElementById("saas-command-palette-overlay");
+    const input = document.getElementById("cmd-search-input");
+    const triggerBtn = document.getElementById("saas-cmd-trigger");
+    const closeBtn = document.getElementById("cmd-close-btn");
+    const items = document.querySelectorAll(".cmd-item");
+
+    if (!overlay) return;
+
+    window.openCommandPalette = function () {
+      overlay.classList.add("active");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      items.forEach(function (i) {
+        i.style.display = "";
+      });
+    };
+
+    window.closeCommandPalette = function () {
+      overlay.classList.remove("active");
+    };
+
+    if (triggerBtn) triggerBtn.addEventListener("click", window.openCommandPalette);
+    if (closeBtn) closeBtn.addEventListener("click", window.closeCommandPalette);
+    overlay.addEventListener("click", function (e) {
+      if (e.target === overlay) window.closeCommandPalette();
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (overlay.classList.contains("active")) {
+          window.closeCommandPalette();
+        } else {
+          window.openCommandPalette();
+        }
+      }
+      if (e.key === "Escape" && overlay.classList.contains("active")) {
+        window.closeCommandPalette();
+      }
+    });
+
+    if (input) {
+      input.addEventListener("input", function () {
+        const query = input.value.toLowerCase().trim();
+        items.forEach(function (item) {
+          const text = item.textContent.toLowerCase();
+          item.style.display = text.indexOf(query) !== -1 ? "" : "none";
+        });
+      });
+    }
+  }
+
+  // 9. Pipeline View Switcher (Table vs Kanban)
+  function initPipelineViewSwitcher() {
+    const tabs = document.querySelectorAll(".saas-view-tab");
+    const tableView = document.getElementById("pipeline-table-view");
+    const kanbanView = document.getElementById("pipeline-kanban-view");
+
+    if (!tabs.length || !tableView || !kanbanView) return;
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) { t.classList.remove("active"); });
+        tab.classList.add("active");
+
+        const view = tab.getAttribute("data-view");
+        if (view === "kanban") {
+          tableView.style.display = "none";
+          kanbanView.style.display = "grid";
+          kanbanView.style.opacity = "0";
+          setTimeout(function () {
+            kanbanView.style.transition = "opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
+            kanbanView.style.opacity = "1";
+          }, 30);
+        } else {
+          kanbanView.style.display = "none";
+          tableView.style.display = "block";
+          tableView.style.opacity = "0";
+          setTimeout(function () {
+            tableView.style.transition = "opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1)";
+            tableView.style.opacity = "1";
+          }, 30);
+        }
+      });
+    });
+  }
+
+  // 10. Kanban Candidate Stage Interactions
+  function initKanbanInteractions() {
+    const advanceBtns = document.querySelectorAll(".cand-advance-btn");
+    const stageOrder = ["applied", "screening", "interview", "offer", "hired"];
+
+    advanceBtns.forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const card = btn.closest(".kanban-candidate-card");
+        if (!card) return;
+
+        const currentStage = card.getAttribute("data-stage") || "applied";
+        const currentIndex = stageOrder.indexOf(currentStage);
+
+        if (currentIndex < stageOrder.length - 1) {
+          const nextStage = stageOrder[currentIndex + 1];
+          const nextCol = document.getElementById("kanban-col-" + nextStage);
+          const nextCardsContainer = nextCol ? nextCol.querySelector(".kanban-column-cards") : null;
+
+          if (nextCardsContainer) {
+            // Animate card slide
+            card.style.transform = "scale(0.95)";
+            card.style.opacity = "0.4";
+
+            setTimeout(function () {
+              card.setAttribute("data-stage", nextStage);
+              nextCardsContainer.appendChild(card);
+              card.style.transform = "scale(1)";
+              card.style.opacity = "1";
+
+              // Update advance button visibility if hired
+              if (nextStage === "hired") {
+                btn.style.display = "none";
+              }
+
+              // Update badges count
+              updateKanbanCounts();
+
+              // Trigger toast notification
+              const candName = card.querySelector(".cand-name")?.textContent.trim() || "Candidate";
+              showAdminToast("Moved " + candName + " to " + nextStage.toUpperCase() + " stage", "success");
+            }, 180);
+          }
+        }
+      });
+    });
+
+    function updateKanbanCounts() {
+      stageOrder.forEach(function (stage) {
+        const col = document.getElementById("kanban-col-" + stage);
+        if (col) {
+          const badge = col.querySelector(".kanban-count-badge");
+          const count = col.querySelectorAll(".kanban-candidate-card").length;
+          if (badge) badge.textContent = count;
+        }
+      });
+    }
+  }
+
+  // 11. Candidate Review Slide-Over Split Drawer
+  function initCandidateReviewDrawer() {
+    const backdrop = document.getElementById("cand-drawer-backdrop");
+    const drawer = document.getElementById("candidate-review-drawer");
+    const closeBtn = document.getElementById("cand-drawer-close-btn");
+    const stepperItems = document.querySelectorAll(".stage-step-item");
+
+    if (!backdrop || !drawer) return;
+
+    window.openCandidateDrawer = function (candData) {
+      if (candData) {
+        const nameEl = document.getElementById("cand-drawer-name");
+        const roleEl = document.getElementById("cand-drawer-role");
+        const scoreEl = document.getElementById("cand-drawer-score");
+        const expEl = document.getElementById("cand-drawer-exp");
+        const notesEl = document.getElementById("cand-drawer-notes");
+
+        if (nameEl) nameEl.textContent = candData.name || "Candidate Profile";
+        if (roleEl) roleEl.textContent = candData.role || "Target Role";
+        if (scoreEl) scoreEl.textContent = (candData.score || 95) + "% Match";
+        if (expEl) expEl.textContent = candData.experience || "5+ Years Experience";
+        if (notesEl) notesEl.textContent = candData.notes || "Evaluation notes and verified technical assessment records.";
+
+        // Update stepper active stage
+        const stage = candData.stage || "applied";
+        stepperItems.forEach(function (step) {
+          const stepStage = step.getAttribute("data-stage");
+          step.classList.toggle("active", stepStage === stage);
+        });
+      }
+
+      backdrop.classList.add("active");
+      drawer.classList.add("active");
+      document.body.style.overflow = "hidden";
+    };
+
+    window.closeCandidateDrawer = function () {
+      backdrop.classList.remove("active");
+      drawer.classList.remove("active");
+      document.body.style.overflow = "";
+    };
+
+    if (closeBtn) closeBtn.addEventListener("click", window.closeCandidateDrawer);
+    if (backdrop) backdrop.addEventListener("click", window.closeCandidateDrawer);
+
+    // Stepper click handler
+    stepperItems.forEach(function (step) {
+      step.addEventListener("click", function () {
+        stepperItems.forEach(function (s) { s.classList.remove("active"); });
+        step.classList.add("active");
+        const stageName = step.getAttribute("data-stage");
+        showAdminToast("Updated candidate stage to " + stageName.toUpperCase(), "success");
+      });
+    });
+
+    // Attach click listeners to all candidate cards
+    const candidateTriggers = document.querySelectorAll(".kanban-candidate-card, .table-cand-row");
+    candidateTriggers.forEach(function (trig) {
+      trig.addEventListener("click", function () {
+        const name = trig.getAttribute("data-name") || trig.querySelector(".cand-name, .table-cand-name")?.textContent.trim();
+        const role = trig.getAttribute("data-role") || trig.querySelector(".cand-role, .table-cand-role")?.textContent.trim();
+        const score = trig.getAttribute("data-score") || 95;
+        const exp = trig.getAttribute("data-exp") || "5 Years";
+        const notes = trig.getAttribute("data-notes") || "Verified engineering candidate evaluation.";
+        const stage = trig.getAttribute("data-stage") || "applied";
+
+        window.openCandidateDrawer({
+          name: name,
+          role: role,
+          score: score,
+          experience: exp,
+          notes: notes,
+          stage: stage
+        });
+      });
+    });
+  }
+
+  // 12. Dynamic Toast Notification Helper
+  window.showAdminToast = function (message, type) {
+    const stack = document.getElementById("glass-toast-stack");
+    if (!stack) return;
+
+    const toast = document.createElement("div");
+    toast.className = "saas-toast saas-toast-" + (type || "info");
+    toast.setAttribute("role", "alert");
+    toast.innerHTML = `
+      <span class="toast-indicator"></span>
+      <span class="toast-icon">✓</span>
+      <div class="toast-body">${escapeHtml(message)}</div>
+      <button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Close notification">✕</button>
+    `;
+
+    stack.appendChild(toast);
+    setTimeout(function () {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateX(40px)";
+      setTimeout(function () {
+        if (toast.parentElement) toast.parentElement.removeChild(toast);
+      }, 400);
+    }, 4500);
+  };
 })();

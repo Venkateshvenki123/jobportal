@@ -1,16 +1,16 @@
-<header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white">
+<header class="glass-navbar sticky top-0 z-40 w-full border-b border-slate-200 bg-white/90 backdrop-blur-md transition-all duration-300">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex h-16 items-center justify-between">
-            <a href="/" class="flex items-center space-x-2" aria-label="CareerPortal home">
-                <span class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-xl font-extrabold tracking-tight text-white shadow-md">CP</span>
+            <a href="/" class="group flex items-center space-x-2.5" aria-label="CareerPortal home">
+                <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-600 text-lg font-extrabold tracking-tight text-white shadow-md shadow-indigo-600/20 transition-transform duration-300 group-hover:scale-105">CP</span>
                 <span class="text-xl font-bold tracking-tight text-slate-900">Career<span class="text-indigo-600">Portal</span></span>
             </a>
 
             <nav class="hidden items-center space-x-8 md:flex" aria-label="Main navigation">
-                <a href="/jobs/" class="text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Jobs</a>
-                <a href="/internships/" class="text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Internships</a>
-                <a href="/courses/" class="text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Courses</a>
-                <a href="/career-resources/" class="text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Career Resources</a>
+                <a href="/jobs/" class="nav-link-animated text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Jobs</a>
+                <a href="/internships/" class="nav-link-animated text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Internships</a>
+                <a href="/courses/" class="nav-link-animated text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Courses</a>
+                <a href="/career-resources/" class="nav-link-animated text-sm font-semibold text-slate-700 transition-colors hover:text-indigo-600">Career Resources</a>
             </nav>
 
             <div class="hidden items-center space-x-4 md:flex">
@@ -18,7 +18,15 @@
                     <label for="navbar-search" class="sr-only">Search all opportunities and resources</label>
                     <input id="navbar-search" type="search" name="q" placeholder="Quick search..." class="w-44 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-3 pr-3 text-xs text-slate-800 placeholder-slate-400 transition focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 lg:w-56">
                 </form>
-                {% if debug %}<a href="{% url 'admin:index' %}" class="rounded-md bg-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors hover:bg-slate-200">Admin Access</a>{% endif %}
+
+                <button type="button" class="public-theme-toggle flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+                    <span class="dark:hidden">☀️</span>
+                    <span class="hidden dark:inline">🌙</span>
+                </button>
+
+                {% if debug %}
+                <a href="{% url 'admin:index' %}" class="admin-switch-btn rounded-md bg-slate-100 px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-600 transition-colors hover:bg-slate-200">Admin Access</a>
+                {% endif %}
             </div>
 
             <button type="button" id="mobile-menu-btn" class="rounded-md p-2 text-slate-600 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden" aria-label="Toggle navigation" aria-controls="mobile-menu" aria-expanded="false">
@@ -35,7 +43,16 @@
         <a href="/career-resources/" class="block py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Career Resources</a>
         <div class="flex flex-col space-y-3 border-t border-slate-100 pt-4">
             <a href="{% url 'global_search' %}" class="py-2 text-base font-semibold text-slate-700 hover:text-indigo-600">Search All Listings</a>
-            {% if debug %}<a href="{% url 'admin:index' %}" class="block rounded-lg bg-indigo-50 px-4 py-2.5 text-center text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Portal Management</a>{% endif %}
+            <div class="flex items-center justify-between pt-1">
+                <button type="button" class="public-theme-toggle inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700">
+                    <span>Toggle Theme</span>
+                    <span class="dark:hidden">☀️</span>
+                    <span class="hidden dark:inline">🌙</span>
+                </button>
+                {% if debug %}
+                <a href="{% url 'admin:index' %}" class="block rounded-lg bg-indigo-50 px-4 py-2.5 text-center text-sm font-semibold text-indigo-700 hover:bg-indigo-100">Portal Management</a>
+                {% endif %}
+            </div>
         </div>
     </nav>
 </header>

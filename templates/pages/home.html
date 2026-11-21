@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block meta_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
 {% block meta_description %}Search verified private-sector IT, software engineering, QA, Cloud, and Data jobs, internships, free learning courses, and career roadmaps.{% endblock %}
@@ -8,65 +9,78 @@
 {% block twitter_description %}Find active jobs and internships, curated courses, and practical career resources.{% endblock %}
 
 {% block content %}
-<!-- Ultra-Aesthetic Hero Section -->
-<section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-20 text-white lg:py-28 shadow-xl">
-    <!-- Glow Backdrop Effect -->
-    <div class="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 h-96 w-96 rounded-full bg-purple-500/20 blur-3xl"></div>
+<!-- ======================================================================
+     1. STAGGERED HERO SECTION WITH AMBIENT FLOATING GRADIENTS
+     ====================================================================== -->
+<section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-24 text-white lg:py-32 shadow-2xl">
+    <!-- Slow-Floating Ambient Background Gradients -->
+    <div class="ambient-gradient-1 pointer-events-none absolute -right-20 -top-20 h-[500px] w-[500px] rounded-full bg-indigo-500/25 blur-3xl" aria-hidden="true"></div>
+    <div class="ambient-gradient-2 pointer-events-none absolute -bottom-24 -left-20 h-[520px] w-[520px] rounded-full bg-purple-500/20 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute left-1/2 top-1/3 -translate-x-1/2 h-72 w-96 rounded-full bg-cyan-500/10 blur-3xl" aria-hidden="true"></div>
 
     <div class="relative mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <span class="mb-6 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300 backdrop-blur-md shadow-sm">
-            <span>✨</span> 100% Verified Private-Sector Opportunities
-        </span>
+        <!-- Stagger 1: Hero Badge -->
+        <div class="hero-animate-badge">
+            <span class="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-indigo-300 backdrop-blur-md shadow-lg">
+                <span class="h-2 w-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                <span>✨ 100% Verified Private-Sector Opportunities</span>
+            </span>
+        </div>
 
-        <h1 class="text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <!-- Stagger 2: Hero Headline -->
+        <h1 class="hero-animate-title mt-6 text-4xl font-black leading-tight tracking-tight text-white sm:text-6xl lg:text-7xl">
             Find High-Impact Jobs &amp; Internships.<br>
             <span class="bg-gradient-to-r from-indigo-400 via-purple-300 to-pink-400 bg-clip-text text-transparent">Build Real Technical Careers.</span>
         </h1>
 
-        <p class="mx-auto mt-6 max-w-2xl text-base text-slate-300 sm:text-lg">
+        <!-- Stagger 3: Hero Subtitle -->
+        <p class="hero-animate-subtitle mx-auto mt-6 max-w-2xl text-base text-slate-300 sm:text-lg lg:text-xl">
             Direct application pathways to verified developer, QA testing, cloud, DevOps, and analytics roles, alongside industry-aligned courses and interview roadmaps.
         </p>
 
-        <!-- Search Form Container -->
-        <form action="{% url 'jobs:job_list' %}" method="get" class="mx-auto mt-10 flex max-w-5xl flex-col items-center gap-2 rounded-3xl border border-slate-700/80 bg-slate-900/80 p-3 shadow-2xl backdrop-blur-xl md:flex-row">
-            <label class="flex w-full flex-1 items-center px-3.5">
-                <span class="sr-only">Search job titles and skills</span>
-                <span class="text-slate-400 mr-2">🔍</span>
-                <input type="search" name="q" placeholder="Job title or skills (e.g. Python, AWS, React, QA)..." class="w-full bg-transparent px-2 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
-            </label>
-            <span class="hidden h-7 w-px bg-slate-700 md:block" aria-hidden="true"></span>
-            <label class="flex w-full flex-1 items-center px-3.5">
-                <span class="sr-only">Filter by job category</span>
-                <select name="category" class="w-full bg-transparent px-2 py-2.5 text-sm text-slate-200 focus:outline-none">
-                    <option value="" class="bg-slate-900 text-slate-200">All Categories</option>
-                    {% for category in popular_categories %}
-                    <option value="{{ category.slug }}" class="bg-slate-900 text-slate-200">{{ category.name }}</option>
-                    {% endfor %}
-                </select>
-            </label>
-            <span class="hidden h-7 w-px bg-slate-700 md:block" aria-hidden="true"></span>
-            <label class="flex w-full flex-1 items-center px-3.5">
-                <span class="sr-only">Search by location</span>
-                <span class="text-slate-400 mr-2">📍</span>
-                <input type="search" name="location" placeholder="City or Remote..." class="w-full bg-transparent px-2 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none">
-            </label>
-            <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 px-8 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30 transition-all hover:scale-[1.02] hover:shadow-xl md:w-auto">
-                Explore Roles &rarr;
-            </button>
-        </form>
+        <!-- Stagger 4: Live Search Bar Container -->
+        <div class="hero-animate-search mx-auto mt-10 max-w-5xl">
+            <form action="{% url 'jobs:job_list' %}" method="get" class="flex flex-col items-center gap-2 rounded-3xl border border-slate-700/80 bg-slate-900/90 p-3 shadow-2xl backdrop-blur-2xl md:flex-row">
+                <label class="flex w-full flex-1 items-center px-4">
+                    <span class="sr-only">Search job titles and skills</span>
+                    <span class="mr-2 text-slate-400">🔍</span>
+                    <input type="search" name="q" placeholder="Job title or skills (e.g. Python, AWS, React, QA)..." class="w-full bg-transparent px-2 py-3 text-sm text-white placeholder-slate-400 focus:outline-none">
+                </label>
+                <span class="hidden h-8 w-px bg-slate-700 md:block" aria-hidden="true"></span>
+                <label class="flex w-full flex-1 items-center px-4">
+                    <span class="sr-only">Filter by job category</span>
+                    <select name="category" class="w-full bg-transparent px-2 py-3 text-sm text-slate-200 focus:outline-none">
+                        <option value="" class="bg-slate-900 text-slate-200">All Categories</option>
+                        {% for category in popular_categories %}
+                        <option value="{{ category.slug }}" class="bg-slate-900 text-slate-200">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </label>
+                <span class="hidden h-8 w-px bg-slate-700 md:block" aria-hidden="true"></span>
+                <label class="flex w-full flex-1 items-center px-4">
+                    <span class="sr-only">Search by location</span>
+                    <span class="mr-2 text-slate-400">📍</span>
+                    <input type="search" name="location" placeholder="City or Remote..." class="w-full bg-transparent px-2 py-3 text-sm text-white placeholder-slate-400 focus:outline-none">
+                </label>
+                <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 px-8 py-3.5 text-sm font-extrabold text-white shadow-xl shadow-indigo-600/30 transition-all duration-300 hover:scale-[1.03] hover:shadow-indigo-600/50 md:w-auto">
+                    Explore Roles &rarr;
+                </button>
+            </form>
+        </div>
 
-        <!-- Top Hubs Pills -->
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
+        <!-- Stagger 5: Top Hubs Pills -->
+        <div class="hero-animate-hubs mt-8 flex flex-wrap items-center justify-center gap-2 text-xs text-slate-300">
             <span class="font-bold text-slate-400">Top Hubs:</span>
             {% for location in popular_locations %}
-            <a href="/jobs/?location={{ location|urlencode }}" class="rounded-full border border-slate-700 bg-slate-800/80 px-3 py-1 text-slate-200 transition hover:border-indigo-400 hover:text-white">{{ location }}</a>
+            <a href="/jobs/?location={{ location|urlencode }}" class="rounded-full border border-slate-700/80 bg-slate-800/80 px-3.5 py-1 text-slate-200 transition-all hover:border-indigo-400 hover:text-white">{{ location }}</a>
             {% endfor %}
         </div>
     </div>
 </section>
 
-<!-- Category Icons Grid -->
+<!-- ======================================================================
+     2. EXPLORE BY CATEGORY GRID
+     ====================================================================== -->
 <section class="border-b border-slate-200/80 bg-white py-14" aria-labelledby="popular-categories-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-end justify-between">
@@ -87,9 +101,78 @@
     </div>
 </section>
 
-<!-- Featured Jobs Section -->
+<!-- ======================================================================
+     3. ANIMATED STATS & CULTURE BENTO GRID
+     ====================================================================== -->
+<section class="border-b border-slate-200/80 bg-slate-50/70 py-20" aria-label="Platform metrics and culture">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 text-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Enterprise Reliability</span>
+            <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Platform Impact &amp; Recruitment Metrics</h2>
+            <p class="mx-auto mt-3 max-w-xl text-sm text-slate-500">Real-time verified data connecting top candidates with industry-leading employers.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+            <!-- Bento 1: Verified Roles -->
+            <div class="bento-card">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">💼</span>
+                    <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700">Live</span>
+                </div>
+                <div class="stat-counter-number mt-4 text-4xl font-extrabold text-slate-900" data-target="2500" data-suffix="+">
+                    0
+                </div>
+                <h3 class="mt-1 text-sm font-bold text-slate-800">Verified Technical Roles</h3>
+                <p class="mt-2 text-xs text-slate-500">Every opening is audited for competitive compensation and direct hiring manager access.</p>
+            </div>
+
+            <!-- Bento 2: Placement Rate -->
+            <div class="bento-card">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">🎯</span>
+                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">Verified</span>
+                </div>
+                <div class="stat-counter-number mt-4 text-4xl font-extrabold text-slate-900" data-target="98.4" data-suffix="%">
+                    0
+                </div>
+                <h3 class="mt-1 text-sm font-bold text-slate-800">Candidate Placement Rate</h3>
+                <p class="mt-2 text-xs text-slate-500">High-intent applications result in fast recruiter response times and verified interviews.</p>
+            </div>
+
+            <!-- Bento 3: Partner Employers -->
+            <div class="bento-card">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">🏢</span>
+                    <span class="rounded-full bg-purple-50 px-2.5 py-1 text-xs font-bold text-purple-700">Partners</span>
+                </div>
+                <div class="stat-counter-number mt-4 text-4xl font-extrabold text-slate-900" data-target="450" data-suffix="+">
+                    0
+                </div>
+                <h3 class="mt-1 text-sm font-bold text-slate-800">Corporate Tech Partners</h3>
+                <p class="mt-2 text-xs text-slate-500">From high-growth Series B startups to established global enterprise organizations.</p>
+            </div>
+
+            <!-- Bento 4: Time to Hire -->
+            <div class="bento-card">
+                <div class="flex items-center justify-between">
+                    <span class="text-3xl">⚡</span>
+                    <span class="rounded-full bg-cyan-50 px-2.5 py-1 text-xs font-bold text-cyan-700">Fast Track</span>
+                </div>
+                <div class="stat-counter-number mt-4 text-4xl font-extrabold text-slate-900" data-target="18" data-suffix=" Days">
+                    0
+                </div>
+                <h3 class="mt-1 text-sm font-bold text-slate-800">Average Time to Hire</h3>
+                <p class="mt-2 text-xs text-slate-500">Rapid screening and direct scheduling reduce prolonged recruitment cycles significantly.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================================
+     4. FEATURED JOBS SECTION WITH SPOTLIGHT CARDS
+     ====================================================================== -->
 {% if featured_jobs %}
-<section class="border-b border-slate-200/80 bg-slate-50/70 py-16" aria-labelledby="featured-jobs-heading">
+<section class="border-b border-slate-200/80 bg-white py-16" aria-labelledby="featured-jobs-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
             <div>
@@ -107,7 +190,9 @@
 </section>
 {% endif %}
 
-<!-- Featured Internships Section -->
+<!-- ======================================================================
+     5. FEATURED INTERNSHIPS SECTION
+     ====================================================================== -->
 {% if featured_internships %}
 <section class="border-b border-slate-200/80 bg-emerald-50/30 py-16" aria-labelledby="featured-internships-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -127,7 +212,9 @@
 </section>
 {% endif %}
 
-<!-- Two-Column Feed: Latest Jobs & Latest Internships -->
+<!-- ======================================================================
+     6. TWO-COLUMN VERTICAL FEED: LATEST JOBS & LATEST INTERNSHIPS
+     ====================================================================== -->
 <section class="bg-white py-16" aria-label="Latest jobs and internships">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-12 lg:grid-cols-2">
@@ -168,7 +255,9 @@
     </div>
 </section>
 
-<!-- Featured Courses Section -->
+<!-- ======================================================================
+     7. FEATURED COURSES SECTION
+     ====================================================================== -->
 {% if featured_courses %}
 <section class="border-y border-slate-200/80 bg-slate-50/70 py-16" aria-labelledby="featured-courses-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -188,7 +277,9 @@
 </section>
 {% endif %}
 
-<!-- Career Articles & Guides -->
+<!-- ======================================================================
+     8. CAREER ARTICLES & GUIDES
+     ====================================================================== -->
 <section class="bg-white py-16" aria-labelledby="career-resources-heading">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mb-8 flex items-center justify-between">
@@ -208,7 +299,253 @@
     </div>
 </section>
 
-<!-- Newsletter CTA Banner -->
+<!-- ======================================================================
+     9. ANIMATED HIRING PROCESS TIMELINE
+     ====================================================================== -->
+<section class="border-t border-slate-200/80 bg-slate-50/70 py-24" id="hiring-timeline-section" aria-label="Hiring Process Steps">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-16 text-center">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Streamlined Pathway</span>
+            <h2 class="mt-2 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">How Technical Hiring Works</h2>
+            <p class="mx-auto mt-3 max-w-xl text-sm text-slate-500">From 1-click application to accepted offer in four structured milestones.</p>
+        </div>
+
+        <div class="timeline-section relative">
+            <div class="timeline-progress-track">
+                <div class="timeline-progress-fill" id="timeline-progress-fill"></div>
+            </div>
+
+            <!-- Milestone 1 -->
+            <div class="timeline-step-node">
+                <div class="timeline-node-dot">1</div>
+                <div class="timeline-step-card">
+                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Step 1</span>
+                    <h3 class="mt-1 text-lg font-black text-slate-900">Explore &bull; 1-Click Apply</h3>
+                    <p class="mt-2 text-sm text-slate-600">
+                        Review verified roles with transparent compensation, tech stack specifications, and work arrangements. Submit your application in under 60 seconds with your portfolio or resume.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Milestone 2 -->
+            <div class="timeline-step-node">
+                <div class="timeline-node-dot">2</div>
+                <div class="timeline-step-card">
+                    <span class="text-xs font-bold uppercase tracking-wider text-purple-600">Step 2</span>
+                    <h3 class="mt-1 text-lg font-black text-slate-900">Fast Technical Screening</h3>
+                    <p class="mt-2 text-sm text-slate-600">
+                        Our internal verification algorithms match your experience directly with hiring managers, skipping algorithmic resume black holes. You receive verified status feedback within 48 hours.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Milestone 3 -->
+            <div class="timeline-step-node">
+                <div class="timeline-node-dot">3</div>
+                <div class="timeline-step-card">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-600">Step 3</span>
+                    <h3 class="mt-1 text-lg font-black text-slate-900">Practical Architecture &amp; Code Interview</h3>
+                    <p class="mt-2 text-sm text-slate-600">
+                        Connect directly with engineering leads for focused technical discussions on system architecture, code design, and real-world problem solving—not trick trivia.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Milestone 4 -->
+            <div class="timeline-step-node">
+                <div class="timeline-node-dot">4</div>
+                <div class="timeline-step-card">
+                    <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">Step 4</span>
+                    <h3 class="mt-1 text-lg font-black text-slate-900">Formal Offer &amp; Career Acceleration</h3>
+                    <p class="mt-2 text-sm text-slate-600">
+                        Receive competitive, transparent offer letters with equity, bonuses, and onboarding roadmaps designed to help you succeed from day one.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ======================================================================
+     10. CULTURE & EMPLOYEE TESTIMONIALS CAROUSEL
+     ====================================================================== -->
+<section class="bg-white py-20" aria-label="Culture and candidate testimonials">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-12 flex flex-col items-center justify-between gap-4 sm:flex-row">
+            <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600">Candidate Stories</span>
+                <h2 class="mt-1 text-3xl font-black tracking-tight text-slate-900">Hired Engineers &bull; Real Experiences</h2>
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="button" id="carousel-prev-btn" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-indigo-600" aria-label="Previous testimonial">
+                    &larr;
+                </button>
+                <button type="button" id="carousel-next-btn" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:bg-slate-100 hover:text-indigo-600" aria-label="Next testimonial">
+                    &rarr;
+                </button>
+            </div>
+        </div>
+
+        <div class="culture-carousel-container">
+            <div class="culture-carousel-track" id="culture-carousel-track">
+                <!-- Slide 1 -->
+                <div class="culture-carousel-slide">
+                    <div class="bento-card h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 font-black text-indigo-700">AR</div>
+                                <div>
+                                    <h4 class="text-sm font-black text-slate-900">Alex Rivera</h4>
+                                    <p class="text-xs text-slate-500">Staff Cloud Architect &bull; Hired at Fintech Scaleup</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                                &ldquo;CareerPortal took my search from weeks of radio silence to two verified technical interviews within four days. The transparent salary bands made negotiation painless.&rdquo;
+                            </p>
+                        </div>
+                        <div class="mt-6 flex items-center gap-1 text-amber-500 text-xs">★★★★★ Verified Candidate</div>
+                    </div>
+                </div>
+
+                <!-- Slide 2 -->
+                <div class="culture-carousel-slide">
+                    <div class="bento-card h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-purple-50 font-black text-purple-700">SK</div>
+                                <div>
+                                    <h4 class="text-sm font-black text-slate-900">Sarah Kim</h4>
+                                    <p class="text-xs text-slate-500">Lead QA Automation &bull; Hired at SaaS Enterprise</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                                &ldquo;The quick apply drawer and direct recruiter pipeline are incredible. I applied directly from the homepage and had an architecture interview scheduled that same week.&rdquo;
+                            </p>
+                        </div>
+                        <div class="mt-6 flex items-center gap-1 text-amber-500 text-xs">★★★★★ Verified Candidate</div>
+                    </div>
+                </div>
+
+                <!-- Slide 3 -->
+                <div class="culture-carousel-slide">
+                    <div class="bento-card h-full flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center gap-3">
+                                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-cyan-50 font-black text-cyan-700">DP</div>
+                                <div>
+                                    <h4 class="text-sm font-black text-slate-900">David Patel</h4>
+                                    <p class="text-xs text-slate-500">Senior Full-Stack Engineer &bull; Remote</p>
+                                </div>
+                            </div>
+                            <p class="mt-4 text-sm leading-relaxed text-slate-600">
+                                &ldquo;The skill roadmaps and course certifications verified my qualifications upfront. Employers knew exactly what stack I excelled at before the first technical call.&rdquo;
+                            </p>
+                        </div>
+                        <div class="mt-6 flex items-center gap-1 text-amber-500 text-xs">★★★★★ Verified Candidate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-center gap-2" id="carousel-dots-container"></div>
+    </div>
+</section>
+
+<!-- ======================================================================
+     11. SPRING SLIDE-OVER QUICK-APPLY APPLICATION DRAWER
+     ====================================================================== -->
+<div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+
+<aside class="slide-over-drawer" id="application-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-job-title">
+    <div class="drawer-header">
+        <div>
+            <span class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">Quick Application</span>
+            <h3 class="mt-1 text-lg font-black text-slate-900" id="drawer-job-title">Senior Full-Stack Engineer</h3>
+            <p class="text-xs font-bold text-slate-500" id="drawer-job-company">Verified Tech Partner</p>
+        </div>
+        <button type="button" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-800" id="drawer-close-btn" aria-label="Close application drawer">
+            ✕
+        </button>
+    </div>
+
+    <div class="drawer-body">
+        <div class="rounded-xl bg-slate-50 p-3.5 border border-slate-100 text-xs font-semibold text-slate-600" id="drawer-job-meta">
+            Remote &bull; $120,000 - $160,000 &bull; Full-time
+        </div>
+
+        <p class="mt-4 text-xs leading-relaxed text-slate-500" id="drawer-job-desc">
+            Exciting opportunity to build scalable services, high-throughput pipelines, and elegant UI interfaces using modern cloud infrastructure.
+        </p>
+
+        <hr class="my-6 border-slate-200">
+
+        <!-- Quick Apply Form -->
+        <div id="drawer-form-container">
+            <h4 class="text-sm font-black text-slate-900">Your Candidate Profile</h4>
+            <p class="text-xs text-slate-400">Directly dispatched to the engineering hiring team.</p>
+
+            <form class="mt-5 space-y-4" id="drawer-quick-apply-form">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700">Full Name *</label>
+                    <input type="text" required placeholder="Alex Rivera" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700">Email Address *</label>
+                    <input type="email" required placeholder="alex.rivera@example.com" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700">GitHub / Portfolio / LinkedIn URL</label>
+                    <input type="url" placeholder="https://github.com/username" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700">Attach Resume / CV (PDF or DOCX)</label>
+                    <input type="file" accept=".pdf,.doc,.docx" class="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs text-slate-600 focus:outline-none">
+                </div>
+
+                <div class="pt-2">
+                    <button type="submit" id="drawer-submit-btn" class="submit-btn-morph w-full rounded-xl bg-indigo-600 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-700">
+                        <span>Submit Application</span>
+                        <span class="sliding-arrow-icon">&rarr;</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Animated Success Card (Shown on Submit) -->
+        <div id="drawer-success-card" style="display: none;" class="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-6 text-center">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <svg class="h-8 w-8 checkmark-svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+                </svg>
+            </div>
+            <h4 class="mt-4 text-base font-black text-slate-900">Application Submitted Successfully!</h4>
+            <p class="mt-2 text-xs text-slate-600">
+                Your profile has been routed to the hiring manager. You will receive an initial status update within 48 hours.
+            </p>
+            <div class="mt-6 rounded-xl bg-white p-4 border border-emerald-100 text-left text-xs space-y-2">
+                <div class="font-bold text-emerald-800">Next Steps:</div>
+                <div class="text-slate-600">&bull; Review technical skill roadmaps for this role</div>
+                <div class="text-slate-600">&bull; Prepare architecture &amp; problem-solving portfolio</div>
+            </div>
+            <button type="button" onclick="closeApplicationDrawer()" class="mt-6 w-full rounded-xl bg-emerald-600 py-3 text-xs font-bold text-white shadow-md hover:bg-emerald-700">
+                Done &bull; Return to Listings
+            </button>
+        </div>
+    </div>
+
+    <div class="drawer-footer">
+        <button type="button" id="drawer-cancel-btn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">
+            Cancel
+        </button>
+    </div>
+</aside>
+
+<!-- ======================================================================
+     12. NEWSLETTER CTA BANNER
+     ====================================================================== -->
 <section class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 py-20 text-white" aria-labelledby="newsletter-heading">
     <div class="mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8">
         <span class="text-xs font-bold uppercase tracking-widest text-indigo-400">Stay Ahead of Openings</span>

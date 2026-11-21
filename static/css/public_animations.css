@@ -1,0 +1,619 @@
+/* ==========================================================================
+   CareerPortal - Public Website Silky-Smooth 60fps Animation System
+   Inspired by Linear, Stripe & Vercel
+   Easing: cubic-bezier(0.16, 1, 0.3, 1)
+   ========================================================================== */
+
+:root {
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --primary-glow: rgba(79, 70, 229, 0.25);
+  --primary-accent: #4f46e5;
+  --secondary-accent: #8b5cf6;
+}
+
+/* --------------------------------------------------------------------------
+   1. Sticky Glassmorphic Navbar & Animated Link Underlines
+   -------------------------------------------------------------------------- */
+.glass-navbar {
+  transition: background-color 0.35s var(--ease-smooth),
+              backdrop-filter 0.35s var(--ease-smooth),
+              box-shadow 0.35s var(--ease-smooth),
+              border-color 0.35s var(--ease-smooth);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.glass-navbar.scrolled {
+  background-color: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
+  border-bottom-color: rgba(226, 232, 240, 0.8) !important;
+}
+
+[data-theme="dark"] .glass-navbar.scrolled {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  border-bottom-color: rgba(30, 41, 59, 0.8) !important;
+  box-shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.4);
+}
+
+/* Animated Nav Link Underlines */
+.nav-link-animated {
+  position: relative;
+  display: inline-block;
+  transition: color 0.2s var(--ease-smooth);
+}
+
+.nav-link-animated::after {
+  content: '';
+  position: absolute;
+  width: 0;
+  height: 2px;
+  bottom: -4px;
+  left: 50%;
+  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
+  border-radius: 9999px;
+  transition: width 0.25s var(--ease-spring), left 0.25s var(--ease-spring);
+  transform: translateX(-50%);
+}
+
+.nav-link-animated:hover::after,
+.nav-link-animated.active::after {
+  width: 100%;
+}
+
+/* Admin Switch Button Micro-Glow */
+.admin-switch-btn {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.25s var(--ease-spring);
+}
+
+.admin-switch-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+
+.admin-switch-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transition: left 0.6s var(--ease-smooth);
+}
+
+.admin-switch-btn:hover::before {
+  left: 100%;
+}
+
+/* Mobile Hamburger Menu Icon Morph */
+.hamburger-line {
+  transition: transform 0.3s var(--ease-spring), opacity 0.2s ease;
+  transform-origin: center;
+}
+
+.hamburger-active .line-1 {
+  transform: translateY(6px) rotate(45deg);
+}
+
+.hamburger-active .line-2 {
+  opacity: 0;
+  transform: scaleX(0);
+}
+
+.hamburger-active .line-3 {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* --------------------------------------------------------------------------
+   2. Staggered Hero Entrance Animations
+   -------------------------------------------------------------------------- */
+@keyframes heroGlideFade {
+  0% {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.hero-animate-badge {
+  opacity: 0;
+  animation: heroGlideFade 0.85s var(--ease-spring) 0.05s forwards;
+}
+
+.hero-animate-title {
+  opacity: 0;
+  animation: heroGlideFade 0.9s var(--ease-spring) 0.18s forwards;
+}
+
+.hero-animate-subtitle {
+  opacity: 0;
+  animation: heroGlideFade 0.9s var(--ease-spring) 0.3s forwards;
+}
+
+.hero-animate-search {
+  opacity: 0;
+  animation: heroGlideFade 0.95s var(--ease-spring) 0.42s forwards;
+}
+
+.hero-animate-hubs {
+  opacity: 0;
+  animation: heroGlideFade 0.95s var(--ease-spring) 0.54s forwards;
+}
+
+/* Slow-Floating Ambient Background Gradients */
+@keyframes ambientFloat {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate(30px, -25px) scale(1.08);
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-20px, 20px) scale(0.95);
+    opacity: 0.3;
+  }
+}
+
+.ambient-gradient-1 {
+  animation: ambientFloat 16s ease-in-out infinite alternate;
+}
+
+.ambient-gradient-2 {
+  animation: ambientFloat 20s ease-in-out infinite alternate-reverse;
+}
+
+/* --------------------------------------------------------------------------
+   3. Animated Stats & Culture Bento Grid
+   -------------------------------------------------------------------------- */
+.bento-card {
+  position: relative;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 28px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
+  transition: transform 0.3s var(--ease-spring),
+              box-shadow 0.3s var(--ease-spring),
+              border-color 0.3s var(--ease-spring);
+}
+
+[data-theme="dark"] .bento-card {
+  background: #111827;
+  border-color: #1f2937;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+}
+
+.bento-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.12);
+  border-color: #c7d2fe;
+}
+
+[data-theme="dark"] .bento-card:hover {
+  border-color: #4f46e5;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
+}
+
+.stat-counter-number {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+/* --------------------------------------------------------------------------
+   4. Sliding Pill Filter Bar
+   -------------------------------------------------------------------------- */
+.filter-pill-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 9999px;
+  padding: 4px;
+  gap: 4px;
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+
+[data-theme="dark"] .filter-pill-container {
+  background: #0f172a;
+  border-color: #1e293b;
+}
+
+.filter-pill-btn {
+  position: relative;
+  z-index: 2;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 18px;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease-smooth);
+}
+
+[data-theme="dark"] .filter-pill-btn {
+  color: #94a3b8;
+}
+
+.filter-pill-btn:hover {
+  color: #0f172a;
+}
+
+[data-theme="dark"] .filter-pill-btn:hover {
+  color: #ffffff;
+}
+
+.filter-pill-btn.active {
+  color: #ffffff !important;
+}
+
+/* Gliding Active Pill Element */
+.sliding-pill-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  border-radius: 9999px;
+  z-index: 1;
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
+  transition: transform 0.3s var(--ease-spring),
+              width 0.3s var(--ease-spring);
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Spotlight Cursor-Tracking Job Cards
+   -------------------------------------------------------------------------- */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+  transition: transform 0.25s var(--ease-spring),
+              box-shadow 0.25s var(--ease-spring),
+              border-color 0.25s var(--ease-spring);
+  will-change: transform;
+}
+
+[data-theme="dark"] .spotlight-card {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+.spotlight-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    320px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    rgba(99, 102, 241, 0.12),
+    transparent 80%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.12);
+  border-color: #c7d2fe;
+}
+
+[data-theme="dark"] .spotlight-card:hover {
+  border-color: #4f46e5;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
+}
+
+/* Sliding Arrow Micro-Interaction */
+.sliding-arrow-icon {
+  display: inline-block;
+  transition: transform 0.2s var(--ease-spring);
+}
+
+.spotlight-card:hover .sliding-arrow-icon {
+  transform: translateX(4px);
+}
+
+/* --------------------------------------------------------------------------
+   6. Animated Hiring Process Timeline
+   -------------------------------------------------------------------------- */
+.timeline-section {
+  position: relative;
+}
+
+.timeline-progress-track {
+  position: absolute;
+  left: 28px;
+  top: 30px;
+  bottom: 30px;
+  width: 3px;
+  background: #e2e8f0;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .timeline-progress-track {
+  background: #1f2937;
+}
+
+.timeline-progress-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, #4f46e5 0%, #8b5cf6 50%, #06b6d4 100%);
+  border-radius: 9999px;
+  transition: height 0.4s var(--ease-smooth);
+}
+
+.timeline-step-node {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.timeline-node-dot {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 3px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: #475569;
+  z-index: 2;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  transition: all 0.3s var(--ease-spring);
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .timeline-node-dot {
+  background: #111827;
+  border-color: #1f2937;
+  color: #cbd5e1;
+}
+
+.timeline-step-node.active .timeline-node-dot {
+  background: #4f46e5;
+  border-color: #818cf8;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+  transform: scale(1.08);
+}
+
+.timeline-step-card {
+  flex: 1;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.04);
+  transition: transform 0.25s var(--ease-spring), border-color 0.25s ease;
+}
+
+[data-theme="dark"] .timeline-step-card {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+.timeline-step-node.active .timeline-step-card {
+  border-color: #c7d2fe;
+  transform: translateX(6px);
+}
+
+[data-theme="dark"] .timeline-step-node.active .timeline-step-card {
+  border-color: #4f46e5;
+}
+
+/* --------------------------------------------------------------------------
+   7. Spring Slide-Over Application Drawer
+   -------------------------------------------------------------------------- */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 99998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s var(--ease-smooth), visibility 0.3s ease;
+}
+
+.drawer-backdrop.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.slide-over-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 100%;
+  max-width: 580px;
+  height: 100vh;
+  background: #ffffff;
+  box-shadow: -10px 0 35px rgba(0, 0, 0, 0.2);
+  z-index: 99999;
+  transform: translateX(100%);
+  transition: transform 0.4s var(--ease-spring);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+[data-theme="dark"] .slide-over-drawer {
+  background: #111827;
+  border-left: 1px solid #1f2937;
+}
+
+.slide-over-drawer.active {
+  transform: translateX(0%);
+}
+
+.drawer-header {
+  padding: 24px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .drawer-header {
+  background: #111827;
+  border-bottom-color: #1f2937;
+}
+
+.drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 24px;
+}
+
+.drawer-footer {
+  padding: 20px 24px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+[data-theme="dark"] .drawer-footer {
+  background: #0f172a;
+  border-top-color: #1f2937;
+}
+
+/* Morphing Submit Button & Checkmark Animation */
+.submit-btn-morph {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.25s var(--ease-spring);
+}
+
+.submit-btn-morph.is-loading {
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.submit-btn-morph.is-success {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+}
+
+@keyframes checkmarkDraw {
+  0% {
+    stroke-dashoffset: 50;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.checkmark-svg {
+  stroke-dasharray: 50;
+  stroke-dashoffset: 50;
+  animation: checkmarkDraw 0.5s var(--ease-spring) forwards;
+}
+
+/* --------------------------------------------------------------------------
+   8. Culture / Testimonials Carousel
+   -------------------------------------------------------------------------- */
+.culture-carousel-container {
+  position: relative;
+  overflow: hidden;
+}
+
+.culture-carousel-track {
+  display: flex;
+  transition: transform 0.45s var(--ease-spring);
+  will-change: transform;
+}
+
+.culture-carousel-slide {
+  flex: 0 0 100%;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 768px) {
+  .culture-carousel-slide {
+    flex: 0 0 50%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .culture-carousel-slide {
+    flex: 0 0 33.333%;
+  }
+}
+
+/* Indicator Dots */
+.carousel-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  transition: all 0.3s var(--ease-spring);
+  cursor: pointer;
+}
+
+.carousel-dot.active {
+  width: 28px;
+  background: #4f46e5;
+}
+
+/* --------------------------------------------------------------------------
+   9. Respect Reduced-Motion Accessibility
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
