@@ -2287,18 +2287,75 @@ textarea {
   background: var(--saas-primary-hover) !important;
 }
 
+/* Object Tools (Add, History, View on site buttons) */
+.object-tools {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 12px !important;
+  list-style: none !important;
+  padding: 0 !important;
+  margin: 0 0 18px 0 !important;
+}
+
+.object-tools li {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.object-tools a {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 16px !important;
+  border-radius: var(--saas-radius-sm) !important;
+  font-size: 0.85rem !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  transition: all 0.15s ease !important;
+  background: var(--saas-primary) !important;
+  color: #ffffff !important;
+  border: 1px solid var(--saas-primary) !important;
+  box-shadow: 0 2px 6px var(--saas-primary-glow) !important;
+}
+
+.object-tools a:hover {
+  background: var(--saas-primary-hover) !important;
+  box-shadow: 0 4px 12px var(--saas-primary-glow) !important;
+  transform: translateY(-1px);
+}
+
+.object-tools a.viewsitelink {
+  background: var(--saas-bg-subtle) !important;
+  color: var(--saas-text-title) !important;
+  border-color: var(--saas-border) !important;
+  box-shadow: var(--saas-shadow-sm) !important;
+}
+
+.object-tools a.viewsitelink:hover {
+  background: var(--saas-surface-hover) !important;
+  border-color: var(--saas-border-strong) !important;
+}
+
 /* --------------------------------------------------------------------------
-   13. Change List Table, Search Bar, and Filters Sidebar
+   13. Change List Table, Search Bar, and Full-Width Workspace (Filter Panel Removed)
    -------------------------------------------------------------------------- */
 #changelist {
-  display: flex !important;
-  flex-direction: row-reverse !important;
-  gap: 24px !important;
-  align-items: flex-start !important;
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  gap: 0 !important;
+}
+
+.changelist-form-container {
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
 #changelist-form {
-  flex: 1 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  flex: none !important;
   min-width: 0 !important;
   background: var(--saas-surface-card) !important;
   border: 1px solid var(--saas-border) !important;
@@ -2307,44 +2364,28 @@ textarea {
   box-shadow: var(--saas-shadow-sm) !important;
 }
 
-#changelist-filter {
-  width: 250px !important;
-  background: var(--saas-surface-card) !important;
-  border: 1px solid var(--saas-border) !important;
-  border-radius: var(--saas-radius-lg) !important;
-  padding: 16px !important;
-  box-shadow: var(--saas-shadow-sm) !important;
+#changelist.filtered #changelist-form,
+#changelist.filtered .changelist-form-container {
+  margin-right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
 }
 
-#changelist-filter h2 {
-  font-size: 0.95rem !important;
-  font-weight: 800 !important;
-  margin: 0 0 12px 0 !important;
-  padding-bottom: 8px !important;
-  border-bottom: 1px solid var(--saas-border) !important;
-}
-
-#changelist-filter h3 {
-  font-size: 0.8rem !important;
-  font-weight: 700 !important;
-  margin: 14px 0 6px 0 !important;
-  color: var(--saas-text-muted) !important;
-}
-
-#changelist-filter ul {
-  list-style: none !important;
+/* Completely remove and hide the filter panel across all views */
+#changelist-filter,
+#changelist-filter-toggle,
+.filter-toggle,
+[aria-labelledby="changelist-filter-header"] {
+  display: none !important;
+  visibility: hidden !important;
+  width: 0 !important;
+  height: 0 !important;
   padding: 0 !important;
   margin: 0 !important;
-}
-
-#changelist-filter li {
-  padding: 4px 0 !important;
-  font-size: 0.82rem !important;
-}
-
-#changelist-filter li.selected a {
-  color: var(--saas-primary) !important;
-  font-weight: 700 !important;
+  border: none !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  left: -9999px !important;
 }
 
 /* Search Bar on Change List */
@@ -2767,11 +2808,12 @@ textarea {
   }
 
   #changelist {
-    flex-direction: column !important;
+    width: 100% !important;
+    display: block !important;
   }
 
   #changelist-filter {
-    width: 100% !important;
+    display: none !important;
   }
 }
 

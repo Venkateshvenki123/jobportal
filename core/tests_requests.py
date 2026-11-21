@@ -113,3 +113,18 @@ class CourseInternshipRequestTests(TestCase):
         self.assertContains(response, "Free Course &amp; Internship Requests")
         self.assertContains(response, "Advanced Microservices Architecture")
         self.assertContains(response, "Sarah Chen")
+
+    def test_admin_changelist_filter_panel_removed(self):
+        """Verify that the clunky admin filter panel is completely removed from change list views."""
+        self.client.force_login(self.admin_user)
+        changelist_urls = [
+            reverse("admin:core_courseinternshiprequest_changelist"),
+            reverse("admin:courses_course_changelist"),
+            reverse("admin:jobs_job_changelist"),
+        ]
+        for url in changelist_urls:
+            response = self.client.get(url, HTTP_HOST="localhost")
+            self.assertEqual(response.status_code, 200)
+            self.assertNotContains(response, 'id="changelist-filter"')
+            self.assertNotContains(response, 'changelist-filter-header')
+            self.assertContains(response, 'id="changelist"')
