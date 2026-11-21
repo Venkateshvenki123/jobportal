@@ -555,7 +555,119 @@
     </div>
 
     <!-- ==================================================================
-         5. LATEST COURSE UPLOADS TABLE
+         5. USER OPPORTUNITY REQUESTS (FREE COURSES & INTERNSHIPS)
+         ================================================================== -->
+    <div class="saas-card-section" id="user-requests-section">
+        <div class="section-header-row">
+            <div>
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                    <h3 class="section-title">✨ Free Course &amp; Internship Requests</h3>
+                    <span class="saas-pill pill-indigo" style="font-size: 0.72rem; padding: 2px 8px;">
+                        {{ stats.pending_requests_count }} Pending Review
+                    </span>
+                    {% if stats.published_requests_count %}
+                    <span class="saas-pill pill-emerald" style="font-size: 0.72rem; padding: 2px 8px;">
+                        {{ stats.published_requests_count }} Sourced &amp; Published
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="section-subtitle">Real-time visitor submissions for technical courses, non-technical tracks, and internship programs</p>
+            </div>
+            <div class="section-actions-row">
+                <a href="/request/" target="_blank" class="saas-btn-sm-primary" style="background: #4f46e5; text-decoration: none;">
+                    + Open Request Form ↗
+                </a>
+                <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="saas-link-btn">
+                    <span>Manage All ({{ stats.requests_count }})</span> <span>→</span>
+                </a>
+            </div>
+        </div>
+
+        {% if stats.latest_requests %}
+        <div class="saas-table-responsive">
+            <table class="saas-table">
+                <thead>
+                    <tr>
+                        <th class="text-left">Requested Opportunity &amp; Track</th>
+                        <th class="text-left">Requester Details</th>
+                        <th class="text-left">Domain / Tech</th>
+                        <th class="text-center">Mode</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-right">1-Click Opportunity Publisher</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in stats.latest_requests %}
+                    <tr>
+                        <td>
+                            <div>
+                                <strong style="color: var(--saas-text-title); font-size: 0.88rem;">{{ req.title }}</strong>
+                                <div style="font-size: 0.75rem; color: var(--saas-text-muted);">
+                                    {% if req.request_type == 'Course' %}🎓 Free Course{% else %}💼 Internship{% endif %}
+                                    {% if req.program_type %} &bull; {{ req.program_type }}{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div>
+                                <span style="font-weight: 700; color: var(--saas-text-title);">{{ req.full_name }}</span>
+                                <div style="font-size: 0.75rem; color: var(--saas-text-muted);">
+                                    ✉️ {{ req.email }} {% if req.phone %}&bull; 📞 {{ req.phone }}{% endif %}
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="saas-badge" style="background: rgba(99, 102, 241, 0.1); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.2);">
+                                {{ req.technology_domain }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span style="font-size: 0.78rem; font-weight: 600; color: var(--saas-text-body);">
+                                {{ req.learning_mode }}
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            <span class="saas-pill {% if req.status == 'Approved' %}pill-blue{% elif req.status == 'Published' %}pill-emerald{% elif req.status == 'Rejected' %}pill-rose{% else %}pill-amber{% endif %}">
+                                {{ req.status }}
+                            </span>
+                        </td>
+                        <td class="text-right">
+                            <div class="table-actions-inline" style="justify-content: flex-end; gap: 8px;">
+                                {% if req.request_type == 'Course' %}
+                                <a href="{% url 'admin:courses_course_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="saas-edit-btn" style="background: #4f46e5; color: #fff; font-weight: 700; text-decoration: none;">
+                                    🚀 + Create Course
+                                </a>
+                                {% else %}
+                                <a href="{% url 'admin:internships_internship_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="saas-edit-btn" style="background: #059669; color: #fff; font-weight: 700; text-decoration: none;">
+                                    💼 + Create Internship
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'admin:core_courseinternshiprequest_change' req.pk %}" class="saas-edit-btn" style="text-decoration: none;">
+                                    Review &bull; Notes
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 36px 20px; background: var(--saas-bg-subtle); border-radius: var(--saas-radius); border: 1px dashed var(--saas-border);">
+            <div style="font-size: 28px; margin-bottom: 6px;">✨</div>
+            <h4 style="font-size: 0.95rem; font-weight: 800; color: var(--saas-text-title); margin: 0 0 4px 0;">No User Opportunity Requests Yet</h4>
+            <p style="font-size: 0.8rem; color: var(--saas-text-muted); max-width: 440px; margin: 0 auto 14px auto;">
+                When website visitors submit requests for free courses or internships, they will appear here with 1-click publishing actions.
+            </p>
+            <a href="/request/" target="_blank" class="saas-btn-sm-primary" style="display: inline-flex; text-decoration: none;">
+                Open Public Request Page ↗
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ==================================================================
+         6. LATEST COURSE UPLOADS TABLE
          ================================================================== -->
     <div class="saas-card-section">
         <div class="section-header-row">

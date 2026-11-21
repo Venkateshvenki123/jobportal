@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block meta_title %}Request a Free Course or Internship | CareerPortal{% endblock %}
+{% block meta_description %}Request free technical courses, non-technical learning tracks, or entry-level internship opportunities with certificates.{% endblock %}
+
+{% block content %}
+<div class="relative overflow-hidden bg-slate-50/60 dark:bg-neutral-950 py-12 md:py-20">
+    <!-- Ambient background gradient mesh -->
+    <div class="pointer-events-none absolute -top-40 right-0 h-96 w-96 rounded-full bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-transparent blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 -left-40 h-96 w-96 rounded-full bg-gradient-to-tr from-cyan-500/10 via-emerald-500/10 to-transparent blur-3xl"></div>
+
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+        <!-- ==================================================================
+             1. HERO HEADER
+             ================================================================== -->
+        <div class="mx-auto max-w-3xl text-center">
+            <span class="inline-flex items-center gap-1.5 rounded-full border border-indigo-200/60 bg-indigo-50/80 px-3.5 py-1 text-xs font-bold text-indigo-700 shadow-sm dark:border-indigo-900/60 dark:bg-indigo-950/60 dark:text-indigo-300">
+                <span class="h-2 w-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                COMMUNITY EDUCATION &amp; TALENT SOURCING
+            </span>
+            <h1 class="mt-4 text-3xl font-black tracking-tight text-slate-900 sm:text-5xl dark:text-white">
+                Request a Free <span class="bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-500 bg-clip-text text-transparent">Course or Internship</span>
+            </h1>
+            <p class="mt-4 text-base leading-relaxed text-slate-600 dark:text-neutral-400 sm:text-lg">
+                Can't find the exact curriculum, technology certification, or entry-level internship you need? Submit your request below, and our educational partner network will source, verify, and publish it 100% free on CareerPortal.
+            </p>
+        </div>
+
+        <!-- ==================================================================
+             2. SUCCESS NOTIFICATION BANNER
+             ================================================================== -->
+        {% if submitted %}
+        <div class="mx-auto mt-8 max-w-2xl rounded-2xl border border-emerald-200 bg-emerald-50/90 p-6 text-center shadow-lg dark:border-emerald-900/60 dark:bg-emerald-950/60">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl text-emerald-600 dark:bg-emerald-900/80 dark:text-emerald-300">
+                ✓
+            </div>
+            <h3 class="mt-3 text-lg font-black text-emerald-900 dark:text-emerald-100">
+                Request Submitted Successfully!
+            </h3>
+            <p class="mt-2 text-sm text-emerald-800 dark:text-emerald-200 leading-relaxed font-medium">
+                Your request has been submitted successfully. Our team will review your request and try to make it available on our website.
+            </p>
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <a href="/courses/" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-emerald-700 transition">
+                    Browse Current Courses &rarr;
+                </a>
+                <a href="/internships/" class="rounded-xl border border-emerald-300 bg-white px-4 py-2 text-xs font-bold text-emerald-800 hover:bg-emerald-50 transition dark:border-emerald-800 dark:bg-neutral-900 dark:text-emerald-200">
+                    Explore Internships &rarr;
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ==================================================================
+             3. MAIN GRID: PROGRAM CATEGORIES & SUBMISSION FORM
+             ================================================================== -->
+        <div class="mt-14 grid grid-cols-1 gap-12 lg:grid-cols-12 items-start">
+            <!-- Left Column: What Can You Request? (4 Cols) -->
+            <div class="lg:col-span-5 space-y-6">
+                <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+                    <h2 class="text-xl font-black text-slate-900 dark:text-white">What You Can Request</h2>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Select any domain or format from our verified catalogue pathways:</p>
+
+                    <div class="mt-6 space-y-3">
+                        {% for cat in categories_list %}
+                        <div class="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50/60 p-3.5 transition hover:bg-slate-100/80 hover:border-indigo-200 dark:border-neutral-800 dark:bg-neutral-950/60 dark:hover:border-indigo-900/60">
+                            <span class="text-2xl flex-shrink-0" aria-hidden="true">{{ cat.icon }}</span>
+                            <div>
+                                <h4 class="text-sm font-extrabold text-slate-900 dark:text-neutral-100">{{ cat.title }}</h4>
+                                <p class="text-xs text-slate-500 dark:text-neutral-400 mt-0.5 leading-relaxed">{{ cat.desc }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Sourcing Guarantee Card -->
+                <div class="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50/80 via-white to-purple-50/60 p-6 shadow-sm dark:border-indigo-900/40 dark:bg-neutral-900 dark:from-neutral-900 dark:to-neutral-950">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">🛡️</span>
+                        <div>
+                            <h4 class="text-sm font-black text-slate-900 dark:text-white">100% Free &amp; Verified</h4>
+                            <p class="text-xs text-slate-600 dark:text-neutral-400">All accepted courses and internships are provided at zero cost to students and job seekers.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Request Submission Form (7 Cols) -->
+            <div class="lg:col-span-7">
+                <div class="rounded-3xl border border-slate-200/80 bg-white p-6 sm:p-10 shadow-lg shadow-slate-100/80 dark:border-neutral-800 dark:bg-neutral-900 dark:shadow-none">
+                    <div class="border-b border-slate-100 pb-5 dark:border-neutral-800">
+                        <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Submission Form</span>
+                        <h2 class="text-2xl font-black text-slate-900 dark:text-white mt-1">Opportunity Request Form</h2>
+                        <p class="text-xs text-slate-500 dark:text-neutral-400 mt-1">Please provide accurate details so our team can source the highest-quality resource for you.</p>
+                    </div>
+
+                    <form method="post" action="{% url 'core:request_opportunity' %}" class="mt-8 space-y-6" id="opportunity-request-form">
+                        {% csrf_token %}
+                        {{ form.website }} <!-- Honeypot -->
+
+                        {% if form.errors %}
+                        <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-semibold text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+                            Please check the form fields below and ensure all required information is provided.
+                        </div>
+                        {% endif %}
+
+                        <!-- Full Name & Email -->
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="{{ form.full_name.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Full Name <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}
+                                <p class="mt-1 text-xs text-red-500">{{ form.full_name.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <label for="{{ form.email.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Email Address <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                <p class="mt-1 text-xs text-red-500">{{ form.email.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Phone & Request Type -->
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="{{ form.phone.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Phone Number <span class="text-slate-400 font-normal lowercase">(optional)</span>
+                                </label>
+                                {{ form.phone }}
+                            </div>
+                            <div>
+                                <label for="{{ form.request_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Request Type <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.request_type }}
+                            </div>
+                        </div>
+
+                        <!-- Program Category / Sub-Type -->
+                        <div>
+                            <label for="{{ form.program_type.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                Program Track / Category <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.program_type }}
+                        </div>
+
+                        <!-- Course or Internship Name -->
+                        <div>
+                            <label for="{{ form.title.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                Course or Internship Title <span class="text-red-500">*</span>
+                            </label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <p class="mt-1 text-xs text-red-500">{{ form.title.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-1 text-[11px] text-slate-400">e.g., Python Microservices &amp; FastAPI, AWS Cloud Practitioner, QA Automation Lead, or Data Science Internship</p>
+                        </div>
+
+                        <!-- Technology Domain & Preferred Learning Mode -->
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="{{ form.technology_domain.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Technology or Domain <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.technology_domain }}
+                                {% if form.technology_domain.errors %}
+                                <p class="mt-1 text-xs text-red-500">{{ form.technology_domain.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <label for="{{ form.learning_mode.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                    Preferred Mode <span class="text-red-500">*</span>
+                                </label>
+                                {{ form.learning_mode }}
+                            </div>
+                        </div>
+
+                        <!-- Additional Requirements -->
+                        <div>
+                            <label for="{{ form.additional_requirements.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-neutral-300 mb-1.5">
+                                Additional Requirements &amp; Notes
+                            </label>
+                            {{ form.additional_requirements }}
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div>
+                            <button type="submit" class="w-full rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-purple-600 px-8 py-4 text-sm font-extrabold text-white shadow-xl shadow-indigo-600/30 transition-all duration-300 hover:scale-[1.01] hover:shadow-indigo-600/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">
+                                🚀 Submit Opportunity Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================================================================
+             4. HOW THE REQUEST WORKFLOW WORKS
+             ================================================================== -->
+        <div class="mt-20 rounded-3xl border border-slate-200/80 bg-white p-8 sm:p-12 shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
+            <div class="text-center max-w-2xl mx-auto">
+                <span class="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Transparent Pipeline</span>
+                <h3 class="mt-2 text-2xl font-black text-slate-900 dark:text-white">How Your Request Becomes Reality</h3>
+                <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">From submission to publication on the live portal.</p>
+            </div>
+
+            <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-100 font-extrabold text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">1</span>
+                    <h4 class="mt-3 text-sm font-black text-slate-900 dark:text-white">Submit Request</h4>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">You describe the curriculum, certification, or internship you need.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-purple-100 font-extrabold text-purple-700 dark:bg-purple-900/60 dark:text-purple-300">2</span>
+                    <h4 class="mt-3 text-sm font-black text-slate-900 dark:text-white">Admin Evaluation</h4>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Our editorial team validates learning quality and industry relevance.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-100 font-extrabold text-cyan-700 dark:bg-cyan-900/60 dark:text-cyan-300">3</span>
+                    <h4 class="mt-3 text-sm font-black text-slate-900 dark:text-white">Opportunity Created</h4>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">The course or internship is generated with verified links and syllabus.</p>
+                </div>
+                <div class="rounded-2xl border border-slate-100 bg-slate-50/70 p-5 dark:border-neutral-800 dark:bg-neutral-950/60">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-100 font-extrabold text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300">4</span>
+                    <h4 class="mt-3 text-sm font-black text-slate-900 dark:text-white">Live Publication</h4>
+                    <p class="mt-1 text-xs text-slate-500 dark:text-neutral-400">Published to the public website, accessible 100% free for everyone.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -52,3 +52,108 @@ class NewsletterSubscriber(TimeStampedModel):
 
     def __str__(self):
         return self.email
+
+
+class CourseInternshipRequest(TimeStampedModel):
+    """
+    Stores visitor requests for free courses, training tracks, and internship opportunities.
+    Managed by administrators to approve, reject, or convert directly into published courses/internships.
+    """
+
+    class RequestType(models.TextChoices):
+        COURSE = "Course", "Free Course"
+        INTERNSHIP = "Internship", "Internship Opportunity"
+
+    class ProgramType(models.TextChoices):
+        FREE_ONLINE_COURSE = "Free Online Course", "Free Online Course"
+        TECHNICAL_COURSE = "Technical Course", "Technical Course"
+        NON_TECHNICAL_COURSE = "Non-Technical Course", "Non-Technical Course"
+        INTERNSHIP_OPPORTUNITY = "Internship Opportunity", "Internship Opportunity"
+        INTERNSHIP_WITH_CERTIFICATE = "Internship with Certificate", "Internship Program with Certificate"
+        JOB_ORIENTED_TRAINING = "Job-Oriented Training", "Job-Oriented Training"
+        SKILL_DEVELOPMENT = "Skill Development Program", "Skill Development Program"
+        INDUSTRY_BASED_TRAINING = "Industry-Based Training", "Industry-Based Training"
+
+    class LearningMode(models.TextChoices):
+        ONLINE = "Online", "Online"
+        OFFLINE = "Offline", "Offline / Hybrid"
+
+    class Status(models.TextChoices):
+        PENDING = "Pending", "Pending Review"
+        APPROVED = "Approved", "Approved"
+        REJECTED = "Rejected", "Rejected"
+        PUBLISHED = "Published", "Published to Website"
+
+    full_name = models.CharField(max_length=150, verbose_name="Full Name")
+    email = models.EmailField(verbose_name="Email Address")
+    phone = models.CharField(
+        max_length=30,
+        blank=True,
+        verbose_name="Phone Number",
+        help_text="Optional contact number",
+    )
+    request_type = models.CharField(
+        max_length=20,
+        choices=RequestType.choices,
+        default=RequestType.COURSE,
+        verbose_name="Request Type",
+    )
+    program_type = models.CharField(
+        max_length=80,
+        choices=ProgramType.choices,
+        default=ProgramType.FREE_ONLINE_COURSE,
+        verbose_name="Category / Program Type",
+        blank=True,
+    )
+    title = models.CharField(max_length=255, verbose_name="Course or Internship Name")
+    technology_domain = models.CharField(
+        max_length=100,
+        verbose_name="Technology or Domain",
+        help_text="e.g. Python, Java, Testing, Data Analytics, Cybersecurity, DevOps, AI/ML",
+    )
+    learning_mode = models.CharField(
+        max_length=20,
+        choices=LearningMode.choices,
+        default=LearningMode.ONLINE,
+        verbose_name="Preferred Learning Mode",
+    )
+    additional_requirements = models.TextField(
+        blank=True,
+        verbose_name="Additional Requirements",
+        help_text="Specific topics, certification needs, or schedule preferences",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=Status.choices,
+        default=Status.PENDING,
+        verbose_name="Status",
+    )
+    admin_notes = models.TextField(
+        blank=True,
+        verbose_name="Admin Notes",
+        help_text="Internal notes or action plans for sourcing this opportunity",
+    )
+    published_course = models.ForeignKey(
+        "courses.Course",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="origin_requests",
+        verbose_name="Linked Published Course",
+    )
+    published_internship = models.ForeignKey(
+        "internships.Internship",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="origin_requests",
+        verbose_name="Linked Published Internship",
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Course & Internship Request"
+        verbose_name_plural = "Course & Internship Requests"
+
+    def __str__(self):
+        return f"[{self.get_request_type_display()}] {self.title} - {self.full_name} ({self.status})"

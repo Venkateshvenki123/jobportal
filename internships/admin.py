@@ -105,6 +105,43 @@ class InternshipAdmin(admin.ModelAdmin):
     )
     actions = ("mark_as_published", "mark_as_draft", "mark_as_expired")
 
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        req_id = request.GET.get("req_id")
+        if req_id:
+            try:
+                from core.models import CourseInternshipRequest
+                req_obj = CourseInternshipRequest.objects.get(pk=req_id)
+                initial.setdefault("title", req_obj.title)
+                initial.setdefault("skills", req_obj.technology_domain)
+                initial.setdefault("status", Internship.Status.PUBLISHED)
+                if req_obj.learning_mode == CourseInternshipRequest.LearningMode.ONLINE:
+                    initial.setdefault("work_mode", Internship.WorkMode.REMOTE)
+                if req_obj.additional_requirements:
+                    initial.setdefault(
+                        "description",
+                        f"Requested Internship program for {req_obj.full_name}:\n{req_obj.additional_requirements}",
+                    )
+            except Exception:
+                pass
+        title = request.GET.get("title")
+        if title:
+            initial.setdefault("title", title)
+        return initial
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        req_id = request.GET.get("req_id")
+        if req_id and not change:
+            try:
+                from core.models import CourseInternshipRequest
+                CourseInternshipRequest.objects.filter(pk=req_id).update(
+                    status=CourseInternshipRequest.Status.PUBLISHED,
+                    published_internship=obj,
+                )
+            except Exception:
+                pass
+
     @admin.display(description="Company", ordering="company__name")
     def company_badge(self, obj):
         logo_html = ""

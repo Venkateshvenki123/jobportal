@@ -95,9 +95,42 @@ class CourseAdmin(admin.ModelAdmin):
     )
     actions = ("mark_as_published", "mark_as_draft", "mark_as_archived")
 
+    def get_changeform_initial_data(self, request):
+        initial = super().get_changeform_initial_data(request)
+        req_id = request.GET.get("req_id")
+        if req_id:
+            try:
+                from core.models import CourseInternshipRequest
+                req_obj = CourseInternshipRequest.objects.get(pk=req_id)
+                initial.setdefault("title", req_obj.title)
+                initial.setdefault("skills_covered", req_obj.technology_domain)
+                initial.setdefault("pricing_type", Course.PricingType.FREE)
+                initial.setdefault("status", Course.Status.PUBLISHED)
+                if req_obj.additional_requirements:
+                    initial.setdefault(
+                        "description",
+                        f"Community requested curriculum for {req_obj.full_name}:\n{req_obj.additional_requirements}",
+                    )
+            except Exception:
+                pass
+        title = request.GET.get("title")
+        if title:
+            initial.setdefault("title", title)
+        return initial
+
     def save_model(self, request, obj, form, change):
         try:
             super().save_model(request, obj, form, change)
+            req_id = request.GET.get("req_id")
+            if req_id and not change:
+                try:
+                    from core.models import CourseInternshipRequest
+                    CourseInternshipRequest.objects.filter(pk=req_id).update(
+                        status=CourseInternshipRequest.Status.PUBLISHED,
+                        published_course=obj,
+                    )
+                except Exception:
+                    pass
         except Exception as exc:
             logger.exception("Failed to save Course (%s) in Admin: %s", obj, exc)
             raise

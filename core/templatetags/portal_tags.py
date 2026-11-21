@@ -67,6 +67,11 @@ def get_admin_dashboard_stats():
         "total_views": 0,
         "interviews_today": 4,
         "time_to_hire": "18 Days",
+        "requests_count": 0,
+        "pending_requests_count": 0,
+        "approved_requests_count": 0,
+        "published_requests_count": 0,
+        "latest_requests": [],
         "latest_jobs": [],
         "latest_courses": [],
         "pipeline_candidates": [],
@@ -119,6 +124,16 @@ def get_admin_dashboard_stats():
         stats["latest_courses"] = list(
             Course.objects.select_related("category")
             .order_by("-created_at")[:6]
+        )
+
+        # Opportunity Requests (Free Courses & Internships)
+        from core.models import CourseInternshipRequest
+        stats["requests_count"] = CourseInternshipRequest.objects.count()
+        stats["pending_requests_count"] = CourseInternshipRequest.objects.filter(status=CourseInternshipRequest.Status.PENDING).count()
+        stats["approved_requests_count"] = CourseInternshipRequest.objects.filter(status=CourseInternshipRequest.Status.APPROVED).count()
+        stats["published_requests_count"] = CourseInternshipRequest.objects.filter(status=CourseInternshipRequest.Status.PUBLISHED).count()
+        stats["latest_requests"] = list(
+            CourseInternshipRequest.objects.order_by("-created_at")[:6]
         )
 
         # Dynamic Candidate Pipeline for Recruitment Kanban & Table

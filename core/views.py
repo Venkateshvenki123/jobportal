@@ -328,3 +328,55 @@ def admin_logout_view(request):
 
     return redirect(f"{reverse('admin:login')}?logged_out=1")
 
+
+def request_opportunity_view(request):
+    """
+    Renders the dedicated "Request a Free Course or Internship" page and processes
+    user submissions for free technical courses, non-technical tracks, and internship programs.
+    """
+    from django.urls import reverse
+    from core.forms import CourseInternshipRequestForm
+
+    initial_data = {}
+    req_type = request.GET.get("type", "").strip().capitalize()
+    if req_type in ["Course", "Internship"]:
+        initial_data["request_type"] = req_type
+
+    if request.method == "POST":
+        form = CourseInternshipRequestForm(request.POST)
+        if form.is_valid():
+            req_obj = form.save()
+            messages.success(
+                request,
+                "Your request has been submitted successfully. Our team will review your request and try to make it available on our website.",
+            )
+            return redirect(f"{reverse('core:request_opportunity')}?submitted=1")
+        else:
+            messages.error(
+                request,
+                "Please correct the errors in the form before submitting.",
+            )
+    else:
+        form = CourseInternshipRequestForm(initial=initial_data)
+
+    categories_list = [
+        {"title": "Free Online Courses", "desc": "100% free curriculum with high-quality hands-on projects and tutorials.", "icon": "🎓"},
+        {"title": "Technical Courses", "desc": "Python, Java, Cloud, DevOps, AI/ML, Full-Stack, and System Architecture.", "icon": "💻"},
+        {"title": "Non-Technical Courses", "desc": "Product Management, Agile, UI/UX Design, and Technical Leadership.", "icon": "🧭"},
+        {"title": "Internship Opportunities", "desc": "Entry-level & student internships at verified technology employers.", "icon": "💼"},
+        {"title": "Internship Programs with Certificates", "desc": "Structured programs featuring verified certificates of completion.", "icon": "📜"},
+        {"title": "Job-Oriented Training", "desc": "Practical interview preparation and production-grade project portfolios.", "icon": "🚀"},
+        {"title": "Skill Development Programs", "desc": "Intensive skill-building pathways to bridge academic knowledge and industry needs.", "icon": "⚡"},
+        {"title": "Industry-Based Training", "desc": "Real-world engineering challenges guided by seasoned industry practitioners.", "icon": "🏭"},
+    ]
+
+    return render(
+        request,
+        "pages/request_opportunity.html",
+        {
+            "form": form,
+            "categories_list": categories_list,
+            "submitted": request.GET.get("submitted") == "1",
+        },
+    )
+
