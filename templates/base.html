@@ -115,12 +115,38 @@
     {% block extra_head %}{% endblock %}
 </head>
 <body class="flex min-h-screen flex-col font-sans selection:bg-indigo-500 selection:text-white">
+    <!-- Top Razor-Thin Scroll Progress Bar -->
+    <div id="top-scroll-progress-bar" class="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
+
     {% include "components/_messages.html" %}
     {% include "components/_navbar.html" %}
     <main class="flex-grow">
         {% block content %}{% endblock %}
     </main>
     {% include "components/_footer.html" %}
+
+    <!-- Floating Back to Roles Pill -->
+    <button type="button" id="back-to-roles-pill" class="back-to-roles-pill" aria-label="Back to open roles" title="Back to open roles">
+        <span>↑</span> <span>Roles</span>
+    </button>
+
+    <!-- Saved Roles Slide-Over Drawer -->
+    <div id="saved-roles-drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+    <aside id="saved-roles-drawer" class="slide-drawer" role="dialog" aria-labelledby="saved-roles-title" aria-modal="true" aria-hidden="true">
+        <div class="drawer-header">
+            <div class="flex items-center gap-2">
+                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-600">🔖</span>
+                <h3 id="saved-roles-title" class="text-base font-extrabold text-slate-900">Saved Job Roles</h3>
+            </div>
+            <button type="button" id="saved-roles-drawer-close" class="drawer-close-btn" aria-label="Close saved roles drawer">✕</button>
+        </div>
+        <div class="drawer-body" id="saved-roles-list">
+            <p class="text-center text-sm text-slate-400 py-12">No saved roles yet. Click the bookmark icon on any job card to save it for later.</p>
+        </div>
+        <div class="drawer-footer">
+            <button type="button" id="clear-all-saved-btn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Clear All</button>
+        </div>
+    </aside>
 
     <!-- Public Interactive 60fps Controller -->
     <script src="{% static 'js/public_portal.js' %}"></script>

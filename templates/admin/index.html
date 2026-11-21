@@ -167,6 +167,13 @@
                 <p class="section-subtitle">Real-time candidate progression through screening, technical review, and offers</p>
             </div>
             <div class="section-actions-row">
+                <!-- Date Range Selector Pills -->
+                <div class="saas-date-pill-group" id="admin-date-range-pills">
+                    <button type="button" class="saas-date-pill" data-range="7d">Last 7 Days</button>
+                    <button type="button" class="saas-date-pill active" data-range="30d">30 Days</button>
+                    <button type="button" class="saas-date-pill" data-range="quarter">Quarter</button>
+                </div>
+
                 <!-- View Switcher Tabs -->
                 <div class="saas-view-switcher">
                     <button type="button" class="saas-view-tab active" data-view="kanban">
@@ -339,6 +346,9 @@
             <table class="saas-table">
                 <thead>
                     <tr>
+                        <th style="width: 40px; text-align: center;">
+                            <input type="checkbox" id="select-all-cands" class="saas-checkbox" title="Select all candidates">
+                        </th>
                         <th class="text-left">Candidate Name &amp; Email</th>
                         <th class="text-left">Target Role</th>
                         <th class="text-center">Pipeline Stage</th>
@@ -351,6 +361,9 @@
                 <tbody>
                     {% for cand in stats.pipeline_candidates %}
                     <tr class="table-cand-row" style="cursor: pointer;" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}" data-stage="{{ cand.stage }}">
+                        <td style="width: 40px; text-align: center;" onclick="event.stopPropagation()">
+                            <input type="checkbox" class="cand-row-checkbox saas-checkbox" data-id="{{ cand.id }}" data-name="{{ cand.name }}" data-stage="{{ cand.stage }}">
+                        </td>
                         <td>
                             <div>
                                 <strong class="table-cand-name" style="color: var(--saas-text-title);">{{ cand.name }}</strong>
@@ -389,7 +402,125 @@
     </div>
 
     <!-- ==================================================================
-         4. INTERACTIVE ANALYTICS CHARTS (CHART.JS)
+         4. BALANCED 2-COLUMN GRID: RECRUITMENT FUNNEL & INTERVIEW CALENDAR
+         ================================================================== -->
+    <div class="saas-analytics-grid-balanced" id="funnel-calendar-section">
+        <!-- Card A: Animated Hiring Funnel Chart -->
+        <div class="saas-balanced-card">
+            <div>
+                <div class="section-header-row" style="margin-bottom: 12px;">
+                    <div>
+                        <h3 class="section-title">📊 Recruitment Conversion Funnel</h3>
+                        <p class="section-subtitle">Real-time candidate conversion velocity and stage drop-off analysis</p>
+                    </div>
+                    <span class="saas-pill pill-indigo" style="font-size: 0.72rem; padding: 3px 8px;">
+                        <span class="dot-indicator dot-indigo"></span>
+                        <span>Full Cycle</span>
+                    </span>
+                </div>
+
+                <div class="funnel-container" id="hiring-funnel-container" data-funnel='{{ stats.funnel_json }}'>
+                    {% for stage in stats.funnel_stages %}
+                    <div class="funnel-stage-row" data-stage="{{ stage.stage|lower }}">
+                        <div class="funnel-stage-meta">
+                            <span class="funnel-stage-label">
+                                <span class="dot-indicator" style="background-color: {{ stage.color }};"></span>
+                                <span>{{ stage.stage }}</span>
+                            </span>
+                            <div class="funnel-stage-counts">
+                                <span class="funnel-count-num tabular-nums">{{ stage.count }}</span>
+                                <span class="funnel-pct-tag">({{ stage.pct }}%)</span>
+                                {% if stage.drop %}
+                                <span class="funnel-drop-tag">{{ stage.drop }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="funnel-bar-track" title="{{ stage.stage }}: {{ stage.count }} candidates">
+                            <div class="funnel-bar-fill" style="width: {{ stage.pct }}%; background-color: {{ stage.color }};"></div>
+                            <div class="funnel-tooltip">{{ stage.stage }}: {{ stage.count }} candidates &bull; Avg {{ stage.avg_days }} in stage</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--saas-border); display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; color: var(--saas-text-muted);">
+                <span>Overall Application-to-Hire Conversion: <strong style="color: #10b981;">5.2%</strong></span>
+                <span>Avg. Cycle Time: <strong style="color: var(--saas-text-title);">18.2 Days</strong></span>
+            </div>
+        </div>
+
+        <!-- Card B: Strict Time-Slot Interview Calendar Grid -->
+        <div class="saas-balanced-card">
+            <div>
+                <div class="section-header-row" style="margin-bottom: 12px;">
+                    <div>
+                        <h3 class="section-title">📅 Today's Interview Schedule</h3>
+                        <p class="section-subtitle">Synchronized evaluation slots with technical hiring leads</p>
+                    </div>
+                    <span class="saas-pill pill-emerald" style="font-size: 0.72rem; padding: 3px 8px;">
+                        <span class="dot-indicator dot-emerald"></span>
+                        <span>4 Scheduled Today</span>
+                    </span>
+                </div>
+
+                <div class="calendar-schedule-grid" id="interview-calendar-grid">
+                    {% for intv in stats.interviews_calendar %}
+                    <div class="calendar-time-row">
+                        <span class="calendar-time-label tabular-nums">{{ intv.time_slot }}</span>
+                        <div class="calendar-event-block" onclick="toggleCalendarPopover(this, event)">
+                            <div class="event-details">
+                                <div class="event-candidate-title">
+                                    <span>{{ intv.candidate_name }}</span>
+                                    <span class="saas-pill {{ intv.stage_pill }}" style="font-size: 0.68rem; padding: 1px 6px;">{{ intv.stage }}</span>
+                                </div>
+                                <div class="event-role-subtitle">{{ intv.role }} &bull; {{ intv.duration }}</div>
+                            </div>
+                            <div class="event-interviewer-stack">
+                                {% for inv in intv.interviewers %}
+                                <div class="event-avatar-circle" style="background-color: {{ inv.color }};" title="{{ inv.name }}">{{ inv.initials }}</div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Popover Quick Preview -->
+                            <div class="calendar-popover" onclick="event.stopPropagation()">
+                                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 6px;">
+                                    <div>
+                                        <div style="font-weight: 800; font-size: 0.88rem; color: var(--saas-text-title);">{{ intv.candidate_name }}</div>
+                                        <div style="font-size: 0.74rem; color: var(--saas-text-muted);">{{ intv.role }}</div>
+                                    </div>
+                                    <span class="saas-pill {{ intv.stage_pill }}" style="font-size: 0.65rem;">{{ intv.stage }}</span>
+                                </div>
+                                <div style="font-size: 0.73rem; margin: 8px 0; background: var(--saas-bg-subtle); padding: 8px 10px; border-radius: 6px; line-height: 1.4;">
+                                    <strong>Evaluation Target:</strong> {{ intv.notes }}
+                                </div>
+                                <div style="font-size: 0.72rem; color: var(--saas-text-muted); margin-bottom: 12px;">
+                                    📍 <span>{{ intv.room }}</span>
+                                </div>
+                                <div style="display: flex; gap: 8px;">
+                                    <a href="{{ intv.meet_link }}" target="_blank" rel="noopener noreferrer" class="saas-btn-sm-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 6px 10px; font-size: 0.72rem;">
+                                        Join Video Call ↗
+                                    </a>
+                                    <button type="button" class="saas-action-btn" style="padding: 6px 10px; font-size: 0.72rem;" onclick="openCandidateDrawer({name: '{{ intv.candidate_name }}', role: '{{ intv.role }}', score: 94, experience: '5 Years', notes: '{{ intv.notes }}', stage: 'interview'})">
+                                        Candidate Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--saas-border); display: flex; align-items: center; justify-content: space-between; font-size: 0.74rem; color: var(--saas-text-muted);">
+                <span>Calendar Sync: <strong style="color: #10b981;">Google Meet Connected</strong></span>
+                <a href="#" onclick="showAdminToast('Opened interview calendar view', 'info'); return false;" style="color: var(--saas-primary); font-weight: 700; text-decoration: none;">View Full Week &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================================
+         5. INTERACTIVE ANALYTICS CHARTS (CHART.JS)
          ================================================================== -->
     <div class="saas-analytics-section" id="analytics-section">
         <!-- Chart 1: Application & Posting Trends -->
@@ -635,6 +766,29 @@
             </div>
         </div>
         {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+    <!-- ==================================================================
+         FLOATING BOTTOM BULK-ACTION BAR
+         ================================================================== -->
+    <div id="saas-bulk-action-bar" class="saas-bulk-action-bar">
+        <div class="bulk-count-indicator">
+            <span>⚡</span>
+            <span><strong id="bulk-selected-count">0</strong> candidates selected</span>
+        </div>
+        <div class="bulk-actions-group">
+            <button type="button" class="bulk-action-btn primary" onclick="bulkAdvanceStage()">
+                <span>Advance Stage</span> <span>&rarr;</span>
+            </button>
+            <button type="button" class="bulk-action-btn" onclick="bulkExportCSV()">
+                <span>Export CSV</span>
+            </button>
+            <button type="button" class="bulk-action-btn" onclick="bulkSendEmail()">
+                <span>Bulk Email</span>
+            </button>
+            <button type="button" class="bulk-cancel-btn" onclick="clearBulkSelection()">
+                ✕ Clear
+            </button>
+        </div>
     </div>
 </div>
 {% endblock %}

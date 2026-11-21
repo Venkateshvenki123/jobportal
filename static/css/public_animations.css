@@ -605,7 +605,161 @@
 }
 
 /* --------------------------------------------------------------------------
-   9. Respect Reduced-Motion Accessibility
+   10. Interactive Location Hubs & Filter Pills
+   -------------------------------------------------------------------------- */
+.hub-pill-btn {
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.hub-pill-btn:hover {
+  border-color: #6366f1;
+  color: #4f46e5;
+}
+
+.hub-pill-btn.active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border-color: #4f46e5 !important;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
+}
+
+[data-theme="dark"] .hub-pill-btn {
+  border-color: #1e293b;
+  background: #0f172a;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .hub-pill-btn.active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+.hub-location-card {
+  transition: transform 0.25s var(--ease-spring),
+              border-color 0.25s var(--ease-spring),
+              box-shadow 0.25s var(--ease-spring);
+}
+
+.hub-location-card.is-active {
+  border-color: #4f46e5 !important;
+  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25), 0 12px 28px -6px rgba(15, 23, 42, 0.12) !important;
+  transform: translateY(-2px);
+}
+
+/* --------------------------------------------------------------------------
+   11. Bookmark / Save Job Spring-Pop Micro-Interaction
+   -------------------------------------------------------------------------- */
+@keyframes bookmarkPop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.35) rotate(-6deg); }
+  70% { transform: scale(0.9) rotate(3deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+.save-job-btn {
+  transition: all 0.2s var(--ease-spring);
+}
+
+.save-job-btn:hover {
+  transform: scale(1.08);
+}
+
+.save-job-btn.is-saved svg {
+  fill: #4f46e5 !important;
+  stroke: #4f46e5 !important;
+  animation: bookmarkPop 0.4s var(--ease-spring);
+}
+
+/* Saved Roles Count Badge Roll */
+@keyframes badgeRoll {
+  0% { transform: scale(0.8) translateY(-4px); opacity: 0.6; }
+  60% { transform: scale(1.2) translateY(2px); }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.saved-roles-badge.has-update {
+  animation: badgeRoll 0.35s var(--ease-spring);
+}
+
+/* --------------------------------------------------------------------------
+   12. Floating "Back to Roles" Pill & Top Scroll Progress
+   -------------------------------------------------------------------------- */
+.top-scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
+  z-index: 9999;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+.back-to-roles-pill {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 18px;
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  cursor: pointer;
+  transform: translateY(80px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.35s var(--ease-spring), opacity 0.35s ease, background-color 0.2s ease;
+}
+
+.back-to-roles-pill.is-visible {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.back-to-roles-pill:hover {
+  transform: translateY(-2px);
+  background: #4f46e5;
+  border-color: #4f46e5;
+  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.35);
+}
+
+/* --------------------------------------------------------------------------
+   13. Live Search & Empty State Transitions
+   -------------------------------------------------------------------------- */
+.filterable-job-item {
+  transition: opacity 0.25s var(--ease-smooth),
+              transform 0.25s var(--ease-smooth);
+}
+
+.filterable-job-item.is-filtered-out {
+  display: none !important;
+}
+
+.jobs-empty-state {
+  animation: emptyFadeIn 0.35s var(--ease-spring) forwards;
+}
+
+@keyframes emptyFadeIn {
+  0% { opacity: 0; transform: translateY(12px) scale(0.97); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --------------------------------------------------------------------------
+   14. Respect Reduced-Motion Accessibility
    -------------------------------------------------------------------------- */
 @media (prefers-reduced-motion: reduce) {
   *,

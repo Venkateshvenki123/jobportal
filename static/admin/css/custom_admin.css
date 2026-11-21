@@ -3096,3 +3096,503 @@ textarea {
   animation: saasShimmer 1.5s infinite;
   border-radius: var(--saas-radius-sm);
 }
+
+/* ==========================================================================
+   23. Z-Index Scale & Elevation Hierarchy
+   ========================================================================== */
+:root {
+  --z-base: 1;
+  --z-card: 10;
+  --z-sticky-nav: 300;
+  --z-dropdown: 500;
+  --z-bulk-bar: 600;
+  --z-popover: 750;
+  --z-drawer: 800;
+  --z-cmd: 900;
+  --z-toast: 9999;
+}
+
+/* ==========================================================================
+   24. Date Range Filter Pill Group
+   ========================================================================== */
+.saas-date-pill-group {
+  display: inline-flex;
+  align-items: center;
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  border-radius: 9999px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.saas-date-pill {
+  border: none;
+  background: transparent;
+  padding: 5px 14px;
+  border-radius: 9999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  min-height: 32px;
+}
+
+.saas-date-pill:hover {
+  color: var(--saas-text-title);
+}
+
+.saas-date-pill.active {
+  background: var(--saas-surface-card);
+  color: var(--saas-primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* ==========================================================================
+   25. Balanced 2-Column Analytics & Interview Grid
+   ========================================================================== */
+.saas-analytics-grid-balanced {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 1024px) {
+  .saas-analytics-grid-balanced {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.saas-balanced-card {
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius);
+  box-shadow: var(--saas-shadow-sm);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+
+/* ==========================================================================
+   26. Animated Hiring Funnel Chart & Drop-Off Tooltips
+   ========================================================================== */
+.funnel-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  position: relative;
+}
+
+.funnel-stage-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: relative;
+}
+
+.funnel-stage-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+}
+
+.funnel-stage-label {
+  font-weight: 700;
+  color: var(--saas-text-title);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.funnel-stage-counts {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.funnel-count-num {
+  font-weight: 800;
+  color: var(--saas-text-title);
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-pct-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-drop-tag {
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  font-variant-numeric: tabular-nums;
+}
+
+.funnel-bar-track {
+  height: 12px;
+  width: 100%;
+  background: var(--saas-bg-subtle);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+
+.funnel-bar-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.funnel-stage-row:hover .funnel-bar-fill {
+  filter: brightness(1.15);
+}
+
+/* Floating Funnel Hover Tooltip */
+.funnel-tooltip {
+  position: absolute;
+  top: -46px;
+  left: 50%;
+  transform: translateX(-50%) translateY(4px);
+  background: #0f172a;
+  color: #ffffff;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: var(--z-popover);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.funnel-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 4px solid transparent;
+  border-top-color: #0f172a;
+}
+
+.funnel-stage-row:hover .funnel-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   27. Strict Time-Slot Interview Calendar Grid
+   ========================================================================== */
+.calendar-schedule-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.calendar-time-row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--saas-border);
+}
+
+.calendar-time-row:last-child {
+  border-bottom: none;
+}
+
+.calendar-time-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--saas-text-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.calendar-event-block {
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  border-left: 3px solid var(--saas-primary);
+  border-radius: var(--saas-radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+}
+
+.calendar-event-block:hover {
+  background: var(--saas-surface-hover);
+  border-color: var(--saas-border-strong);
+  transform: translateX(2px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.event-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.event-candidate-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--saas-text-title);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-role-subtitle {
+  font-size: 0.74rem;
+  color: var(--saas-text-muted);
+}
+
+.event-interviewer-stack {
+  display: flex;
+  align-items: center;
+}
+
+.event-avatar-circle {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid var(--saas-surface-card);
+  margin-left: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.event-avatar-circle:first-child {
+  margin-left: 0;
+}
+
+/* Calendar Quick-Preview Popover */
+.calendar-popover {
+  position: absolute;
+  right: 14px;
+  top: calc(100% + 8px);
+  width: 280px;
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  padding: 16px;
+  z-index: var(--z-popover);
+  display: none;
+  animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.calendar-popover.active {
+  display: block;
+}
+
+@keyframes popoverFadeIn {
+  0% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================================================
+   28. Floating Bottom Bulk-Action Bar
+   ========================================================================== */
+.saas-bulk-action-bar {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(140%);
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 9999px;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #ffffff;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+  z-index: var(--z-bulk-bar);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.saas-bulk-action-bar.active {
+  transform: translateX(-50%) translateY(0);
+}
+
+.bulk-count-indicator {
+  font-size: 0.82rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bulk-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  padding-left: 16px;
+}
+
+.bulk-action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+  padding: 6px 14px;
+  color: #ffffff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bulk-action-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.bulk-action-btn.primary {
+  background: var(--saas-primary);
+  border-color: var(--saas-primary);
+}
+
+.bulk-action-btn.primary:hover {
+  background: var(--saas-primary-hover);
+}
+
+.bulk-cancel-btn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 0.76rem;
+  cursor: pointer;
+  padding: 6px 8px;
+  transition: color 0.2s ease;
+}
+
+.bulk-cancel-btn:hover {
+  color: #ffffff;
+}
+
+/* Custom Styled SaaS Checkbox */
+.saas-checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1.5px solid var(--saas-border-strong);
+  border-radius: 4px;
+  background: var(--saas-surface-card);
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+  transition: all 0.15s ease;
+  vertical-align: middle;
+}
+
+.saas-checkbox:checked {
+  background: var(--saas-primary);
+  border-color: var(--saas-primary);
+}
+
+.saas-checkbox:checked::before {
+  content: '✓';
+  font-size: 11px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1;
+}
+
+/* ==========================================================================
+   29. Mobile Kanban Snap-Scrolling & Responsive Polish
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .kanban-board-container {
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 12px;
+  }
+
+  .kanban-column {
+    scroll-snap-align: start;
+    min-width: 280px;
+    flex-shrink: 0;
+  }
+
+  .cand-drawer-split {
+    grid-template-columns: 1fr;
+  }
+
+  .cand-drawer-left {
+    border-right: none;
+    border-bottom: 1px solid var(--saas-border);
+  }
+}
+
+/* Touch target comfort */
+button, input, select, a {
+  touch-action: manipulation;
+}
+
+/* Standardized Semantic Status Badges */
+.saas-badge-applied {
+  background: rgba(79, 70, 229, 0.1);
+  color: #4f46e5;
+  border: 1px solid rgba(79, 70, 229, 0.25);
+}
+
+.saas-badge-screening {
+  background: rgba(139, 92, 246, 0.1);
+  color: #8b5cf6;
+  border: 1px solid rgba(139, 92, 246, 0.25);
+}
+
+.saas-badge-interview {
+  background: rgba(245, 158, 11, 0.1);
+  color: #f59e0b;
+  border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.saas-badge-offer {
+  background: rgba(16, 185, 129, 0.1);
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.saas-badge-hired {
+  background: rgba(14, 165, 233, 0.1);
+  color: #0ea5e9;
+  border: 1px solid rgba(14, 165, 233, 0.25);
+}
+
+.saas-badge-archived {
+  background: rgba(100, 116, 139, 0.1);
+  color: #64748b;
+  border: 1px solid rgba(100, 116, 139, 0.25);
+}

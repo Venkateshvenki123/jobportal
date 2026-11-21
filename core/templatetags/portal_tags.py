@@ -250,6 +250,109 @@ def get_admin_dashboard_stats():
         stats["chart_trend_jobs"] = json.dumps(trend_jobs)
         stats["chart_trend_apps"] = json.dumps(trend_apps)
 
+        # Recruitment Funnel Stages & Multi-Range Datasets
+        stats["funnel_stages"] = [
+            {"stage": "Applied", "count": 1248, "pct": 100, "drop": None, "avg_days": "1.2d", "color": "var(--saas-primary)"},
+            {"stage": "Screening", "count": 798, "pct": 64, "drop": "-36%", "avg_days": "3.4d", "color": "#8b5cf6"},
+            {"stage": "Interview", "count": 350, "pct": 28, "drop": "-56%", "avg_days": "6.8d", "color": "#0ea5e9"},
+            {"stage": "Offer", "count": 106, "pct": 8.5, "drop": "-70%", "avg_days": "4.1d", "color": "#f59e0b"},
+            {"stage": "Hired", "count": 65, "pct": 5.2, "drop": "-39%", "avg_days": "2.5d", "color": "#10b981"},
+        ]
+        stats["funnel_json"] = json.dumps({
+            "7d": [
+                {"stage": "Applied", "count": 312, "pct": 100, "drop": None, "avg_days": "0.9d"},
+                {"stage": "Screening", "count": 198, "pct": 63, "drop": "-37%", "avg_days": "2.1d"},
+                {"stage": "Interview", "count": 86, "pct": 27, "drop": "-57%", "avg_days": "4.2d"},
+                {"stage": "Offer", "count": 28, "pct": 9, "drop": "-67%", "avg_days": "3.0d"},
+                {"stage": "Hired", "count": 18, "pct": 5.8, "drop": "-36%", "avg_days": "2.0d"},
+            ],
+            "30d": [
+                {"stage": "Applied", "count": 1248, "pct": 100, "drop": None, "avg_days": "1.2d"},
+                {"stage": "Screening", "count": 798, "pct": 64, "drop": "-36%", "avg_days": "3.4d"},
+                {"stage": "Interview", "count": 350, "pct": 28, "drop": "-56%", "avg_days": "6.8d"},
+                {"stage": "Offer", "count": 106, "pct": 8.5, "drop": "-70%", "avg_days": "4.1d"},
+                {"stage": "Hired", "count": 65, "pct": 5.2, "drop": "-39%", "avg_days": "2.5d"},
+            ],
+            "quarter": [
+                {"stage": "Applied", "count": 3840, "pct": 100, "drop": None, "avg_days": "1.4d"},
+                {"stage": "Screening", "count": 2410, "pct": 63, "drop": "-37%", "avg_days": "3.8d"},
+                {"stage": "Interview", "count": 1080, "pct": 28, "drop": "-55%", "avg_days": "7.2d"},
+                {"stage": "Offer", "count": 320, "pct": 8.3, "drop": "-70%", "avg_days": "4.5d"},
+                {"stage": "Hired", "count": 194, "pct": 5.0, "drop": "-39%", "avg_days": "2.8d"},
+            ]
+        })
+
+        # Scheduled Interview Calendar Grid with Overlapping Avatars
+        stats["interviews_calendar"] = [
+            {
+                "id": "int-1",
+                "candidate_name": "Marcus Vance",
+                "role": "QA Automation Lead",
+                "time_slot": "09:30 AM",
+                "date_label": "Today",
+                "duration": "45 min",
+                "stage": "Technical System Eval",
+                "stage_pill": "pill-amber",
+                "room": "Virtual / Room Alpha",
+                "meet_link": "https://meet.google.com/rec-alpha-demo",
+                "interviewers": [
+                    {"name": "David K.", "initials": "DK", "color": "#6366f1"},
+                    {"name": "Rachel M.", "initials": "RM", "color": "#10b981"},
+                ],
+                "notes": "Focus on distributed pytest fixtures, Playwright parallelism, and retry architectures."
+            },
+            {
+                "id": "int-2",
+                "candidate_name": "Sarah Chen",
+                "role": "Cloud DevOps Engineer",
+                "time_slot": "11:00 AM",
+                "date_label": "Today",
+                "duration": "60 min",
+                "stage": "Architecture Review",
+                "stage_pill": "pill-purple",
+                "room": "Virtual / Room Beta",
+                "meet_link": "https://meet.google.com/rec-beta-demo",
+                "interviewers": [
+                    {"name": "Thomas L.", "initials": "TL", "color": "#0ea5e9"},
+                    {"name": "Priya N.", "initials": "PN", "color": "#8b5cf6"},
+                ],
+                "notes": "Deep dive into AWS multi-region Terraform setup, blue/green rollouts, and disaster recovery."
+            },
+            {
+                "id": "int-3",
+                "candidate_name": "Alex Rivera",
+                "role": "Senior Full-Stack Engineer",
+                "time_slot": "02:00 PM",
+                "date_label": "Today",
+                "duration": "45 min",
+                "stage": "Values & Team Fit",
+                "stage_pill": "pill-blue",
+                "room": "Meeting Room 3B",
+                "meet_link": "https://meet.google.com/rec-gamma-demo",
+                "interviewers": [
+                    {"name": "Elena R.", "initials": "ER", "color": "#f59e0b"},
+                ],
+                "notes": "Discuss team cross-collaboration, mentoring junior developers, and engineering values."
+            },
+            {
+                "id": "int-4",
+                "candidate_name": "Liam Patel",
+                "role": "Staff Platform Architect",
+                "time_slot": "04:30 PM",
+                "date_label": "Today",
+                "duration": "45 min",
+                "stage": "Executive Debrief",
+                "stage_pill": "pill-emerald",
+                "room": "Executive Suite A",
+                "meet_link": "https://meet.google.com/rec-delta-demo",
+                "interviewers": [
+                    {"name": "Chief Architect", "initials": "CA", "color": "#10b981"},
+                    {"name": "VP Eng", "initials": "VP", "color": "#6366f1"},
+                ],
+                "notes": "Final alignment on compensation package, equity vesting schedule, and Q1 roadmap targets."
+            },
+        ]
+
     except Exception:
         pass
     return stats

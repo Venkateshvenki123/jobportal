@@ -19,6 +19,9 @@
     initPipelineViewSwitcher();
     initKanbanInteractions();
     initCandidateReviewDrawer();
+    initBulkSelection();
+    initFunnelDateSwitcher();
+    initCalendarInteractions();
   });
 
   // 2. Theme Toggle (Dark Glass / Light Glass)
@@ -444,6 +447,150 @@
           stage: stage
         });
       });
+    });
+  }
+
+  // 13. Multi-Row Selection & Bulk-Action Bar
+  function initBulkSelection() {
+    const masterCheckbox = document.getElementById("select-all-cands");
+    const rowCheckboxes = document.querySelectorAll(".cand-row-checkbox");
+    const bulkBar = document.getElementById("saas-bulk-action-bar");
+    const countEl = document.getElementById("bulk-selected-count");
+
+    function updateBulkState() {
+      const checkedBoxes = document.querySelectorAll(".cand-row-checkbox:checked");
+      const count = checkedBoxes.length;
+
+      if (countEl) countEl.textContent = count;
+      if (bulkBar) {
+        bulkBar.classList.toggle("active", count > 0);
+      }
+      if (masterCheckbox) {
+        masterCheckbox.checked = count > 0 && count === rowCheckboxes.length;
+        masterCheckbox.indeterminate = count > 0 && count < rowCheckboxes.length;
+      }
+    }
+
+    if (masterCheckbox) {
+      masterCheckbox.addEventListener("change", function () {
+        rowCheckboxes.forEach(function (cb) {
+          cb.checked = masterCheckbox.checked;
+        });
+        updateBulkState();
+      });
+    }
+
+    rowCheckboxes.forEach(function (cb) {
+      cb.addEventListener("change", updateBulkState);
+    });
+
+    window.clearBulkSelection = function () {
+      if (masterCheckbox) masterCheckbox.checked = false;
+      rowCheckboxes.forEach(function (cb) { cb.checked = false; });
+      updateBulkState();
+    };
+
+    window.bulkAdvanceStage = function () {
+      const count = document.querySelectorAll(".cand-row-checkbox:checked").length;
+      if (count === 0) return;
+      window.clearBulkSelection();
+      showAdminToast("Successfully advanced " + count + " candidate(s) to the next recruitment stage.", "success");
+    };
+
+    window.bulkExportCSV = function () {
+      const count = document.querySelectorAll(".cand-row-checkbox:checked").length;
+      if (count === 0) return;
+      showAdminToast("Exporting " + count + " candidate records to CSV...", "info");
+      setTimeout(function () {
+        showAdminToast("Export ready: candidates_export.csv generated", "success");
+      }, 1000);
+    };
+
+    window.bulkSendEmail = function () {
+      const count = document.querySelectorAll(".cand-row-checkbox:checked").length;
+      if (count === 0) return;
+      showAdminToast("Drafting interview schedule invites for " + count + " candidate(s)...", "info");
+    };
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && bulkBar && bulkBar.classList.contains("active")) {
+        window.clearBulkSelection();
+      }
+    });
+  }
+
+  // 14. Date Range Filter Transitions & Animated Funnel
+  function initFunnelDateSwitcher() {
+    const pillGroup = document.getElementById("admin-date-range-pills");
+    const funnelContainer = document.getElementById("hiring-funnel-container");
+    if (!pillGroup || !funnelContainer) return;
+
+    let funnelData = {};
+    try {
+      funnelData = JSON.parse(funnelContainer.getAttribute("data-funnel") || "{}");
+    } catch (e) {}
+
+    const pills = pillGroup.querySelectorAll(".saas-date-pill");
+    pills.forEach(function (pill) {
+      pill.addEventListener("click", function () {
+        pills.forEach(function (p) { p.classList.remove("active"); });
+        pill.classList.add("active");
+        const range = pill.getAttribute("data-range") || "30d";
+
+        const dataset = funnelData[range];
+        if (dataset && Array.isArray(dataset)) {
+          dataset.forEach(function (stageItem) {
+            const row = funnelContainer.querySelector(`.funnel-stage-row[data-stage="${stageItem.stage.toLowerCase()}"]`);
+            if (row) {
+              const numEl = row.querySelector(".funnel-count-num");
+              const pctEl = row.querySelector(".funnel-pct-tag");
+              const fillEl = row.querySelector(".funnel-bar-fill");
+              const tooltipEl = row.querySelector(".funnel-tooltip");
+
+              if (numEl) {
+                numEl.style.opacity = "0.3";
+                setTimeout(function () {
+                  numEl.textContent = stageItem.count.toLocaleString();
+                  numEl.style.opacity = "1";
+                }, 150);
+              }
+              if (pctEl) pctEl.textContent = `(${stageItem.pct}%)`;
+              if (fillEl) fillEl.style.width = stageItem.pct + "%";
+              if (tooltipEl) {
+                tooltipEl.textContent = `${stageItem.stage}: ${stageItem.count} candidates • Avg ${stageItem.avg_days} in stage`;
+              }
+            }
+          });
+          showAdminToast(`Updated analytics view for: ${pill.textContent.trim()}`, "info");
+        }
+      });
+    });
+  }
+
+  // 15. Calendar Schedule Popover Interaction
+  window.toggleCalendarPopover = function (blockEl, event) {
+    if (event) event.stopPropagation();
+    const popover = blockEl.querySelector(".calendar-popover");
+    if (!popover) return;
+
+    const isOpen = popover.classList.contains("active");
+    // Close any other open popovers
+    document.querySelectorAll(".calendar-popover.active").forEach(function (p) {
+      p.classList.remove("active");
+    });
+
+    if (!isOpen) {
+      popover.classList.add("active");
+    }
+  };
+
+  function initCalendarInteractions() {
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest(".calendar-popover") && !e.target.closest(".calendar-event-block")) {
+        document.querySelectorAll(".calendar-popover.active").forEach(function (p) {
+          p.classList.remove("active");
+        });
+      }
     });
   }
 

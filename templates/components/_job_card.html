@@ -1,4 +1,4 @@
-<article class="spotlight-card filterable-job-item group relative flex flex-col justify-between overflow-hidden p-6" data-category="{{ job.category.slug|default:'general' }}">
+<article class="spotlight-card filterable-job-item group relative flex flex-col justify-between overflow-hidden p-6" data-category="{{ job.category.slug|default:'general' }}" data-job-id="{{ job.id|default:job.slug }}" data-title="{{ job.title }}" data-company="{{ job.company.name }}" data-location="{{ job.location }}">
     <!-- Top accent highlight line on hover -->
     <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
 
@@ -25,11 +25,18 @@
                     </div>
                 </div>
             </div>
-            {% if job.is_featured %}
-            <span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm">
-                <span class="text-amber-500">★</span> Featured
-            </span>
-            {% endif %}
+            <div class="flex items-center gap-2">
+                {% if job.is_featured %}
+                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm">
+                    <span class="text-amber-500">★</span> Featured
+                </span>
+                {% endif %}
+                <button type="button" class="save-job-btn inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/60 bg-white/80 text-slate-400 transition hover:border-indigo-400 hover:text-indigo-600 focus:outline-none" data-job-id="{{ job.id|default:job.slug }}" data-job-title="{{ job.title }}" data-job-company="{{ job.company.name }}" data-job-location="{{ job.location }}" data-job-url="{% url 'jobs:job_detail' job.slug %}" title="Save role" aria-label="Save {{ job.title }}">
+                    <svg class="h-4 w-4 bookmark-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
+                    </svg>
+                </button>
+            </div>
         </div>
 
         <h2 class="job-title mt-4 line-clamp-1 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600">
