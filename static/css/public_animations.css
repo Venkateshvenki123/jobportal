@@ -1,48 +1,203 @@
 /* ==========================================================================
-   CareerPortal - Public Website Silky-Smooth 60fps Animation System
-   Inspired by Linear, Stripe & Vercel
-   Easing: cubic-bezier(0.16, 1, 0.3, 1)
+   CareerPortal - Next-Gen Modern EdTech & Career Platform Design System
+   Silky-Smooth 60fps Animation & Responsive Micro-Interaction Engine
+   Theme: Vibrant Indigo, Violet, Electric Cyan, Emerald & Obsidian Glass
    ========================================================================== */
 
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,700&display=swap');
+
 :root {
+  /* Core Color Tokens */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-light: #eef2ff;
+  --primary-glow: rgba(79, 70, 229, 0.28);
+  
+  --secondary: #7c3aed;
+  --secondary-hover: #6d28d9;
+  --secondary-glow: rgba(124, 58, 237, 0.25);
+  
+  --accent-cyan: #06b6d4;
+  --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+  --accent-emerald: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-rose: #f43f5e;
+
+  /* Surface & Background Tokens (Light) */
+  --bg-page: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --surface-card: #ffffff;
+  --surface-hover: #f8fafc;
+  --surface-glass: rgba(255, 255, 255, 0.85);
+  --border-light: rgba(226, 232, 240, 0.9);
+  --border-subtle: rgba(241, 245, 249, 1);
+  --border-glow: rgba(99, 102, 241, 0.25);
+
+  /* Typography Tokens */
+  --text-title: #0f172a;
+  --text-body: #334155;
+  --text-muted: #64748b;
+  --text-faint: #94a3b8;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.09), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 20px 35px -10px rgba(79, 70, 229, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-2xl: 32px;
+  --radius-pill: 9999px;
+
+  /* Smooth Spring Easing Variables */
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --primary-glow: rgba(79, 70, 229, 0.25);
-  --primary-accent: #4f46e5;
-  --secondary-accent: #8b5cf6;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-/* --------------------------------------------------------------------------
-   1. Sticky Glassmorphic Navbar & Animated Link Underlines
-   -------------------------------------------------------------------------- */
+/* Dark Theme Overrides */
+[data-theme="dark"] {
+  --bg-page: #090d16;
+  --bg-subtle: #0f172a;
+  --surface-card: #111827;
+  --surface-hover: #1e293b;
+  --surface-glass: rgba(17, 24, 39, 0.85);
+  --border-light: rgba(30, 41, 59, 0.9);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-glow: rgba(129, 140, 248, 0.3);
+
+  --text-title: #f8fafc;
+  --text-body: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: #64748b;
+
+  --shadow-card-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.15);
+  --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Global Reset & Base Typography */
+html {
+  scroll-behavior: smooth;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-body);
+  transition: background-color 0.3s var(--ease-smooth), color 0.3s var(--ease-smooth);
+  overflow-x: hidden;
+}
+
+/* ==========================================================================
+   1. Mesh Gradients, Patterns & Animated Backgrounds
+   ========================================================================== */
+.hero-gradient-mesh {
+  background-color: #0b0f19;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.28) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(6, 182, 212, 0.18) 0%, transparent 50%),
+    radial-gradient(circle at 90% 85%, rgba(244, 63, 94, 0.12) 0%, transparent 40%);
+  background-size: 150% 150%;
+  animation: mesh-shift 18s ease-in-out infinite alternate;
+}
+
+.subtle-dot-grid {
+  background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1.2px, transparent 1.2px);
+  background-size: 24px 24px;
+}
+
+[data-theme="dark"] .subtle-dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+}
+
+.subtle-line-grid {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+}
+
+/* Floating Shapes Animations */
+@keyframes float-slow {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-16px) rotate(3deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes float-reverse {
+  0% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(14px) rotate(-3deg); }
+  100% { transform: translateY(0px) rotate(0deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.65; transform: scale(1.08); }
+}
+
+@keyframes mesh-shift {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 50% 100%; }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.animate-float-slow {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: float-reverse 9s ease-in-out infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 5s ease-in-out infinite;
+}
+
+/* ==========================================================================
+   2. Sticky Glassmorphic Navbar & Underline Interactions
+   ========================================================================== */
 .glass-navbar {
-  transition: background-color 0.35s var(--ease-smooth),
-              backdrop-filter 0.35s var(--ease-smooth),
-              box-shadow 0.35s var(--ease-smooth),
-              border-color 0.35s var(--ease-smooth);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  transition: background-color 0.3s var(--ease-smooth),
+              backdrop-filter 0.3s var(--ease-smooth),
+              box-shadow 0.3s var(--ease-smooth),
+              border-color 0.3s var(--ease-smooth);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .glass-navbar.scrolled {
-  background-color: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(18px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
   box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.08);
   border-bottom-color: rgba(226, 232, 240, 0.8) !important;
 }
 
 [data-theme="dark"] .glass-navbar.scrolled {
-  background-color: rgba(15, 23, 42, 0.88) !important;
+  background-color: rgba(11, 15, 25, 0.92) !important;
   border-bottom-color: rgba(30, 41, 59, 0.8) !important;
-  box-shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 4px 25px -2px rgba(0, 0, 0, 0.5);
 }
 
-/* Animated Nav Link Underlines */
+/* Nav Link Underline Sliding Animation */
 .nav-link-animated {
   position: relative;
   display: inline-block;
+  padding: 4px 0;
   transition: color 0.2s var(--ease-smooth);
 }
 
@@ -50,12 +205,12 @@
   content: '';
   position: absolute;
   width: 0;
-  height: 2px;
-  bottom: -4px;
+  height: 2.5px;
+  bottom: -2px;
   left: 50%;
-  background: linear-gradient(90deg, #4f46e5, #8b5cf6);
-  border-radius: 9999px;
-  transition: width 0.25s var(--ease-spring), left 0.25s var(--ease-spring);
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #06b6d4);
+  border-radius: var(--radius-pill);
+  transition: width 0.3s var(--ease-spring), left 0.3s var(--ease-spring);
   transform: translateX(-50%);
 }
 
@@ -64,31 +219,13 @@
   width: 100%;
 }
 
-/* Admin Switch Button Micro-Glow */
-.admin-switch-btn {
-  position: relative;
-  overflow: hidden;
-  transition: all 0.25s var(--ease-spring);
+.nav-link-animated.active {
+  color: var(--primary) !important;
+  font-weight: 700;
 }
 
-.admin-switch-btn:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 4px 14px var(--primary-glow);
-}
-
-.admin-switch-btn::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
-  transition: left 0.6s var(--ease-smooth);
-}
-
-.admin-switch-btn:hover::before {
-  left: 100%;
+[data-theme="dark"] .nav-link-animated.active {
+  color: #818cf8 !important;
 }
 
 /* Mobile Hamburger Menu Icon Morph */
@@ -103,477 +240,179 @@
 
 .hamburger-active .line-2 {
   opacity: 0;
-  transform: scaleX(0);
 }
 
 .hamburger-active .line-3 {
   transform: translateY(-6px) rotate(-45deg);
 }
 
-/* --------------------------------------------------------------------------
-   2. Staggered Hero Entrance Animations
-   -------------------------------------------------------------------------- */
-@keyframes heroGlideFade {
-  0% {
-    opacity: 0;
-    transform: translateY(28px);
-    filter: blur(10px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
+/* ==========================================================================
+   3. Modern Card Systems & Micro-Interactions
+   ========================================================================== */
+.card-glass {
+  background: var(--surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s var(--ease-spring);
 }
 
-.hero-animate-badge {
-  opacity: 0;
-  animation: heroGlideFade 0.85s var(--ease-spring) 0.05s forwards;
+.card-glass:hover {
+  transform: translateY(-5px);
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-card-hover);
 }
 
-.hero-animate-title {
-  opacity: 0;
-  animation: heroGlideFade 0.9s var(--ease-spring) 0.18s forwards;
-}
-
-.hero-animate-subtitle {
-  opacity: 0;
-  animation: heroGlideFade 0.9s var(--ease-spring) 0.3s forwards;
-}
-
-.hero-animate-search {
-  opacity: 0;
-  animation: heroGlideFade 0.95s var(--ease-spring) 0.42s forwards;
-}
-
-.hero-animate-hubs {
-  opacity: 0;
-  animation: heroGlideFade 0.95s var(--ease-spring) 0.54s forwards;
-}
-
-/* Slow-Floating Ambient Background Gradients */
-@keyframes ambientFloat {
-  0% {
-    transform: translate(0, 0) scale(1);
-    opacity: 0.3;
-  }
-  50% {
-    transform: translate(30px, -25px) scale(1.08);
-    opacity: 0.45;
-  }
-  100% {
-    transform: translate(-20px, 20px) scale(0.95);
-    opacity: 0.3;
-  }
-}
-
-.ambient-gradient-1 {
-  animation: ambientFloat 16s ease-in-out infinite alternate;
-}
-
-.ambient-gradient-2 {
-  animation: ambientFloat 20s ease-in-out infinite alternate-reverse;
-}
-
-/* --------------------------------------------------------------------------
-   3. Animated Stats & Culture Bento Grid
-   -------------------------------------------------------------------------- */
 .bento-card {
   position: relative;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  padding: 28px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: 24px;
   overflow: hidden;
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05);
-  transition: transform 0.3s var(--ease-spring),
-              box-shadow 0.3s var(--ease-spring),
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.3s var(--ease-spring), 
+              box-shadow 0.3s var(--ease-spring), 
               border-color 0.3s var(--ease-spring);
 }
 
-[data-theme="dark"] .bento-card {
-  background: #111827;
-  border-color: #1f2937;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-}
-
 .bento-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.12);
-  border-color: #c7d2fe;
+  transform: translateY(-5px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: var(--border-glow);
 }
 
-[data-theme="dark"] .bento-card:hover {
-  border-color: #4f46e5;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
-}
-
-.stat-counter-number {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.03em;
-  font-weight: 800;
-}
-
-/* --------------------------------------------------------------------------
-   4. Sliding Pill Filter Bar
-   -------------------------------------------------------------------------- */
-.filter-pill-container {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  border-radius: 9999px;
-  padding: 4px;
-  gap: 4px;
-  overflow-x: auto;
-  max-width: 100%;
-  scrollbar-width: none;
-}
-
-[data-theme="dark"] .filter-pill-container {
-  background: #0f172a;
-  border-color: #1e293b;
-}
-
-.filter-pill-btn {
-  position: relative;
-  z-index: 2;
-  border: none;
-  background: transparent;
-  color: #475569;
-  font-size: 0.84rem;
-  font-weight: 700;
-  padding: 8px 18px;
-  border-radius: 9999px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: color 0.2s var(--ease-smooth);
-}
-
-[data-theme="dark"] .filter-pill-btn {
-  color: #94a3b8;
-}
-
-.filter-pill-btn:hover {
-  color: #0f172a;
-}
-
-[data-theme="dark"] .filter-pill-btn:hover {
-  color: #ffffff;
-}
-
-.filter-pill-btn.active {
-  color: #ffffff !important;
-}
-
-/* Gliding Active Pill Element */
-.sliding-pill-indicator {
-  position: absolute;
-  top: 4px;
-  left: 4px;
-  height: calc(100% - 8px);
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
-  border-radius: 9999px;
-  z-index: 1;
-  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.35);
-  transition: transform 0.3s var(--ease-spring),
-              width 0.3s var(--ease-spring);
-  pointer-events: none;
-}
-
-/* --------------------------------------------------------------------------
-   5. Spotlight Cursor-Tracking Job Cards
-   -------------------------------------------------------------------------- */
-.spotlight-card {
-  position: relative;
-  overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 18px;
-  transition: transform 0.25s var(--ease-spring),
-              box-shadow 0.25s var(--ease-spring),
-              border-color 0.25s var(--ease-spring);
-  will-change: transform;
-}
-
-[data-theme="dark"] .spotlight-card {
-  background: #111827;
-  border-color: #1f2937;
-}
-
-.spotlight-card::before {
+.bento-card::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    320px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
-    rgba(99, 102, 241, 0.12),
-    transparent 80%
-  );
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent-cyan));
   opacity: 0;
-  transition: opacity 0.35s ease;
-  pointer-events: none;
-  z-index: 1;
+  transition: opacity 0.3s var(--ease-smooth);
 }
 
-.spotlight-card:hover::before {
+.bento-card:hover::before {
   opacity: 1;
+}
+
+/* Spotlight Card with dynamic cursor border */
+.spotlight-card {
+  position: relative;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s var(--ease-spring), border-color 0.3s ease;
+  overflow: hidden;
 }
 
 .spotlight-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 16px 32px -8px rgba(79, 70, 229, 0.12);
-  border-color: #c7d2fe;
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(99, 102, 241, 0.4);
 }
 
-[data-theme="dark"] .spotlight-card:hover {
-  border-color: #4f46e5;
-  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.65);
-}
-
-/* Sliding Arrow Micro-Interaction */
-.sliding-arrow-icon {
-  display: inline-block;
-  transition: transform 0.2s var(--ease-spring);
-}
-
-.spotlight-card:hover .sliding-arrow-icon {
-  transform: translateX(4px);
-}
-
-/* --------------------------------------------------------------------------
-   6. Animated Hiring Process Timeline
-   -------------------------------------------------------------------------- */
-.timeline-section {
-  position: relative;
-}
-
-.timeline-progress-track {
-  position: absolute;
-  left: 28px;
-  top: 30px;
-  bottom: 30px;
-  width: 3px;
-  background: #e2e8f0;
-  border-radius: 9999px;
-  overflow: hidden;
-}
-
-[data-theme="dark"] .timeline-progress-track {
-  background: #1f2937;
-}
-
-.timeline-progress-fill {
+/* Top Accent Shimmer Bar */
+.top-shimmer-bar {
   position: absolute;
   top: 0;
   left: 0;
-  width: 100%;
-  height: 0%;
-  background: linear-gradient(180deg, #4f46e5 0%, #8b5cf6 50%, #06b6d4 100%);
-  border-radius: 9999px;
-  transition: height 0.4s var(--ease-smooth);
-}
-
-.timeline-step-node {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 40px;
-}
-
-.timeline-node-dot {
-  width: 58px;
-  height: 58px;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 3px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  font-size: 1.25rem;
-  color: #475569;
-  z-index: 2;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
-  transition: all 0.3s var(--ease-spring);
-  flex-shrink: 0;
-}
-
-[data-theme="dark"] .timeline-node-dot {
-  background: #111827;
-  border-color: #1f2937;
-  color: #cbd5e1;
-}
-
-.timeline-step-node.active .timeline-node-dot {
-  background: #4f46e5;
-  border-color: #818cf8;
-  color: #ffffff;
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
-  transform: scale(1.08);
-}
-
-.timeline-step-card {
-  flex: 1;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.04);
-  transition: transform 0.25s var(--ease-spring), border-color 0.25s ease;
-}
-
-[data-theme="dark"] .timeline-step-card {
-  background: #111827;
-  border-color: #1f2937;
-}
-
-.timeline-step-node.active .timeline-step-card {
-  border-color: #c7d2fe;
-  transform: translateX(6px);
-}
-
-[data-theme="dark"] .timeline-step-node.active .timeline-step-card {
-  border-color: #4f46e5;
-}
-
-/* --------------------------------------------------------------------------
-   7. Spring Slide-Over Application Drawer
-   -------------------------------------------------------------------------- */
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.6);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 99998;
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.3s var(--ease-smooth), visibility 0.3s ease;
-}
-
-.drawer-backdrop.active {
-  opacity: 1;
-  visibility: visible;
-}
-
-.slide-over-drawer {
-  position: fixed;
-  top: 0;
   right: 0;
-  width: 100%;
-  max-width: 580px;
-  height: 100vh;
-  background: #ffffff;
-  box-shadow: -10px 0 35px rgba(0, 0, 0, 0.2);
-  z-index: 99999;
-  transform: translateX(100%);
-  transition: transform 0.4s var(--ease-spring);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  height: 3px;
+  background: linear-gradient(90deg, #4f46e5, #7c3aed, #06b6d4, #f43f5e);
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
-[data-theme="dark"] .slide-over-drawer {
-  background: #111827;
-  border-left: 1px solid #1f2937;
+.spotlight-card:hover .top-shimmer-bar {
+  opacity: 1;
 }
 
-.slide-over-drawer.active {
-  transform: translateX(0%);
-}
-
-.drawer-header {
-  padding: 24px;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #ffffff;
-}
-
-[data-theme="dark"] .drawer-header {
-  background: #111827;
-  border-bottom-color: #1f2937;
-}
-
-.drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 28px 24px;
-}
-
-.drawer-footer {
-  padding: 20px 24px;
-  border-top: 1px solid #e2e8f0;
-  background: #f8fafc;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 12px;
-}
-
-[data-theme="dark"] .drawer-footer {
-  background: #0f172a;
-  border-top-color: #1f2937;
-}
-
-/* Morphing Submit Button & Checkmark Animation */
-.submit-btn-morph {
+/* ==========================================================================
+   4. High-Conversion CTA Buttons & Micro-Interactions
+   ========================================================================== */
+.btn-primary-gradient {
   position: relative;
-  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  padding: 12px 24px;
+  box-shadow: 0 4px 15px var(--primary-glow);
+  transition: all 0.25s var(--ease-spring);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.btn-primary-gradient:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px var(--primary-glow);
+  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+}
+
+.btn-primary-gradient::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transition: left 0.6s var(--ease-smooth);
+}
+
+.btn-primary-gradient:hover::before {
+  left: 100%;
+}
+
+.btn-glass-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: var(--radius-lg);
+  padding: 12px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   transition: all 0.25s var(--ease-spring);
 }
 
-.submit-btn-morph.is-loading {
-  pointer-events: none;
-  opacity: 0.85;
+.btn-glass-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
-.submit-btn-morph.is-success {
-  background: #10b981 !important;
-  color: #ffffff !important;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
-}
-
-@keyframes checkmarkDraw {
-  0% {
-    stroke-dashoffset: 50;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-.checkmark-svg {
-  stroke-dasharray: 50;
-  stroke-dashoffset: 50;
-  animation: checkmarkDraw 0.5s var(--ease-spring) forwards;
-}
-
-/* --------------------------------------------------------------------------
-   8. Culture / Testimonials Carousel
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   5. Interactive Testimonials & Content Carousel
+   ========================================================================== */
 .culture-carousel-container {
   position: relative;
   overflow: hidden;
+  padding: 12px 0 24px 0;
 }
 
 .culture-carousel-track {
   display: flex;
-  transition: transform 0.45s var(--ease-spring);
+  transition: transform 0.5s var(--ease-spring);
   will-change: transform;
 }
 
 .culture-carousel-slide {
   flex: 0 0 100%;
-  padding: 8px;
+  padding: 0 12px;
   box-sizing: border-box;
 }
 
@@ -585,182 +424,196 @@
 
 @media (min-width: 1024px) {
   .culture-carousel-slide {
-    flex: 0 0 33.333%;
+    flex: 0 0 33.3333%;
   }
 }
 
-/* Indicator Dots */
 .carousel-dot {
   width: 8px;
   height: 8px;
-  border-radius: 9999px;
-  background: #cbd5e1;
+  border-radius: var(--radius-pill);
+  background: var(--border-light);
   transition: all 0.3s var(--ease-spring);
   cursor: pointer;
+  border: none;
+  padding: 0;
 }
 
 .carousel-dot.active {
-  width: 28px;
-  background: #4f46e5;
+  width: 24px;
+  background: var(--primary);
 }
 
-/* --------------------------------------------------------------------------
-   10. Interactive Location Hubs & Filter Pills
-   -------------------------------------------------------------------------- */
-.hub-pill-btn {
-  border: 1px solid #e2e8f0;
-  background: #f8fafc;
-  color: #64748b;
-  cursor: pointer;
-}
-
-.hub-pill-btn:hover {
-  border-color: #6366f1;
-  color: #4f46e5;
-}
-
-.hub-pill-btn.active {
-  background: #4f46e5 !important;
-  color: #ffffff !important;
-  border-color: #4f46e5 !important;
-  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
-}
-
-[data-theme="dark"] .hub-pill-btn {
-  border-color: #1e293b;
-  background: #0f172a;
-  color: #94a3b8;
-}
-
-[data-theme="dark"] .hub-pill-btn.active {
-  background: #4f46e5 !important;
-  color: #ffffff !important;
-}
-
-.hub-location-card {
-  transition: transform 0.25s var(--ease-spring),
-              border-color 0.25s var(--ease-spring),
-              box-shadow 0.25s var(--ease-spring);
-}
-
-.hub-location-card.is-active {
-  border-color: #4f46e5 !important;
-  box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.25), 0 12px 28px -6px rgba(15, 23, 42, 0.12) !important;
-  transform: translateY(-2px);
-}
-
-/* --------------------------------------------------------------------------
-   11. Bookmark / Save Job Spring-Pop Micro-Interaction
-   -------------------------------------------------------------------------- */
-@keyframes bookmarkPop {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.35) rotate(-6deg); }
-  70% { transform: scale(0.9) rotate(3deg); }
-  100% { transform: scale(1) rotate(0); }
-}
-
-.save-job-btn {
-  transition: all 0.2s var(--ease-spring);
-}
-
-.save-job-btn:hover {
-  transform: scale(1.08);
-}
-
-.save-job-btn.is-saved svg {
-  fill: #4f46e5 !important;
-  stroke: #4f46e5 !important;
-  animation: bookmarkPop 0.4s var(--ease-spring);
-}
-
-/* Saved Roles Count Badge Roll */
-@keyframes badgeRoll {
-  0% { transform: scale(0.8) translateY(-4px); opacity: 0.6; }
-  60% { transform: scale(1.2) translateY(2px); }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
-}
-
-.saved-roles-badge.has-update {
-  animation: badgeRoll 0.35s var(--ease-spring);
-}
-
-/* --------------------------------------------------------------------------
-   12. Floating "Back to Roles" Pill & Top Scroll Progress
-   -------------------------------------------------------------------------- */
-.top-scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0%;
-  background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899);
-  z-index: 9999;
-  pointer-events: none;
-  transition: width 0.08s linear;
-}
-
-.back-to-roles-pill {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 80;
+/* ==========================================================================
+   6. Sliding Pill Filter Bar
+   ========================================================================== */
+.filter-pill-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 8px 18px;
-  background: rgba(15, 23, 42, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 9999px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-pill);
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px solid var(--border-light);
+  background: var(--surface-card);
+  color: var(--text-muted);
   cursor: pointer;
-  transform: translateY(80px);
-  opacity: 0;
-  pointer-events: none;
-  transition: transform 0.35s var(--ease-spring), opacity 0.35s ease, background-color 0.2s ease;
+  transition: all 0.2s var(--ease-smooth);
 }
 
-.back-to-roles-pill.is-visible {
-  transform: translateY(0);
+.filter-pill-btn:hover {
+  color: var(--text-title);
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+[data-theme="dark"] .filter-pill-btn:hover {
+  background: rgba(79, 70, 229, 0.15);
+  color: #c7d2fe;
+}
+
+.filter-pill-btn.active {
+  background: var(--primary);
+  color: #ffffff !important;
+  border-color: var(--primary);
+  box-shadow: 0 2px 10px var(--primary-glow);
+}
+
+/* ==========================================================================
+   7. Slide-Over Application Drawer & Saved Roles
+   ========================================================================== */
+.drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9998;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.drawer-backdrop.active {
   opacity: 1;
+  visibility: visible;
+}
+
+.slide-over-drawer,
+.slide-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  max-width: 480px;
+  background: var(--surface-card);
+  box-shadow: -10px 0 40px rgba(0, 0, 0, 0.25);
+  z-index: 9999;
+  transform: translateX(100%);
+  transition: transform 0.4s var(--ease-spring);
+  display: flex;
+  flex-direction: column;
+}
+
+.slide-over-drawer.active,
+.slide-drawer.active {
+  transform: translateX(0);
+}
+
+.drawer-header {
+  padding: 24px;
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer-body {
+  padding: 24px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.drawer-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-subtle);
+}
+
+/* Floating Return Button */
+.back-to-roles-pill {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 4px 20px var(--primary-glow);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(20px);
+  pointer-events: none;
+  transition: all 0.3s var(--ease-spring);
+}
+
+.back-to-roles-pill.visible {
+  opacity: 1;
+  transform: translateY(0);
   pointer-events: auto;
 }
 
 .back-to-roles-pill:hover {
   transform: translateY(-2px);
-  background: #4f46e5;
-  border-color: #4f46e5;
-  box-shadow: 0 10px 28px rgba(79, 70, 229, 0.35);
+  box-shadow: 0 8px 25px var(--primary-glow);
 }
 
-/* --------------------------------------------------------------------------
-   13. Live Search & Empty State Transitions
-   -------------------------------------------------------------------------- */
-.filterable-job-item {
-  transition: opacity 0.25s var(--ease-smooth),
-              transform 0.25s var(--ease-smooth);
+/* ==========================================================================
+   8. Staggered Scroll Entrance Animations
+   ========================================================================== */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s var(--ease-spring), transform 0.6s var(--ease-spring);
+  will-change: opacity, transform;
 }
 
-.filterable-job-item.is-filtered-out {
-  display: none !important;
+.fade-in-up.revealed {
+  opacity: 1;
+  transform: translateY(0);
 }
 
-.jobs-empty-state {
-  animation: emptyFadeIn 0.35s var(--ease-spring) forwards;
+.stagger-1 { transition-delay: 0.08s; }
+.stagger-2 { transition-delay: 0.16s; }
+.stagger-3 { transition-delay: 0.24s; }
+.stagger-4 { transition-delay: 0.32s; }
+.stagger-5 { transition-delay: 0.40s; }
+
+/* Skeleton Loading Animation */
+.skeleton-box {
+  background: linear-gradient(90deg, rgba(226, 232, 240, 0.6) 25%, rgba(241, 245, 249, 0.9) 50%, rgba(226, 232, 240, 0.6) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--radius-md);
 }
 
-@keyframes emptyFadeIn {
-  0% { opacity: 0; transform: translateY(12px) scale(0.97); }
-  100% { opacity: 1; transform: translateY(0) scale(1); }
+[data-theme="dark"] .skeleton-box {
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.6) 25%, rgba(51, 65, 85, 0.8) 50%, rgba(30, 41, 59, 0.6) 75%);
+  background-size: 200% 100%;
 }
 
-/* --------------------------------------------------------------------------
-   14. Respect Reduced-Motion Accessibility
-   -------------------------------------------------------------------------- */
+/* ==========================================================================
+   9. Accessibility: Reduced Motion Support
+   ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -769,5 +622,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  
+  .fade-in-up {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-gradient-mesh {
+    animation: none !important;
   }
 }

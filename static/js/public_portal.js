@@ -1,729 +1,524 @@
 /**
- * CareerPortal - Public Website Interactive Animation Controller
- * Silky-smooth 60fps animations: Glassmorphic navbar, Spotlight cursor tracking,
- * Number count-up counters, Sliding pill filter bar, Interactive timeline,
- * Spring slide-over application drawer, Testimonials carousel & Theme switcher.
+ * CareerPortal - Public Website Interactive Micro-Interaction Engine
+ * Features:
+ * - 60fps Scroll Progress & Glass Navbar Blur on Scroll
+ * - IntersectionObserver Staggered Scroll Entrance & Number Counting
+ * - Interactive Testimonials Carousel (Auto-cycle, Touch, Dots, Arrows)
+ * - Saved Roles LocalStorage Drawer & Quick Apply Spring Drawer
+ * - Filter Pills & City Hub Switches
+ * - Accessible Theme Toggling & Keyboard Navigation (Esc support)
  */
 
 (function () {
-  "use strict";
+  'use strict';
 
-  document.addEventListener("DOMContentLoaded", function () {
-    initGlassNavbar();
-    initSpotlightCards();
-    initStatCounters();
-    initSlidingPillFilters();
-    initTimelineProgress();
-    initApplicationDrawer();
+  document.addEventListener('DOMContentLoaded', function () {
+    initScrollProgressBar();
+    initGlassNavbarScroll();
+    initScrollEntranceObserver();
+    initStatNumberCounters();
     initCultureCarousel();
-    initMobileNavMorph();
-    initPublicThemeSwitcher();
-    initBookmarkSavedJobs();
-    initSavedRolesDrawer();
-    initHubFilterPills();
-    initLiveSearchAndFilters();
-    initScrollProgressAndBackToRoles();
+    initFilterPills();
+    initSavedRolesManager();
+    initQuickApplyDrawer();
+    initBackToRolesPill();
+    initPublicThemeToggle();
   });
 
-  // 1. Sticky Glassmorphic Navbar Scroll Effect
-  function initGlassNavbar() {
-    const navbar = document.querySelector(".glass-navbar");
+  /* --------------------------------------------------------------------------
+     1. Top Razor-Thin Scroll Progress Bar
+     -------------------------------------------------------------------------- */
+  function initScrollProgressBar() {
+    var progressBar = document.getElementById('top-scroll-progress-bar');
+    if (!progressBar) return;
+
+    var ticking = false;
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        window.requestAnimationFrame(function () {
+          var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+          var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          var scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+          progressBar.style.width = scrollPercent.toFixed(2) + '%';
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+
+  /* --------------------------------------------------------------------------
+     2. Sticky Glass Navbar Blur & Elevation on Scroll
+     -------------------------------------------------------------------------- */
+  function initGlassNavbarScroll() {
+    var navbar = document.querySelector('.glass-navbar');
     if (!navbar) return;
 
-    function handleScroll() {
-      if (window.scrollY > 20) {
-        navbar.classList.add("scrolled");
-      } else {
-        navbar.classList.remove("scrolled");
+    var isScrolled = false;
+    function updateNavbar() {
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      if (scrollY > 20 && !isScrolled) {
+        navbar.classList.add('scrolled');
+        isScrolled = true;
+      } else if (scrollY <= 20 && isScrolled) {
+        navbar.classList.remove('scrolled');
+        isScrolled = false;
       }
     }
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    window.addEventListener('scroll', updateNavbar, { passive: true });
+    updateNavbar();
   }
 
-  // 2. Cursor-Tracking Spotlight Effect for Job Cards
-  function initSpotlightCards() {
-    const cards = document.querySelectorAll(".spotlight-card");
-    if (!cards.length) return;
-
-    cards.forEach(function (card) {
-      card.addEventListener("pointermove", function (e) {
-        const rect = card.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        card.style.setProperty("--mouse-x", x + "px");
-        card.style.setProperty("--mouse-y", y + "px");
+  /* --------------------------------------------------------------------------
+     3. IntersectionObserver Staggered Scroll Entrance Animations
+     -------------------------------------------------------------------------- */
+  function initScrollEntranceObserver() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelectorAll('.fade-in-up, .bento-card, .spotlight-card').forEach(function (el) {
+        el.classList.add('revealed');
       });
+      return;
+    }
 
-      card.addEventListener("pointerleave", function () {
-        card.style.setProperty("--mouse-x", "-500px");
-        card.style.setProperty("--mouse-y", "-500px");
+    var targets = document.querySelectorAll('.fade-in-up, .bento-card, .spotlight-card');
+    if (!targets.length || !('IntersectionObserver' in window)) return;
+
+    var observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          obs.unobserve(entry.target);
+        }
       });
+    }, {
+      rootMargin: '0px 0px -40px 0px',
+      threshold: 0.1
+    });
+
+    targets.forEach(function (el) {
+      observer.observe(el);
     });
   }
 
-  // 3. Smooth Number Count-Up Animation (0 -> Target)
-  function initStatCounters() {
-    const counters = document.querySelectorAll(".stat-counter-number");
-    if (!counters.length) return;
+  /* --------------------------------------------------------------------------
+     4. High-Impact Animated Statistics Counter
+     -------------------------------------------------------------------------- */
+  function initStatNumberCounters() {
+    var counterEls = document.querySelectorAll('.stat-counter-number');
+    if (!counterEls.length) return;
 
-    const observer = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            const el = entry.target;
-            const targetVal = parseFloat(el.getAttribute("data-target")) || 0;
-            const prefix = el.getAttribute("data-prefix") || "";
-            const suffix = el.getAttribute("data-suffix") || "";
-            const isDecimal = String(targetVal).includes(".");
-            const duration = 1600; // ms
-            const startTime = performance.now();
+    var isReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-            function updateCounter(currentTime) {
-              const elapsed = currentTime - startTime;
-              const progress = Math.min(elapsed / duration, 1);
-              // Out-cubic easing: 1 - pow(1 - progress, 3)
-              const easeProgress = 1 - Math.pow(1 - progress, 3);
-              const currentVal = targetVal * easeProgress;
+    var observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var targetEl = entry.target;
+          var targetVal = parseFloat(targetEl.getAttribute('data-target') || '0');
+          var suffix = targetEl.getAttribute('data-suffix') || '';
+          var prefix = targetEl.getAttribute('data-prefix') || '';
+          var isDecimal = targetVal % 1 !== 0;
 
-              if (isDecimal) {
-                el.textContent = prefix + currentVal.toFixed(1) + suffix;
-              } else {
-                el.textContent = prefix + Math.floor(currentVal).toLocaleString() + suffix;
-              }
-
-              if (progress < 1) {
-                requestAnimationFrame(updateCounter);
-              } else {
-                if (isDecimal) {
-                  el.textContent = prefix + targetVal.toFixed(1) + suffix;
-                } else {
-                  el.textContent = prefix + targetVal.toLocaleString() + suffix;
-                }
-              }
-            }
-
-            requestAnimationFrame(updateCounter);
-            obs.unobserve(el);
+          if (isReduced) {
+            targetEl.textContent = prefix + (isDecimal ? targetVal.toFixed(1) : Math.round(targetVal)) + suffix;
+          } else {
+            animateNumber(targetEl, 0, targetVal, 1600, prefix, suffix, isDecimal);
           }
-        });
-      },
-      { threshold: 0.3 }
-    );
-
-    counters.forEach(function (c) {
-      observer.observe(c);
-    });
-  }
-
-  // 4. Sliding Pill Filter Bar for Roles / Departments
-  function initSlidingPillFilters() {
-    const container = document.getElementById("filter-pill-container");
-    const indicator = document.getElementById("sliding-pill-indicator");
-    const buttons = document.querySelectorAll(".filter-pill-btn");
-    const jobItems = document.querySelectorAll(".filterable-job-item");
-
-    if (!container || !indicator || !buttons.length) return;
-
-    function moveIndicator(btn) {
-      if (!btn) return;
-      const btnRect = btn.getBoundingClientRect();
-      const contRect = container.getBoundingClientRect();
-      const left = btnRect.left - contRect.left;
-      const width = btnRect.width;
-
-      indicator.style.transform = "translateX(" + left + "px)";
-      indicator.style.width = width + "px";
-    }
-
-    // Set initial position on active button
-    const initialActive = container.querySelector(".filter-pill-btn.active") || buttons[0];
-    if (initialActive) {
-      initialActive.classList.add("active");
-      setTimeout(function () {
-        moveIndicator(initialActive);
-      }, 50);
-    }
-
-    buttons.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        buttons.forEach(function (b) {
-          b.classList.remove("active");
-        });
-        btn.classList.add("active");
-        moveIndicator(btn);
-
-        const category = btn.getAttribute("data-category") || "all";
-        filterJobs(category);
-      });
-    });
-
-    function filterJobs(category) {
-      jobItems.forEach(function (item) {
-        const itemCat = item.getAttribute("data-category") || "";
-        if (category === "all" || itemCat.toLowerCase().indexOf(category.toLowerCase()) !== -1) {
-          item.style.display = "";
-          item.style.opacity = "0";
-          item.style.transform = "scale(0.96) translateY(8px)";
-          setTimeout(function () {
-            item.style.transition = "all 0.35s cubic-bezier(0.16, 1, 0.3, 1)";
-            item.style.opacity = "1";
-            item.style.transform = "scale(1) translateY(0)";
-          }, 40);
-        } else {
-          item.style.transition = "all 0.2s ease";
-          item.style.opacity = "0";
-          item.style.transform = "scale(0.96)";
-          setTimeout(function () {
-            item.style.display = "none";
-          }, 200);
+          obs.unobserve(targetEl);
         }
       });
-    }
+    }, { threshold: 0.2 });
 
-    window.addEventListener("resize", function () {
-      const activeBtn = container.querySelector(".filter-pill-btn.active");
-      if (activeBtn) moveIndicator(activeBtn);
+    counterEls.forEach(function (el) {
+      observer.observe(el);
     });
   }
 
-  // 5. Animated Hiring Process Timeline Scroll Illumination
-  function initTimelineProgress() {
-    const timeline = document.getElementById("hiring-timeline-section");
-    const progressFill = document.getElementById("timeline-progress-fill");
-    const nodes = document.querySelectorAll(".timeline-step-node");
+  function animateNumber(element, start, end, duration, prefix, suffix, isDecimal) {
+    var startTime = null;
 
-    if (!timeline || !progressFill || !nodes.length) return;
-
-    function updateTimeline() {
-      const rect = timeline.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
-      // Start when top of timeline reaches middle of viewport
-      const start = windowHeight * 0.7;
-      const end = rect.height;
-      const current = start - rect.top;
-
-      let pct = (current / end) * 100;
-      pct = Math.max(0, Math.min(100, pct));
-      progressFill.style.height = pct + "%";
-
-      nodes.forEach(function (node, index) {
-        const nodeRect = node.getBoundingClientRect();
-        if (nodeRect.top < windowHeight * 0.75) {
-          node.classList.add("active");
-        } else {
-          node.classList.remove("active");
-        }
-      });
+    function easeOutQuart(t) {
+      return 1 - Math.pow(1 - t, 4);
     }
 
-    window.addEventListener("scroll", updateTimeline, { passive: true });
-    updateTimeline();
-  }
+    function frame(now) {
+      if (!startTime) startTime = now;
+      var elapsed = now - startTime;
+      var progress = Math.min(elapsed / duration, 1);
+      var easedProgress = easeOutQuart(progress);
+      var current = start + (end - start) * easedProgress;
 
-  // 6. Spring Slide-Over Application Drawer
-  function initApplicationDrawer() {
-    const backdrop = document.getElementById("drawer-backdrop");
-    const drawer = document.getElementById("application-drawer");
-    const closeBtn = document.getElementById("drawer-close-btn");
-    const cancelBtn = document.getElementById("drawer-cancel-btn");
-    const form = document.getElementById("drawer-quick-apply-form");
-    const submitBtn = document.getElementById("drawer-submit-btn");
-    const formContainer = document.getElementById("drawer-form-container");
-    const successCard = document.getElementById("drawer-success-card");
+      element.textContent = prefix + (isDecimal ? current.toFixed(1) : Math.round(current)) + suffix;
 
-    if (!backdrop || !drawer) return;
-
-    window.openApplicationDrawer = function (jobData) {
-      if (jobData) {
-        const titleEl = document.getElementById("drawer-job-title");
-        const companyEl = document.getElementById("drawer-job-company");
-        const metaEl = document.getElementById("drawer-job-meta");
-        const descEl = document.getElementById("drawer-job-desc");
-
-        if (titleEl) titleEl.textContent = jobData.title || "Software Engineering Role";
-        if (companyEl) companyEl.textContent = jobData.company || "Verified Technology Partner";
-        if (metaEl) metaEl.textContent = (jobData.location || "Remote") + " • " + (jobData.salary || "Competitive Compensation") + " • " + (jobData.workMode || "Full-time");
-        if (descEl) descEl.textContent = jobData.description || "Exciting opportunity to build cutting-edge web applications and scale mission-critical infrastructure.";
+      if (progress < 1) {
+        window.requestAnimationFrame(frame);
       }
-
-      // Reset form states
-      if (form) form.reset();
-      if (formContainer) formContainer.style.display = "block";
-      if (successCard) successCard.style.display = "none";
-      if (submitBtn) {
-        submitBtn.classList.remove("is-loading", "is-success");
-        submitBtn.innerHTML = '<span>Submit Application</span> <span class="sliding-arrow-icon">&rarr;</span>';
-      }
-
-      backdrop.classList.add("active");
-      drawer.classList.add("active");
-      document.body.style.overflow = "hidden";
-    };
-
-    window.closeApplicationDrawer = function () {
-      backdrop.classList.remove("active");
-      drawer.classList.remove("active");
-      document.body.style.overflow = "";
-    };
-
-    if (closeBtn) closeBtn.addEventListener("click", window.closeApplicationDrawer);
-    if (cancelBtn) cancelBtn.addEventListener("click", window.closeApplicationDrawer);
-    if (backdrop) backdrop.addEventListener("click", window.closeApplicationDrawer);
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && drawer.classList.contains("active")) {
-        window.closeApplicationDrawer();
-      }
-    });
-
-    // Form submission animation: Loading -> Morph to Checkmark -> Success State
-    if (form && submitBtn) {
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-
-        // 1. Loading state
-        submitBtn.classList.add("is-loading");
-        submitBtn.innerHTML = `
-          <svg class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path>
-          </svg>
-          <span>Submitting...</span>
-        `;
-
-        setTimeout(function () {
-          // 2. Success state
-          submitBtn.classList.remove("is-loading");
-          submitBtn.classList.add("is-success");
-          submitBtn.innerHTML = `
-            <svg class="checkmark-svg h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
-            </svg>
-            <span>Application Received!</span>
-          `;
-
-          setTimeout(function () {
-            if (formContainer) formContainer.style.display = "none";
-            if (successCard) {
-              successCard.style.display = "block";
-              successCard.style.opacity = "0";
-              successCard.style.transform = "translateY(12px)";
-              setTimeout(function () {
-                successCard.style.transition = "all 0.35s cubic-bezier(0.16, 1, 0.3, 1)";
-                successCard.style.opacity = "1";
-                successCard.style.transform = "translateY(0)";
-              }, 40);
-            }
-          }, 800);
-        }, 1200);
-      });
     }
 
-    // Attach click listeners to all quick-apply triggers
-    const applyTriggers = document.querySelectorAll(".trigger-quick-apply");
-    applyTriggers.forEach(function (btn) {
-      btn.addEventListener("click", function (e) {
-        e.preventDefault();
-        const card = btn.closest(".spotlight-card, article");
-        const title = card ? card.querySelector("h2, h3, .job-title")?.textContent.trim() : "";
-        const company = card ? card.querySelector(".company-name")?.textContent.trim() : "";
-        const location = card ? card.querySelector(".job-location")?.textContent.trim() : "";
-        const salary = card ? card.querySelector(".job-salary")?.textContent.trim() : "";
-
-        window.openApplicationDrawer({
-          title: title || "Senior Full-Stack Engineer",
-          company: company || "Verified Tech Enterprise",
-          location: location || "Remote / Hybrid",
-          salary: salary || "$120,000 - $160,000",
-        });
-      });
-    });
+    window.requestAnimationFrame(frame);
   }
 
-  // 7. Culture / Employee Testimonials Carousel
+  /* --------------------------------------------------------------------------
+     5. Testimonials & Candidate Experience Carousel
+     -------------------------------------------------------------------------- */
   function initCultureCarousel() {
-    const track = document.getElementById("culture-carousel-track");
-    const prevBtn = document.getElementById("carousel-prev-btn");
-    const nextBtn = document.getElementById("carousel-next-btn");
-    const dotsContainer = document.getElementById("carousel-dots-container");
-    const slides = document.querySelectorAll(".culture-carousel-slide");
+    var track = document.getElementById('culture-carousel-track');
+    if (!track) return;
 
-    if (!track || !slides.length) return;
+    var slides = track.querySelectorAll('.culture-carousel-slide');
+    if (!slides.length) return;
 
-    let currentIndex = 0;
-    const totalSlides = slides.length;
+    var prevBtn = document.getElementById('carousel-prev-btn');
+    var nextBtn = document.getElementById('carousel-next-btn');
+    var dotsContainer = document.getElementById('carousel-dots-container');
 
-    // Create dots
-    if (dotsContainer) {
-      dotsContainer.innerHTML = "";
-      for (let i = 0; i < totalSlides; i++) {
-        const dot = document.createElement("button");
-        dot.className = "carousel-dot" + (i === 0 ? " active" : "");
-        dot.setAttribute("aria-label", "Go to slide " + (i + 1));
-        dot.addEventListener("click", function () {
-          goToSlide(i);
-        });
+    var currentIndex = 0;
+    var autoplayTimer = null;
+
+    function getVisibleCount() {
+      if (window.innerWidth >= 1024) return 3;
+      if (window.innerWidth >= 768) return 2;
+      return 1;
+    }
+
+    function getMaxIndex() {
+      return Math.max(0, slides.length - getVisibleCount());
+    }
+
+    function renderDots() {
+      if (!dotsContainer) return;
+      dotsContainer.innerHTML = '';
+      var maxIdx = getMaxIndex();
+      for (var i = 0; i <= maxIdx; i++) {
+        var dot = document.createElement('button');
+        dot.className = 'carousel-dot' + (i === currentIndex ? ' active' : '');
+        dot.setAttribute('type', 'button');
+        dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+        (function (idx) {
+          dot.addEventListener('click', function () {
+            goToSlide(idx);
+            resetAutoplay();
+          });
+        })(i);
         dotsContainer.appendChild(dot);
       }
     }
 
-    function goToSlide(index) {
-      currentIndex = (index + totalSlides) % totalSlides;
-      const stepPct = 100 / (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 768 ? 2 : 1);
-      const maxOffset = Math.max(0, totalSlides - (window.innerWidth >= 1024 ? 3 : window.innerWidth >= 768 ? 2 : 1));
-      const clampedIndex = Math.min(currentIndex, maxOffset);
+    function updateCarousel() {
+      var slideWidthPercent = 100 / getVisibleCount();
+      track.style.transform = 'translateX(-' + (currentIndex * slideWidthPercent) + '%)';
 
-      track.style.transform = "translateX(-" + (clampedIndex * stepPct) + "%)";
+      if (dotsContainer) {
+        var dots = dotsContainer.querySelectorAll('.carousel-dot');
+        dots.forEach(function (dot, idx) {
+          dot.classList.toggle('active', idx === currentIndex);
+        });
+      }
+    }
 
-      // Update dots
-      const dots = dotsContainer ? dotsContainer.querySelectorAll(".carousel-dot") : [];
-      dots.forEach(function (d, i) {
-        d.classList.toggle("active", i === clampedIndex);
-      });
+    function goToSlide(idx) {
+      var maxIdx = getMaxIndex();
+      currentIndex = Math.max(0, Math.min(idx, maxIdx));
+      updateCarousel();
     }
 
     if (prevBtn) {
-      prevBtn.addEventListener("click", function () {
-        goToSlide(currentIndex - 1);
+      prevBtn.addEventListener('click', function () {
+        currentIndex = currentIndex > 0 ? currentIndex - 1 : getMaxIndex();
+        updateCarousel();
+        resetAutoplay();
       });
     }
 
     if (nextBtn) {
-      nextBtn.addEventListener("click", function () {
-        goToSlide(currentIndex + 1);
+      nextBtn.addEventListener('click', function () {
+        currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
+        updateCarousel();
+        resetAutoplay();
       });
     }
 
-    // Auto rotate every 6 seconds
-    let autoInterval = setInterval(function () {
-      goToSlide(currentIndex + 1);
-    }, 6000);
-
-    track.addEventListener("mouseenter", function () {
-      clearInterval(autoInterval);
-    });
-
-    track.addEventListener("mouseleave", function () {
-      autoInterval = setInterval(function () {
-        goToSlide(currentIndex + 1);
-      }, 6000);
-    });
-  }
-
-  // 8. Mobile Navigation Hamburger Morph
-  function initMobileNavMorph() {
-    const btn = document.getElementById("mobile-menu-btn");
-    const menu = document.getElementById("mobile-menu");
-    if (!btn || !menu) return;
-
-    btn.addEventListener("click", function () {
-      const isOpen = btn.classList.toggle("hamburger-active");
-      menu.classList.toggle("hidden", !isOpen);
-      menu.hidden = !isOpen;
-      btn.setAttribute("aria-expanded", String(isOpen));
-    });
-  }
-
-  // 9. Public Theme Switcher
-  function initPublicThemeSwitcher() {
-    const toggles = document.querySelectorAll(".public-theme-toggle");
-    if (!toggles.length) return;
-
-    toggles.forEach(function (toggle) {
-      toggle.addEventListener("click", function () {
-        const current = document.documentElement.getAttribute("data-theme") || "light";
-        const next = current === "light" ? "dark" : "light";
-        document.documentElement.setAttribute("data-theme", next);
-        try {
-          localStorage.setItem("career_portal_public_theme", next);
-        } catch (e) {}
-      });
-    });
-
-    try {
-      const saved = localStorage.getItem("career_portal_public_theme") || "light";
-      document.documentElement.setAttribute("data-theme", saved);
-    } catch (e) {}
-  }
-
-  // 10. Bookmark & Save Job Micro-Interactions
-  function getSavedJobs() {
-    try {
-      return JSON.parse(localStorage.getItem("career_portal_saved_jobs") || "[]");
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function saveJobsList(list) {
-    try {
-      localStorage.setItem("career_portal_saved_jobs", JSON.stringify(list));
-    } catch (e) {}
-    updateSavedJobsUI();
-  }
-
-  function updateSavedJobsUI() {
-    const list = getSavedJobs();
-    const countBadges = document.querySelectorAll("#saved-roles-count");
-    countBadges.forEach(function (badge) {
-      badge.textContent = list.length;
-      badge.classList.remove("has-update");
-      void badge.offsetWidth; // trigger reflow
-      badge.classList.add("has-update");
-    });
-
-    // Sync button states on cards
-    const buttons = document.querySelectorAll(".save-job-btn");
-    buttons.forEach(function (btn) {
-      const id = btn.getAttribute("data-job-id");
-      const isSaved = list.some(function (item) { return String(item.id) === String(id); });
-      btn.classList.toggle("is-saved", isSaved);
-      btn.setAttribute("aria-pressed", String(isSaved));
-    });
-
-    renderSavedRolesDrawerList(list);
-  }
-
-  function initBookmarkSavedJobs() {
-    document.addEventListener("click", function (e) {
-      const btn = e.target.closest(".save-job-btn");
-      if (!btn) return;
-
-      e.preventDefault();
-      e.stopPropagation();
-
-      const id = btn.getAttribute("data-job-id");
-      const title = btn.getAttribute("data-job-title") || "Engineering Role";
-      const company = btn.getAttribute("data-job-company") || "Partner Company";
-      const location = btn.getAttribute("data-job-location") || "Remote";
-      const url = btn.getAttribute("data-job-url") || "/jobs/";
-
-      let list = getSavedJobs();
-      const existingIdx = list.findIndex(function (item) { return String(item.id) === String(id); });
-
-      if (existingIdx > -1) {
-        list.splice(existingIdx, 1);
-      } else {
-        list.push({ id: id, title: title, company: company, location: location, url: url });
-      }
-
-      saveJobsList(list);
-    });
-
-    updateSavedJobsUI();
-  }
-
-  // 11. Saved Roles Drawer Controller
-  function renderSavedRolesDrawerList(list) {
-    const container = document.getElementById("saved-roles-list");
-    if (!container) return;
-
-    if (!list.length) {
-      container.innerHTML = '<p class="text-center text-sm text-slate-400 py-12">No saved roles yet. Click the bookmark icon on any job card to save it for later.</p>';
-      return;
+    function startAutoplay() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      autoplayTimer = setInterval(function () {
+        currentIndex = currentIndex < getMaxIndex() ? currentIndex + 1 : 0;
+        updateCarousel();
+      }, 5500);
     }
 
-    container.innerHTML = "";
-    list.forEach(function (item) {
-      const div = document.createElement("div");
-      div.className = "flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-100 bg-slate-50/70 mb-3 hover:bg-slate-100/80 transition";
-      div.innerHTML = `
-        <div class="flex-1 min-w-0">
-          <a href="${item.url}" class="text-sm font-bold text-slate-900 hover:text-indigo-600 truncate block">${item.title}</a>
-          <div class="text-xs text-slate-500 mt-0.5">${item.company} &bull; 📍 ${item.location}</div>
-        </div>
-        <div class="flex items-center gap-2 flex-shrink-0">
-          <a href="${item.url}" class="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-bold text-white hover:bg-indigo-700">Apply</a>
-          <button type="button" class="remove-saved-btn text-slate-400 hover:text-red-500 p-1 text-xs" data-id="${item.id}" title="Remove">✕</button>
-        </div>
-      `;
-      container.appendChild(div);
+    function resetAutoplay() {
+      clearInterval(autoplayTimer);
+      startAutoplay();
+    }
+
+    track.addEventListener('mouseenter', function () { clearInterval(autoplayTimer); });
+    track.addEventListener('mouseleave', function () { startAutoplay(); });
+
+    window.addEventListener('resize', function () {
+      renderDots();
+      goToSlide(Math.min(currentIndex, getMaxIndex()));
     });
 
-    container.querySelectorAll(".remove-saved-btn").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const id = btn.getAttribute("data-id");
-        let currentList = getSavedJobs();
-        currentList = currentList.filter(function (it) { return String(it.id) !== String(id); });
-        saveJobsList(currentList);
-      });
-    });
+    renderDots();
+    updateCarousel();
+    startAutoplay();
   }
 
-  function initSavedRolesDrawer() {
-    const trigger = document.getElementById("saved-roles-nav-btn");
-    const drawer = document.getElementById("saved-roles-drawer");
-    const backdrop = document.getElementById("saved-roles-drawer-backdrop");
-    const closeBtn = document.getElementById("saved-roles-drawer-close");
-    const clearBtn = document.getElementById("clear-all-saved-btn");
+  /* --------------------------------------------------------------------------
+     6. Interactive Filter Pills (Hubs & Roles)
+     -------------------------------------------------------------------------- */
+  function initFilterPills() {
+    var pillButtons = document.querySelectorAll('.hub-pill-btn');
+    var hubCards = document.querySelectorAll('.hub-location-card');
 
-    if (!drawer) return;
+    if (!pillButtons.length || !hubCards.length) return;
 
-    function openDrawer() {
-      drawer.classList.add("active");
-      if (backdrop) backdrop.classList.add("active");
-      document.body.style.overflow = "hidden";
-    }
+    pillButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        pillButtons.forEach(function (b) { b.classList.remove('active', 'bg-indigo-600', 'text-white'); });
+        btn.classList.add('active', 'bg-indigo-600', 'text-white');
 
-    function closeDrawer() {
-      drawer.classList.remove("active");
-      if (backdrop) backdrop.classList.remove("active");
-      document.body.style.overflow = "";
-    }
-
-    if (trigger) trigger.addEventListener("click", openDrawer);
-    if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
-    if (backdrop) backdrop.addEventListener("click", closeDrawer);
-
-    if (clearBtn) {
-      clearBtn.addEventListener("click", function () {
-        saveJobsList([]);
-      });
-    }
-
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && drawer.classList.contains("active")) {
-        closeDrawer();
-      }
-    });
-  }
-
-  // 12. Global Hubs Filter Pills
-  function initHubFilterPills() {
-    const pills = document.querySelectorAll("#hub-filter-pills .hub-pill-btn");
-    const cards = document.querySelectorAll("#hub-cards-grid .hub-location-card");
-    if (!pills.length) return;
-
-    pills.forEach(function (pill) {
-      pill.addEventListener("click", function () {
-        pills.forEach(function (p) { p.classList.remove("active"); });
-        pill.classList.add("active");
-        const targetHub = pill.getAttribute("data-hub") || "all";
-
-        cards.forEach(function (card) {
-          const cardHub = card.getAttribute("data-hub");
-          if (targetHub === "all" || targetHub === cardHub) {
-            card.classList.add("is-active");
-            card.style.opacity = "1";
+        var filter = btn.getAttribute('data-hub');
+        hubCards.forEach(function (card) {
+          var cardHub = card.getAttribute('data-hub');
+          if (filter === 'all' || cardHub === filter || (filter === 'remote' && cardHub === 'remote')) {
+            card.style.display = 'block';
+            card.classList.add('fade-in-up', 'revealed');
           } else {
-            card.classList.remove("is-active");
-            card.style.opacity = "0.5";
+            card.style.display = 'none';
           }
         });
-
-        // Also highlight matching jobs in featured section
-        filterJobsByHub(targetHub);
-      });
-    });
-
-    function filterJobsByHub(hub) {
-      if (hub === "all") return;
-      const jobCards = document.querySelectorAll(".filterable-job-item");
-      jobCards.forEach(function (card) {
-        const loc = (card.getAttribute("data-location") || "").toLowerCase();
-        let match = false;
-        if (hub === "sf" && (loc.includes("francisco") || loc.includes("sf"))) match = true;
-        if (hub === "ny" && (loc.includes("york") || loc.includes("nyc"))) match = true;
-        if (hub === "london" && loc.includes("london")) match = true;
-        if (hub === "blr" && (loc.includes("bengaluru") || loc.includes("bangalore"))) match = true;
-        if (hub === "remote" && loc.includes("remote")) match = true;
-
-        if (match) {
-          card.classList.add("ring-2", "ring-indigo-500");
-          setTimeout(function () {
-            card.classList.remove("ring-2", "ring-indigo-500");
-          }, 2000);
-        }
-      });
-    }
-  }
-
-  // 13. Live Search & Empty-State Choreography
-  function initLiveSearchAndFilters() {
-    const searchInputs = document.querySelectorAll('input[type="search"][name="q"], input[type="search"][name="location"]');
-    const jobCards = document.querySelectorAll(".filterable-job-item");
-    const counterBadge = document.getElementById("featured-jobs-count-badge");
-    const emptyState = document.getElementById("jobs-empty-state");
-
-    if (!jobCards.length) return;
-
-    function executeFilter(query) {
-      const q = (query || "").trim().toLowerCase();
-      let visibleCount = 0;
-
-      jobCards.forEach(function (card) {
-        const title = (card.getAttribute("data-title") || "").toLowerCase();
-        const company = (card.getAttribute("data-company") || "").toLowerCase();
-        const location = (card.getAttribute("data-location") || "").toLowerCase();
-
-        const matches = !q || title.includes(q) || company.includes(q) || location.includes(q);
-
-        if (matches) {
-          card.classList.remove("is-filtered-out");
-          visibleCount++;
-        } else {
-          card.classList.add("is-filtered-out");
-        }
-      });
-
-      if (counterBadge) {
-        counterBadge.textContent = visibleCount + " open roles";
-      }
-
-      if (emptyState) {
-        if (visibleCount === 0) {
-          emptyState.classList.remove("hidden");
-        } else {
-          emptyState.classList.add("hidden");
-        }
-      }
-    }
-
-    searchInputs.forEach(function (inp) {
-      inp.addEventListener("input", function () {
-        executeFilter(inp.value);
       });
     });
   }
 
-  // 14. Scroll Progress & Back-To-Roles Floating Pill
-  function initScrollProgressAndBackToRoles() {
-    const progressBar = document.getElementById("top-scroll-progress-bar");
-    const backBtn = document.getElementById("back-to-roles-pill");
+  /* --------------------------------------------------------------------------
+     7. Saved Roles LocalStorage Manager & Slide-Out Drawer
+     -------------------------------------------------------------------------- */
+  function initSavedRolesManager() {
+    var STORAGE_KEY = 'career_portal_saved_roles_v2';
+    var savedDrawer = document.getElementById('saved-roles-drawer');
+    var drawerBackdrop = document.getElementById('saved-roles-drawer-backdrop');
+    var savedBtn = document.getElementById('saved-roles-nav-btn');
+    var closeBtn = document.getElementById('saved-roles-drawer-close');
+    var clearBtn = document.getElementById('clear-all-saved-btn');
+    var countBadge = document.getElementById('saved-roles-count');
+    var listContainer = document.getElementById('saved-roles-list');
 
-    function onScroll() {
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = docHeight > 0 ? (scrollY / docHeight) * 100 : 0;
-
-      if (progressBar) {
-        progressBar.style.width = Math.min(progress, 100) + "%";
-      }
-
-      if (backBtn) {
-        if (scrollY > 420) {
-          backBtn.classList.add("is-visible");
-        } else {
-          backBtn.classList.remove("is-visible");
-        }
+    function getSavedRoles() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
       }
     }
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
+    function saveRoles(roles) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(roles));
+      } catch (e) {}
+      updateUI();
+    }
 
-    if (backBtn) {
-      backBtn.addEventListener("click", function () {
-        const target = document.getElementById("open-roles-section") || document.getElementById("featured-jobs-heading");
-        if (target) {
-          target.scrollIntoView({ behavior: "smooth", block: "start" });
-        } else {
-          window.scrollTo({ top: 500, behavior: "smooth" });
+    function updateUI() {
+      var roles = getSavedRoles();
+      if (countBadge) countBadge.textContent = roles.length;
+
+      document.querySelectorAll('[data-save-role-btn]').forEach(function (btn) {
+        var id = btn.getAttribute('data-role-id');
+        var isSaved = roles.some(function (r) { return r.id === id; });
+        btn.classList.toggle('text-indigo-600', isSaved);
+        btn.classList.toggle('fill-indigo-600', isSaved);
+        btn.setAttribute('aria-pressed', isSaved ? 'true' : 'false');
+      });
+
+      if (listContainer) {
+        if (!roles.length) {
+          listContainer.innerHTML = '<p class="text-center text-sm text-slate-400 py-12">No saved roles yet. Click the bookmark icon on any job card to save it for later.</p>';
+          return;
         }
+
+        listContainer.innerHTML = roles.map(function (r) {
+          return '<div class="flex items-center justify-between rounded-xl border border-slate-100 bg-white p-3 shadow-sm hover:border-indigo-100 mb-3">' +
+                 '  <div class="pr-3">' +
+                 '    <h4 class="text-xs font-bold text-slate-900 line-clamp-1"><a href="' + (r.url || '#') + '" class="hover:text-indigo-600">' + r.title + '</a></h4>' +
+                 '    <p class="text-[11px] text-slate-500">' + r.company + ' &bull; ' + r.location + '</p>' +
+                 '  </div>' +
+                 '  <button type="button" class="remove-saved-role text-xs text-rose-500 hover:text-rose-700" data-remove-id="' + r.id + '" title="Remove">✕</button>' +
+                 '</div>';
+        }).join('');
+
+        listContainer.querySelectorAll('.remove-saved-role').forEach(function (rmBtn) {
+          rmBtn.addEventListener('click', function () {
+            var rmId = rmBtn.getAttribute('data-remove-id');
+            saveRoles(getSavedRoles().filter(function (r) { return r.id !== rmId; }));
+          });
+        });
+      }
+    }
+
+    document.querySelectorAll('[data-save-role-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var id = btn.getAttribute('data-role-id');
+        var title = btn.getAttribute('data-role-title') || 'Tech Role';
+        var company = btn.getAttribute('data-role-company') || 'Partner';
+        var location = btn.getAttribute('data-role-location') || 'Remote';
+        var url = btn.getAttribute('data-role-url') || '';
+
+        var current = getSavedRoles();
+        var exists = current.some(function (r) { return r.id === id; });
+        if (exists) {
+          saveRoles(current.filter(function (r) { return r.id !== id; }));
+        } else {
+          current.push({ id: id, title: title, company: company, location: location, url: url });
+          saveRoles(current);
+        }
+      });
+    });
+
+    function toggleDrawer(open) {
+      if (!savedDrawer || !drawerBackdrop) return;
+      savedDrawer.classList.toggle('active', open);
+      drawerBackdrop.classList.toggle('active', open);
+      savedDrawer.setAttribute('aria-hidden', open ? 'false' : 'true');
+    }
+
+    if (savedBtn) savedBtn.addEventListener('click', function () { toggleDrawer(true); });
+    if (closeBtn) closeBtn.addEventListener('click', function () { toggleDrawer(false); });
+    if (drawerBackdrop) drawerBackdrop.addEventListener('click', function () { toggleDrawer(false); });
+    if (clearBtn) clearBtn.addEventListener('click', function () { saveRoles([]); });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') toggleDrawer(false);
+    });
+
+    updateUI();
+  }
+
+  /* --------------------------------------------------------------------------
+     8. Spring Slide-Over Quick Apply Drawer
+     -------------------------------------------------------------------------- */
+  function initQuickApplyDrawer() {
+    var drawer = document.getElementById('application-drawer');
+    var backdrop = document.getElementById('drawer-backdrop');
+    var closeBtn = document.getElementById('drawer-close-btn');
+    var cancelBtn = document.getElementById('drawer-cancel-btn');
+    var form = document.getElementById('drawer-quick-apply-form');
+    var formContainer = document.getElementById('drawer-form-container');
+    var successCard = document.getElementById('drawer-success-card');
+
+    if (!drawer || !backdrop) return;
+
+    function openDrawer(title, company, meta) {
+      var titleEl = document.getElementById('drawer-job-title');
+      var compEl = document.getElementById('drawer-job-company');
+      var metaEl = document.getElementById('drawer-job-meta');
+
+      if (titleEl && title) titleEl.textContent = title;
+      if (compEl && company) compEl.textContent = company;
+      if (metaEl && meta) metaEl.textContent = meta;
+
+      if (formContainer) formContainer.style.display = 'block';
+      if (successCard) successCard.style.display = 'none';
+
+      drawer.classList.add('active');
+      backdrop.classList.add('active');
+      drawer.setAttribute('aria-hidden', 'false');
+    }
+
+    window.closeApplicationDrawer = function () {
+      drawer.classList.remove('active');
+      backdrop.classList.remove('active');
+      drawer.setAttribute('aria-hidden', 'true');
+    };
+
+    if (closeBtn) closeBtn.addEventListener('click', window.closeApplicationDrawer);
+    if (cancelBtn) cancelBtn.addEventListener('click', window.closeApplicationDrawer);
+    if (backdrop) backdrop.addEventListener('click', window.closeApplicationDrawer);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') window.closeApplicationDrawer();
+    });
+
+    document.querySelectorAll('[data-open-drawer-btn]').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        var card = btn.closest('.filterable-job-item, article');
+        var title = card ? card.getAttribute('data-title') : 'Engineering Role';
+        var company = card ? card.getAttribute('data-company') : 'Tech Partner';
+        var location = card ? card.getAttribute('data-location') : 'Remote';
+        openDrawer(title, company, location);
+      });
+    });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var submitBtn = document.getElementById('drawer-submit-btn');
+        if (submitBtn) {
+          submitBtn.innerHTML = '<span>Submitting Profile...</span>';
+          submitBtn.disabled = true;
+        }
+
+        setTimeout(function () {
+          if (formContainer) formContainer.style.display = 'none';
+          if (successCard) successCard.style.display = 'block';
+          if (submitBtn) {
+            submitBtn.innerHTML = '<span>Submit Application</span> &rarr;';
+            submitBtn.disabled = false;
+          }
+        }, 900);
       });
     }
   }
+
+  /* --------------------------------------------------------------------------
+     9. Floating Back-to-Roles Action Pill
+     -------------------------------------------------------------------------- */
+  function initBackToRolesPill() {
+    var pill = document.getElementById('back-to-roles-pill');
+    var rolesSection = document.getElementById('open-roles-section') || document.getElementById('featured-jobs-grid');
+    if (!pill || !rolesSection) return;
+
+    window.addEventListener('scroll', function () {
+      var scrollY = window.pageYOffset || document.documentElement.scrollTop;
+      var triggerPoint = rolesSection.offsetTop + 400;
+      if (scrollY > triggerPoint) {
+        pill.classList.add('visible');
+      } else {
+        pill.classList.remove('visible');
+      }
+    }, { passive: true });
+
+    pill.addEventListener('click', function () {
+      rolesSection.scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  /* --------------------------------------------------------------------------
+     10. Public Theme Switcher (Dark / Light)
+     -------------------------------------------------------------------------- */
+  function initPublicThemeToggle() {
+    var STORAGE_KEY = 'career_portal_public_theme';
+    var toggleButtons = document.querySelectorAll('.public-theme-toggle');
+    if (!toggleButtons.length) return;
+
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      try {
+        localStorage.setItem(STORAGE_KEY, theme);
+      } catch (e) {}
+    }
+
+    toggleButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var current = document.documentElement.getAttribute('data-theme') || 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+      });
+    });
+  }
+
 })();

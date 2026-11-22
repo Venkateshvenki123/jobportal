@@ -18,20 +18,20 @@
     <meta property="og:image" content="{% block og_image %}https://dummyimage.com/1200x630/4f46e5/ffffff&amp;text=CareerPortal{% endblock %}">
 
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}CareerPortal | Your Next Career Move{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}Find opportunities, courses, and practical career resources.{% endblock %}">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%BC%3C/text%3E%3C/svg%3E">
 
-    <!-- Google Font: Plus Jakarta Sans -->
+    <!-- Google Fonts: Plus Jakarta Sans -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- Public 60fps Animation Stylesheet -->
+    <!-- Public Design System & 60fps Micro-Animation Stylesheet -->
     <link rel="stylesheet" href="{% static 'css/public_animations.css' %}">
 
     <script>
-      // Apply theme before DOM rendering to avoid flash
+      // Apply theme before DOM rendering to eliminate any light/dark flash
       (function() {
         try {
           const saved = localStorage.getItem('career_portal_public_theme') || 'light';
@@ -56,22 +56,28 @@
     </script>
     {% endif %}
 
+    <!-- Tailwind Play CDN & Extensions -->
     <script>
         tailwind = {
             darkMode: ['selector', '[data-theme="dark"]'],
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
                     },
                     colors: {
                         brand: {
                             50: "#eef2ff",
                             100: "#e0e7ff",
+                            200: "#c7d2fe",
+                            300: "#a5b4fc",
+                            400: "#818cf8",
                             500: "#6366f1",
                             600: "#4f46e5",
                             700: "#4338ca",
-                            900: "#312e81"
+                            800: "#3730a3",
+                            900: "#312e81",
+                            950: "#1e1b4b"
                         }
                     }
                 }
@@ -79,10 +85,13 @@
         };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
+
     <style>
+        /* Essential Theme Surface Resets */
         body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: #f8fafc;
+            color: #0f172a;
             transition: background-color 0.3s ease, color 0.3s ease;
         }
         [data-theme="dark"] body {
@@ -93,12 +102,22 @@
             background-color: #111827 !important;
             color: #f8fafc;
         }
+        [data-theme="dark"] .bg-slate-50,
+        [data-theme="dark"] .bg-slate-50\/70,
+        [data-theme="dark"] .bg-slate-50\/50 {
+            background-color: #0f172a !important;
+        }
         [data-theme="dark"] .border-slate-200,
-        [data-theme="dark"] .border-slate-200\/80 {
-            border-color: #1f2937 !important;
+        [data-theme="dark"] .border-slate-200\/80,
+        [data-theme="dark"] .border-slate-200\/90,
+        [data-theme="dark"] .border-slate-100 {
+            border-color: #1e293b !important;
         }
         [data-theme="dark"] .text-slate-900 {
             color: #f8fafc !important;
+        }
+        [data-theme="dark"] .text-slate-800 {
+            color: #e2e8f0 !important;
         }
         [data-theme="dark"] .text-slate-700 {
             color: #cbd5e1 !important;
@@ -106,23 +125,21 @@
         [data-theme="dark"] .text-slate-600 {
             color: #94a3b8 !important;
         }
-        [data-theme="dark"] .bg-slate-50,
-        [data-theme="dark"] .bg-slate-50\/70 {
-            background-color: #0d121f !important;
-        }
     </style>
     {% block schema_markup %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col font-sans selection:bg-indigo-500 selection:text-white">
-    <!-- Top Razor-Thin Scroll Progress Bar -->
-    <div id="top-scroll-progress-bar" class="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #6366f1, #8b5cf6, #ec4899); z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
+<body class="flex min-h-screen flex-col font-sans selection:bg-indigo-600 selection:text-white">
+    <!-- Top Razor-Thin Reading Progress Bar -->
+    <div id="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 3px; width: 0%; background: linear-gradient(90deg, #4f46e5, #7c3aed, #06b6d4, #f43f5e); z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
 
     {% include "components/_messages.html" %}
     {% include "components/_navbar.html" %}
+
     <main class="flex-grow">
         {% block content %}{% endblock %}
     </main>
+
     {% include "components/_footer.html" %}
 
     <!-- Floating Back to Roles Pill -->
@@ -134,17 +151,18 @@
     <div id="saved-roles-drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
     <aside id="saved-roles-drawer" class="slide-drawer" role="dialog" aria-labelledby="saved-roles-title" aria-modal="true" aria-hidden="true">
         <div class="drawer-header">
-            <div class="flex items-center gap-2">
-                <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-50 text-sm text-indigo-600">🔖</span>
+            <div class="flex items-center gap-2.5">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-50 text-sm text-indigo-600">🔖</span>
                 <h3 id="saved-roles-title" class="text-base font-extrabold text-slate-900">Saved Job Roles</h3>
             </div>
-            <button type="button" id="saved-roles-drawer-close" class="drawer-close-btn" aria-label="Close saved roles drawer">✕</button>
+            <button type="button" id="saved-roles-drawer-close" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-800" aria-label="Close saved roles drawer">✕</button>
         </div>
         <div class="drawer-body" id="saved-roles-list">
             <p class="text-center text-sm text-slate-400 py-12">No saved roles yet. Click the bookmark icon on any job card to save it for later.</p>
         </div>
-        <div class="drawer-footer">
+        <div class="drawer-footer flex items-center justify-between">
             <button type="button" id="clear-all-saved-btn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Clear All</button>
+            <a href="/jobs/" class="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-indigo-700">Browse Jobs &rarr;</a>
         </div>
     </aside>
 

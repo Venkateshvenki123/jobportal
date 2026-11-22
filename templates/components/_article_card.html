@@ -1,38 +1,48 @@
-<article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-500/10">
+<article class="spotlight-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-500/10">
+    <!-- Top Animated Shimmer Accent -->
+    <div class="top-shimmer-bar"></div>
+
     <div>
         {% if article.featured_image %}
-        <div class="relative overflow-hidden">
-            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" class="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105">
+        <div class="relative overflow-hidden aspect-video w-full bg-slate-900">
+            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105">
             <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent"></div>
-            <span class="absolute bottom-3 left-3 rounded-full bg-slate-900/80 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md">
+            <span class="absolute bottom-3 left-3 rounded-full bg-slate-950/80 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md border border-white/10">
                 {{ article.get_resource_type_display }}
             </span>
         </div>
         {% else %}
-        <div class="flex h-40 w-full items-center justify-center bg-gradient-to-br from-indigo-600 to-purple-600 p-4 text-center">
-            <span class="text-4xl">📖</span>
+        <div class="relative flex h-36 w-full items-center justify-center bg-gradient-to-tr from-indigo-700 via-indigo-800 to-purple-800 p-4 text-center">
+            <span class="text-3xl">📖</span>
+            <span class="absolute bottom-3 left-3 rounded-full bg-slate-950/70 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                {{ article.get_resource_type_display }}
+            </span>
         </div>
         {% endif %}
 
         <div class="p-5">
             <div class="mb-2 flex items-center space-x-2 text-xs font-bold text-slate-400">
-                <span>⏱️ {{ article.reading_time_minutes }} min read</span>
-                <span aria-hidden="true">·</span>
+                <span class="text-indigo-600 font-extrabold">⏱️ {{ article.reading_time_minutes }} min read</span>
+                <span aria-hidden="true">&bull;</span>
                 <span>Updated {{ article.updated_at|date:"M Y" }}</span>
             </div>
-            <h2 class="line-clamp-2 text-base font-extrabold text-slate-900 transition-colors group-hover:text-indigo-600">
+
+            <h3 class="line-clamp-2 text-base font-black text-slate-900 group-hover:text-indigo-600 transition-colors leading-snug">
                 <a href="{% url 'resources:article_detail' article.slug %}" class="focus:outline-none">
                     {{ article.title }}
                 </a>
-            </h2>
-            <p class="mt-2.5 line-clamp-2 text-xs leading-relaxed text-slate-500">
+            </h3>
+
+            <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
                 {{ article.summary }}
             </p>
         </div>
     </div>
-    <div class="px-5 pb-5 pt-0">
-        <a href="{% url 'resources:article_detail' article.slug %}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 transition-all hover:gap-1.5 hover:text-indigo-800">
-            Read Full Guide <span>&rarr;</span>
+
+    <div class="border-t border-slate-100 px-5 pb-5 pt-3">
+        <a href="{% url 'resources:article_detail' article.slug %}" class="inline-flex items-center gap-1.5 text-xs font-black text-indigo-600 hover:text-indigo-700 transition">
+            <span>Read Full Guide</span>
+            <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
         </a>
     </div>
 </article>

@@ -1,67 +1,66 @@
-<article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10">
-    <!-- Top accent highlight line on hover -->
-    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+<article class="spotlight-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10">
+    <!-- Top Animated Shimmer Accent -->
+    <div class="top-shimmer-bar"></div>
 
     <div>
-        <div class="flex items-start justify-between gap-4">
-            <div class="flex items-center space-x-3.5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3">
                 {% if internship.company.logo %}
-                <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }}" class="h-12 w-12 rounded-xl border border-slate-100 bg-white object-contain p-1.5 shadow-sm transition-transform duration-200 group-hover:scale-105">
+                <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }} logo" loading="lazy" class="h-11 w-11 rounded-xl object-contain border border-slate-100 bg-slate-50 p-1">
                 {% else %}
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 text-base font-extrabold text-emerald-700 shadow-inner" aria-hidden="true">
-                    {{ internship.company.name|slice:":2"|upper }}
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 font-black text-white text-sm shadow-md shadow-emerald-500/20">
+                    {{ internship.company.name|make_list|first|upper }}
                 </div>
                 {% endif %}
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">{{ internship.company.name }}</h3>
-                    <div class="mt-1 flex items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-700">
-                            ⏳ {{ internship.duration }}
-                        </span>
-                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
+                    <span class="text-xs font-bold text-slate-500">{{ internship.company.name }}</span>
+                    <div class="flex items-center gap-2 mt-0.5">
+                        <span class="text-[11px] font-bold text-slate-400">⏳ {{ internship.duration }}</span>
+                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
                             {{ internship.get_work_mode_display }}
                         </span>
                     </div>
                 </div>
             </div>
             {% if internship.is_featured %}
-            <span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm">
+            <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-0.5 text-[11px] font-black text-amber-800 shadow-sm">
                 <span class="text-amber-500">★</span> Featured
             </span>
             {% endif %}
         </div>
 
-        <h2 class="mt-4 line-clamp-1 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-emerald-600">
+        <h3 class="mt-4 line-clamp-1 text-base font-black tracking-tight text-slate-900 group-hover:text-emerald-600 transition-colors">
             <a href="{% url 'internships:internship_detail' internship.slug %}" class="focus:outline-none">
                 {{ internship.title }}
             </a>
-        </h2>
+        </h3>
 
-        <div class="mt-3.5 flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 border border-slate-100">
+        <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 font-bold text-slate-600 border border-slate-100">
                 📍 {{ internship.location }}
             </span>
-            <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 border border-emerald-100">
+            <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 font-black text-emerald-800 border border-emerald-100">
                 💵 Stipend: {{ internship.stipend }}
             </span>
             {% if internship.eligibility %}
-            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 border border-slate-100">
+            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 font-semibold text-slate-600 border border-slate-100">
                 🎓 {{ internship.eligibility }}
             </span>
             {% endif %}
         </div>
     </div>
 
-    <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
         {% if internship.deadline %}
-        <span class="font-semibold text-rose-600 flex items-center gap-1">
+        <span class="font-bold text-rose-600 flex items-center gap-1">
             ⏰ Apply by {{ internship.deadline|date:"M d, Y" }}
         </span>
         {% else %}
-        <span class="font-medium text-slate-400">⚡ Open until filled</span>
+        <span class="font-semibold text-slate-400">⚡ Open until filled</span>
         {% endif %}
-        <a href="{% url 'internships:internship_detail' internship.slug %}" class="inline-flex items-center gap-1 font-bold text-emerald-600 transition-all hover:gap-1.5 hover:text-emerald-800">
-            View Details <span>&rarr;</span>
+        <a href="{% url 'internships:internship_detail' internship.slug %}" class="inline-flex items-center gap-1 font-black text-emerald-600 hover:text-emerald-800 transition">
+            <span>View Details</span>
+            <span>&rarr;</span>
         </a>
     </div>
 </article>

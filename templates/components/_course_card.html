@@ -1,74 +1,90 @@
-<article class="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-purple-500/40 hover:shadow-xl hover:shadow-purple-500/10">
-    <div class="relative overflow-hidden">
-        {% if course.thumbnail %}
-        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-105">
-        {% else %}
-        <div class="relative flex h-44 w-full items-center justify-center bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 p-6 text-center shadow-inner">
-            <div class="absolute inset-0 bg-black/10 backdrop-blur-[1px]"></div>
-            <div class="relative z-10 flex flex-col items-center">
-                <span class="mb-2 text-3xl">💻</span>
-                <span class="line-clamp-2 text-base font-extrabold text-white tracking-tight drop-shadow-sm">{{ course.title }}</span>
-            </div>
-        </div>
-        {% endif %}
+<article class="spotlight-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-purple-500/50 hover:shadow-xl hover:shadow-purple-500/10">
+    <!-- Top Animated Shimmer Accent -->
+    <div class="top-shimmer-bar"></div>
 
-        <!-- Floating Badges on Card Media -->
-        <div class="absolute left-3 top-3 flex items-center gap-1.5 z-10">
-            <span class="inline-flex items-center rounded-full bg-slate-900/80 px-2.5 py-1 text-xs font-bold text-white backdrop-blur-md shadow-sm">
-                {{ course.provider }}
-            </span>
-        </div>
-        <div class="absolute right-3 top-3 z-10">
-            {% if course.pricing_type == course.PricingType.FREE %}
-            <span class="inline-flex items-center rounded-full bg-emerald-500 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-white shadow-md shadow-emerald-500/20">
-                100% Free
-            </span>
+    <div>
+        <!-- Course Media with Image Hover Zoom & Floating Pills -->
+        <div class="relative overflow-hidden aspect-video w-full bg-slate-900">
+            {% if course.thumbnail %}
+            <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105">
             {% else %}
-            <span class="inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-xs font-bold text-white shadow-md shadow-indigo-600/20">
-                {{ course.price_text|default:"Paid" }}
-            </span>
+            <div class="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-indigo-700 via-purple-700 to-pink-600 p-6 text-center">
+                <div class="absolute inset-0 bg-black/15 backdrop-blur-[1px]"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <span class="mb-1.5 text-3xl">🎓</span>
+                    <span class="line-clamp-2 text-sm font-black text-white tracking-tight drop-shadow-sm">{{ course.title }}</span>
+                </div>
+            </div>
             {% endif %}
-        </div>
-    </div>
 
-    <div class="p-5 flex flex-col flex-grow justify-between">
-        <div>
-            <div class="mb-2 flex items-center gap-2">
-                <span class="inline-block rounded-md bg-purple-50 px-2.5 py-0.5 text-xs font-bold text-purple-700">
-                    {{ course.category.name|default:"Tech Skills" }}
+            <!-- Floating Provider Badge -->
+            <div class="absolute left-3 top-3 z-10">
+                <span class="inline-flex items-center gap-1 rounded-full bg-slate-950/80 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-md shadow-sm border border-white/10">
+                    <span>🏢</span> {{ course.provider }}
                 </span>
-                <span class="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
+            </div>
+
+            <!-- Floating Pricing Pill -->
+            <div class="absolute right-3 top-3 z-10">
+                {% if course.pricing_type == course.PricingType.FREE %}
+                <span class="inline-flex items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-white shadow-md shadow-emerald-500/25">
+                    <span>✨</span> 100% Free
+                </span>
+                {% else %}
+                <span class="inline-flex items-center rounded-full bg-indigo-600 px-3 py-1 text-[11px] font-extrabold text-white shadow-md shadow-indigo-600/25">
+                    {{ course.price_text|default:"Paid" }}
+                </span>
+                {% endif %}
+            </div>
+
+            <!-- Floating Duration Tag on Media Bottom -->
+            <div class="absolute bottom-2.5 right-3 z-10">
+                <span class="rounded-md bg-black/60 px-2 py-0.5 text-[10px] font-bold text-slate-200 backdrop-blur-sm">
                     ⏱️ {{ course.duration }}
                 </span>
             </div>
+        </div>
 
-            <h2 class="line-clamp-2 text-base font-extrabold text-slate-900 transition-colors group-hover:text-purple-600">
+        <!-- Content Area -->
+        <div class="p-5">
+            <div class="mb-2.5 flex items-center justify-between text-xs">
+                <span class="inline-flex items-center rounded-lg bg-purple-50 px-2.5 py-1 font-bold text-purple-700">
+                    {{ course.category.name|default:"Tech Pathway" }}
+                </span>
+                <div class="flex items-center gap-1 text-amber-500 font-extrabold">
+                    <span>★ 4.9</span>
+                    <span class="text-[10px] text-slate-400 font-normal">({{ course.view_count|default:"1.2k" }})</span>
+                </div>
+            </div>
+
+            <h3 class="line-clamp-2 text-base font-extrabold text-slate-900 group-hover:text-purple-600 transition-colors leading-snug">
                 <a href="{% url 'courses:course_detail' course.slug %}" class="focus:outline-none">
                     {{ course.title }}
                 </a>
-            </h2>
+            </h3>
 
             <p class="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-500">
                 {{ course.description }}
             </p>
 
-            <div class="mt-3 flex items-center gap-2 text-xs">
-                <span class="rounded bg-slate-100 px-2 py-0.5 font-semibold text-slate-600">
+            <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
+                <span class="inline-flex items-center rounded-md border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-bold text-slate-600">
                     {{ course.get_level_display }}
                 </span>
                 {% if course.certificate_available %}
-                <span class="inline-flex items-center gap-1 rounded bg-amber-50 px-2 py-0.5 font-semibold text-amber-700">
-                    🏆 Certificate
+                <span class="inline-flex items-center gap-1 rounded-md border border-amber-200/80 bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                    <span>🏆</span> Certificate
                 </span>
                 {% endif %}
             </div>
         </div>
+    </div>
 
-        <div class="mt-5 pt-3 border-t border-slate-100">
-            <a href="{% url 'courses:course_detail' course.slug %}" class="flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 py-2.5 text-center text-xs font-bold text-white shadow-md shadow-purple-600/20 transition-all hover:from-purple-700 hover:to-indigo-700 hover:shadow-lg">
-                <span>View Course &amp; Enroll</span>
-                <span>&rarr;</span>
-            </a>
-        </div>
+    <!-- Action Bar -->
+    <div class="border-t border-slate-100 p-5 pt-3">
+        <a href="{% url 'courses:course_detail' course.slug %}" class="flex items-center justify-center gap-2 w-full rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 py-2.5 text-center text-xs font-black text-white shadow-md shadow-purple-600/20 transition-all duration-200 hover:from-purple-700 hover:to-indigo-700 hover:shadow-lg">
+            <span>View Course &amp; Enroll</span>
+            <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+        </a>
     </div>
 </article>

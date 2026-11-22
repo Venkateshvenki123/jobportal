@@ -1,75 +1,94 @@
-<article class="spotlight-card filterable-job-item group relative flex flex-col justify-between overflow-hidden p-6" data-category="{{ job.category.slug|default:'general' }}" data-job-id="{{ job.id|default:job.slug }}" data-title="{{ job.title }}" data-company="{{ job.company.name }}" data-location="{{ job.location }}">
-    <!-- Top accent highlight line on hover -->
-    <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-0 transition-opacity duration-300 group-hover:opacity-100"></div>
+<article class="spotlight-card filterable-job-item group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-indigo-500/40 hover:shadow-xl hover:shadow-indigo-500/10" data-category="{{ job.category.slug|default:'general' }}" data-job-id="{{ job.id|default:job.slug }}" data-title="{{ job.title }}" data-company="{{ job.company.name }}" data-location="{{ job.location }}">
+    <!-- Top Animated Shimmer Accent -->
+    <div class="top-shimmer-bar"></div>
 
-    <div class="relative z-10">
+    <div>
+        <!-- Company Header Row -->
         <div class="flex items-start justify-between gap-4">
-            <div class="flex items-center space-x-3.5">
+            <div class="flex items-center gap-3.5">
                 {% if job.company.logo %}
-                <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="h-12 w-12 rounded-xl border border-slate-100 bg-white object-contain p-1.5 shadow-sm transition-transform duration-200 group-hover:scale-105">
+                <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }} logo" loading="lazy" class="h-12 w-12 rounded-xl object-contain border border-slate-100 bg-slate-50 p-1.5 shadow-sm">
                 {% else %}
-                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-50 to-indigo-100 text-base font-extrabold text-indigo-700 shadow-inner" aria-hidden="true">
-                    {{ job.company.name|slice:":2"|upper }}
+                <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-500 via-indigo-600 to-purple-600 font-black text-white text-base shadow-md shadow-indigo-500/20">
+                    {{ job.company.name|make_list|first|upper }}
                 </div>
                 {% endif %}
                 <div>
-                    <h3 class="company-name text-xs font-bold uppercase tracking-wider text-slate-400">{{ job.company.name }}</h3>
-                    <div class="mt-1 flex items-center gap-1.5">
-                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            {{ job.get_work_mode_display }}
-                        </span>
-                        <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-600">
-                            {{ job.get_job_type_display }}
-                        </span>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-600">{{ job.company.name }}</span>
+                        {% if job.company.is_verified %}
+                        <span class="inline-flex items-center text-xs text-indigo-600" title="Verified Corporate Partner">✓</span>
+                        {% endif %}
                     </div>
+                    <h3 class="mt-0.5 line-clamp-1 text-base sm:text-lg font-black tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">
+                        <a href="{% url 'jobs:job_detail' job.slug %}" class="focus:outline-none">
+                            {{ job.title }}
+                        </a>
+                    </h3>
                 </div>
             </div>
+
+            <!-- Bookmark Button & Featured Tag -->
             <div class="flex items-center gap-2">
                 {% if job.is_featured %}
-                <span class="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-1 text-xs font-bold text-amber-800 shadow-sm">
+                <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-0.5 text-[11px] font-black text-amber-800 shadow-sm">
                     <span class="text-amber-500">★</span> Featured
                 </span>
                 {% endif %}
-                <button type="button" class="save-job-btn inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200/60 bg-white/80 text-slate-400 transition hover:border-indigo-400 hover:text-indigo-600 focus:outline-none" data-job-id="{{ job.id|default:job.slug }}" data-job-title="{{ job.title }}" data-job-company="{{ job.company.name }}" data-job-location="{{ job.location }}" data-job-url="{% url 'jobs:job_detail' job.slug %}" title="Save role" aria-label="Save {{ job.title }}">
-                    <svg class="h-4 w-4 bookmark-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <button type="button" class="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-400 hover:border-indigo-300 hover:text-indigo-600 transition" data-save-role-btn data-role-id="{{ job.id|default:job.slug }}" data-role-title="{{ job.title }}" data-role-company="{{ job.company.name }}" data-role-location="{{ job.location }}" data-role-url="{% url 'jobs:job_detail' job.slug %}" title="Save Role" aria-label="Save this role">
+                    <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
                     </svg>
                 </button>
             </div>
         </div>
 
-        <h2 class="job-title mt-4 line-clamp-1 text-lg font-extrabold tracking-tight text-slate-900 transition-colors group-hover:text-indigo-600">
-            <a href="{% url 'jobs:job_detail' job.slug %}" class="focus:outline-none">
-                {{ job.title }}
-            </a>
-        </h2>
-
-        <div class="mt-3.5 flex flex-wrap items-center gap-2">
-            <span class="job-location inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 border border-slate-100">
+        <!-- Meta Pills Row -->
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 font-bold text-slate-700 border border-slate-100">
                 📍 {{ job.location }}
             </span>
-            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 border border-slate-100">
-                🎯 {{ job.get_experience_level_display }}
+            <span class="inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 font-extrabold text-indigo-700 border border-indigo-100">
+                💰 {{ job.salary|default:"Competitive Compensation" }}
             </span>
-            {% if job.salary %}
-            <span class="job-salary inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 border border-indigo-100">
-                💰 {{ job.salary }}
+            <span class="inline-flex items-center rounded-lg bg-slate-50 px-2.5 py-1 font-semibold text-slate-600 border border-slate-100">
+                {{ job.get_job_type_display }}
             </span>
-            {% endif %}
+            <span class="inline-flex items-center rounded-lg bg-slate-50 px-2.5 py-1 font-semibold text-slate-600 border border-slate-100">
+                {{ job.get_work_mode_display }}
+            </span>
         </div>
+
+        <!-- Skills Covered Chips -->
+        {% if job.skills %}
+        <div class="mt-3.5 flex flex-wrap items-center gap-1.5">
+            {% for skill in job.skills_list|slice:":4" %}
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                {{ skill }}
+            </span>
+            {% empty %}
+            {% for s in job.skills.split|slice:":3" %}
+            <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600">
+                {{ s }}
+            </span>
+            {% endfor %}
+            {% endfor %}
+        </div>
+        {% endif %}
     </div>
 
-    <div class="relative z-10 mt-6 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-400">
-        <span class="flex items-center gap-1">
-            🕒 Posted {{ job.created_at|timesince }} ago
+    <!-- Bottom Action Row -->
+    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+        <span class="text-slate-400 font-medium">
+            Posted {{ job.posted_date|timesince }} ago
         </span>
-        <div class="flex items-center gap-3">
-            <button type="button" class="trigger-quick-apply inline-flex items-center gap-1 rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-600 transition hover:bg-indigo-600 hover:text-white" title="Open quick apply drawer">
-                Quick Apply
+        <div class="flex items-center gap-2">
+            <button type="button" class="hidden sm:inline-flex rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-bold text-slate-700 hover:bg-slate-100 transition" data-open-drawer-btn>
+                Quick View
             </button>
-            <a href="{% url 'jobs:job_detail' job.slug %}" class="inline-flex items-center gap-1 font-bold text-slate-600 transition-all hover:text-indigo-600">
-                <span>Details</span> <span class="sliding-arrow-icon">&rarr;</span>
+            <a href="{% url 'jobs:job_apply' job.slug %}" target="_blank" rel="noopener noreferrer" data-track-click="job_apply_click" data-target-name="{{ job.title }} ({{ job.company.name }})" data-destination-url="{{ job.application_url }}" class="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-4 py-1.5 font-black text-white shadow-md shadow-indigo-600/20 transition hover:from-indigo-700 hover:to-purple-700">
+                <span>Apply</span>
+                <span>&rarr;</span>
             </a>
         </div>
     </div>
