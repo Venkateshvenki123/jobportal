@@ -170,8 +170,8 @@
             <div class="nav-group">
                 <div class="nav-section-label">OPERATIONS &amp; INSIGHTS</div>
 
-                <!-- 7. Applications -->
-                <a href="{% url 'admin:index' %}#pipeline-section" class="saas-nav-item" title="Candidate Applications">
+                <!-- 7. Applications & Opportunity Requests -->
+                <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="saas-nav-item {% if '/core/courseinternshiprequest/' in request.path %}active{% endif %}" title="Candidate Applications &amp; Opportunity Requests">
                     <span class="nav-icon">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -182,7 +182,7 @@
                         </svg>
                     </span>
                     <span class="nav-label">Applications</span>
-                    <span class="nav-badge-pill green">Pipeline</span>
+                    <span class="nav-badge-pill green">Verified</span>
                 </a>
 
                 <!-- 8. Analytics -->
@@ -310,11 +310,11 @@
                             </div>
                         </div>
                         <div class="notifications-list">
-                            <a href="{% url 'admin:index' %}#pipeline-section" class="notif-item unread">
+                            <a href="{% url 'admin:index' %}#applications-section" class="notif-item unread">
                                 <span class="notif-icon bg-indigo">👥</span>
                                 <div class="notif-content">
-                                    <div class="notif-title">New Candidate Application</div>
-                                    <div class="notif-text">Marcus Vance applied for QA Automation Lead.</div>
+                                    <div class="notif-title">Candidate Traffic Update</div>
+                                    <div class="notif-text">Active applicant clicks indexed across open job roles.</div>
                                     <span class="notif-time">10 min ago</span>
                                 </div>
                             </a>
@@ -591,12 +591,12 @@
                 </div>
                 <span class="saas-kbd">Dash</span>
             </a>
-            <a href="{% url 'admin:index' %}#pipeline-section" class="cmd-item">
+            <a href="{% url 'admin:index' %}#applications-section" class="cmd-item">
                 <div class="cmd-item-left">
                     <span>🎯</span>
-                    <span>Candidate Applications &amp; Pipeline</span>
+                    <span>Candidate Applications &amp; Traffic</span>
                 </div>
-                <span class="saas-kbd">Pipeline</span>
+                <span class="saas-kbd">Apps</span>
             </a>
             <a href="{% url 'admin:courses_course_changelist' %}" class="cmd-item">
                 <div class="cmd-item-left">
@@ -631,102 +631,6 @@
         </div>
     </div>
 </div>
-
-<!-- ======================================================================
-     SPLIT-SCREEN CANDIDATE REVIEW DRAWER
-     ====================================================================== -->
-<div class="cand-drawer-backdrop" id="cand-drawer-backdrop" aria-hidden="true"></div>
-
-<aside class="candidate-review-drawer" id="candidate-review-drawer" role="dialog" aria-modal="true" aria-labelledby="cand-drawer-name">
-    <div class="cand-drawer-header">
-        <div>
-            <span class="saas-badge badge-published">Active Candidate</span>
-            <h3 class="saas-page-title" id="cand-drawer-name" style="font-size: 1.25rem; margin-top: 4px;">Candidate Name</h3>
-            <p class="saas-text-muted" id="cand-drawer-role" style="font-size: 0.82rem; margin: 2px 0 0 0;">Target Role</p>
-        </div>
-        <button type="button" class="sidebar-collapse-btn" id="cand-drawer-close-btn" aria-label="Close candidate drawer">
-            ✕
-        </button>
-    </div>
-
-    <!-- Split-Screen Review Body -->
-    <div class="cand-drawer-split">
-        <!-- Left Pane: Resume & Profile Preview -->
-        <div class="cand-drawer-left">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                <h4 style="margin: 0; font-size: 0.95rem; font-weight: 800;">Resume &amp; Qualifications</h4>
-                <span class="cand-score" id="cand-drawer-score">96% Match</span>
-            </div>
-
-            <div style="background: var(--saas-bg-subtle); padding: 14px; border-radius: var(--saas-radius); border: 1px solid var(--saas-border); margin-bottom: 20px;">
-                <div style="font-size: 0.78rem; font-weight: 700; color: var(--saas-text-muted); margin-bottom: 4px;">EXPERIENCE LEVEL</div>
-                <div style="font-weight: 800; font-size: 0.95rem;" id="cand-drawer-exp">6 Years Professional</div>
-            </div>
-
-            <div style="margin-bottom: 20px;">
-                <h5 style="margin: 0 0 8px 0; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; color: var(--saas-text-muted);">Skills Verified</h5>
-                <div style="display: flex; flex-wrap: wrap; gap: 6px;" id="cand-drawer-skills">
-                    <span class="saas-pill pill-subtle">Python</span>
-                    <span class="saas-pill pill-subtle">Django</span>
-                    <span class="saas-pill pill-subtle">PostgreSQL</span>
-                    <span class="saas-pill pill-subtle">Docker</span>
-                    <span class="saas-pill pill-subtle">AWS</span>
-                </div>
-            </div>
-
-            <div>
-                <h5 style="margin: 0 0 8px 0; font-size: 0.82rem; font-weight: 800; text-transform: uppercase; color: var(--saas-text-muted);">Technical Overview</h5>
-                <p style="font-size: 0.85rem; line-height: 1.6; color: var(--saas-text-body); margin: 0;">
-                    Demonstrated expertise designing resilient backend systems, database performance optimization, and CI/CD pipelines. Strong communication skills and cross-functional leadership in agile environments.
-                </p>
-            </div>
-        </div>
-
-        <!-- Right Pane: Recruiter Evaluation & Stage Stepper -->
-        <div class="cand-drawer-right">
-            <h4 style="margin: 0 0 4px 0; font-size: 0.95rem; font-weight: 800;">Recruitment Stage Stepper</h4>
-            <p style="margin: 0 0 16px 0; font-size: 0.78rem; color: var(--saas-text-muted);">Advance or regress candidate along verified pipeline.</p>
-
-            <div class="stage-stepper">
-                <div class="stage-step-item active" data-stage="applied">
-                    <div class="step-circle">1</div>
-                    <span>Applied</span>
-                </div>
-                <div class="stage-step-item" data-stage="screening">
-                    <div class="step-circle">2</div>
-                    <span>Screen</span>
-                </div>
-                <div class="stage-step-item" data-stage="interview">
-                    <div class="step-circle">3</div>
-                    <span>Interview</span>
-                </div>
-                <div class="stage-step-item" data-stage="offer">
-                    <div class="step-circle">4</div>
-                    <span>Offer</span>
-                </div>
-                <div class="stage-step-item" data-stage="hired">
-                    <div class="step-circle">5</div>
-                    <span>Hired</span>
-                </div>
-            </div>
-
-            <div style="background: var(--saas-surface-card); border: 1px solid var(--saas-border); border-radius: var(--saas-radius); padding: 16px; margin-bottom: 20px;">
-                <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 6px;">Evaluation Notes</div>
-                <p style="font-size: 0.82rem; color: var(--saas-text-body); line-height: 1.5; margin: 0;" id="cand-drawer-notes">
-                    Strong candidate profile verified through direct application.
-                </p>
-            </div>
-
-            <div>
-                <div style="font-size: 0.82rem; font-weight: 800; margin-bottom: 8px;">Activity Log</div>
-                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.78rem; color: var(--saas-text-muted);">
-                    <div>&bull; Candidate applied via Quick Apply drawer &bull; Today</div>
-                    <div>&bull; Technical resume parsed and indexed &bull; Today</div>
-                </div>
-            </div>
-        </div>
-    </div>
-</aside>
 
 <!-- SaaS Admin Interactivity Controller -->
 <script src="{% static 'admin/js/glass_admin.js' %}"></script>
