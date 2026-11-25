@@ -22,6 +22,8 @@
     initBulkSelection();
     initFunnelDateSwitcher();
     initCalendarInteractions();
+    initAnimatedCounters();
+    initDropdownListeners();
   });
 
   // 2. Theme Toggle (Dark Glass / Light Glass)
@@ -618,4 +620,117 @@
       }, 400);
     }, 4500);
   };
+
+  // 13. Animated Counters (Counts numbers smoothly up on page load)
+  function initAnimatedCounters() {
+    const counters = document.querySelectorAll(".admin-counter");
+    if (!counters.length) return;
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    counters.forEach(function (counter) {
+      const rawTarget = counter.getAttribute("data-target") || counter.textContent;
+      const target = parseInt(String(rawTarget).replace(/[^0-9]/g, ""), 10);
+      if (isNaN(target)) return;
+
+      if (prefersReducedMotion) {
+        counter.textContent = target.toLocaleString();
+        return;
+      }
+
+      const duration = 1200;
+      const start = performance.now();
+
+      function updateCounter(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const ease = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(target * ease);
+        counter.textContent = val.toLocaleString();
+
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        } else {
+          counter.textContent = target.toLocaleString();
+        }
+      }
+
+      requestAnimationFrame(updateCounter);
+    });
+  }
+
+  // 14. Dropdown Menus (Notifications & Profile) & Settings Modal
+  window.toggleNotificationsMenu = function (e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById("notifications-menu-panel");
+    const profPanel = document.getElementById("profile-menu-panel");
+    if (profPanel) profPanel.classList.remove("active");
+    if (panel) panel.classList.toggle("active");
+  };
+
+  window.toggleProfileMenu = function (e) {
+    if (e) e.stopPropagation();
+    const panel = document.getElementById("profile-menu-panel");
+    const notifPanel = document.getElementById("notifications-menu-panel");
+    if (notifPanel) notifPanel.classList.remove("active");
+    if (panel) panel.classList.toggle("active");
+  };
+
+  window.openSettingsModal = function () {
+    const modal = document.getElementById("saas-settings-modal");
+    const profPanel = document.getElementById("profile-menu-panel");
+    if (profPanel) profPanel.classList.remove("active");
+    if (modal) modal.classList.add("active");
+  };
+
+  window.closeSettingsModal = function () {
+    const modal = document.getElementById("saas-settings-modal");
+    if (modal) modal.classList.remove("active");
+  };
+
+  window.switchSettingsTab = function (tabName) {
+    const tabs = document.querySelectorAll(".settings-tab-btn");
+    tabs.forEach(function (t) {
+      t.classList.toggle("active", t.getAttribute("data-tab") === tabName);
+    });
+    const contents = document.querySelectorAll(".settings-tab-content");
+    contents.forEach(function (c) {
+      if (c.id === "tab-content-" + tabName) {
+        c.classList.remove("hidden");
+      } else {
+        c.classList.add("hidden");
+      }
+    });
+  };
+
+  window.saveSettingsMock = function () {
+    window.closeSettingsModal();
+    window.showAdminToast("Platform settings saved successfully!", "success");
+  };
+
+  function initDropdownListeners() {
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("#notifications-dropdown-wrap")) {
+        const panel = document.getElementById("notifications-menu-panel");
+        if (panel) panel.classList.remove("active");
+      }
+      if (!e.target.closest("#profile-dropdown-wrap")) {
+        const profPanel = document.getElementById("profile-menu-panel");
+        if (profPanel) profPanel.classList.remove("active");
+      }
+    });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        const modal = document.getElementById("saas-settings-modal");
+        if (modal && modal.classList.contains("active")) {
+          window.closeSettingsModal();
+        }
+        const notifPanel = document.getElementById("notifications-menu-panel");
+        if (notifPanel) notifPanel.classList.remove("active");
+        const profPanel = document.getElementById("profile-menu-panel");
+        if (profPanel) profPanel.classList.remove("active");
+      }
+    });
+  }
 })();

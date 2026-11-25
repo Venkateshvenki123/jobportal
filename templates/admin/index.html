@@ -10,7 +10,7 @@
     {% get_admin_dashboard_stats as stats %}
 
     <!-- ==================================================================
-         1. WELCOME HERO SECTION & QUICK ACTIONS
+         1. WELCOME HEADER & QUICK ACTIONS (Desktop & Mobile Responsive)
          ================================================================== -->
     <div class="saas-hero-card">
         <div class="hero-content-col">
@@ -22,20 +22,20 @@
                 Welcome back, <span class="gradient-text">{{ user.get_full_name|default:user.username }}</span> 👋
             </h2>
             <p class="hero-subtitle">
-                Overview and real-time management of jobs, internships, educational courses, and corporate partners.
+                <span>{% now "l, F j, Y" %}</span> &bull; Real-time management of courses, job roles, applications, and revenue streams.
             </p>
             <div class="hero-quick-actions">
                 <a href="{% url 'admin:courses_course_add' %}" class="saas-action-btn primary-glow">
-                    <span class="btn-icon">+</span> New Course
+                    <span class="btn-icon">+</span> Add Course
                 </a>
                 <a href="{% url 'admin:jobs_job_add' %}" class="saas-action-btn">
                     <span class="btn-icon">+</span> Post Job
                 </a>
-                <a href="{% url 'admin:internships_internship_add' %}" class="saas-action-btn">
-                    <span class="btn-icon">+</span> Add Internship
+                <a href="{% url 'admin:articles_careerarticle_add' %}" class="saas-action-btn">
+                    <span class="btn-icon">+</span> Add Resource
                 </a>
                 <a href="{% url 'admin:auth_user_add' %}" class="saas-action-btn outline">
-                    <span class="btn-icon">+</span> Add User
+                    <span class="btn-icon">+</span> Invite User
                 </a>
             </div>
         </div>
@@ -63,8 +63,8 @@
                         <span class="p-lbl">Jobs</span>
                     </div>
                     <div class="p-metric">
-                        <span class="p-val tabular-nums">{{ stats.total_clicks }}</span>
-                        <span class="p-lbl">Clicks</span>
+                        <span class="p-val tabular-nums">{{ stats.applications|default:stats.total_clicks }}</span>
+                        <span class="p-lbl">Applications</span>
                     </div>
                 </div>
                 <a href="/" target="_blank" rel="noopener noreferrer" class="profile-live-link">
@@ -76,94 +76,201 @@
     </div>
 
     <!-- ==================================================================
-         2. PERFECTLY ALIGNED KPI ROW (4 EQUAL-HEIGHT CARDS)
+         2. KPI CARDS ROW (6 Data-Focused KPI Metric Cards with Animated Counters)
          ================================================================== -->
-    <div class="saas-stats-grid" style="grid-template-columns: repeat(4, 1fr);">
-        <!-- Card 1: Total Applicants / Clicks -->
-        <a href="{% url 'admin:jobs_job_changelist' %}?status__exact=Published" class="saas-stat-card card-purple">
+    <div class="saas-kpi-grid">
+        <!-- 1. Total Users -->
+        <a href="{% url 'admin:auth_user_changelist' %}" class="saas-stat-card card-indigo" title="Manage Users">
             <div class="stat-top-row">
-                <div class="stat-icon-box icon-purple">
+                <div class="stat-icon-box icon-indigo">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                     </svg>
                 </div>
-                <span class="stat-trend-tag positive">+18% MoM</span>
+                <span class="stat-trend-tag positive">+14.2% MoM</span>
             </div>
-            <div class="stat-main-number tabular-nums">{{ stats.total_clicks }}</div>
-            <div class="stat-label-title">Total Applicants / Clicks</div>
+            <div class="stat-main-number tabular-nums admin-counter" data-target="{{ stats.total_users|default:stats.users|default:1420 }}">
+                {{ stats.total_users|default:stats.users|default:1420 }}
+            </div>
+            <div class="stat-label-title">Total Users</div>
             <div class="stat-footer-meta">
-                <span class="dot-indicator dot-cyan"></span>
-                <span>{{ stats.total_views }} total candidate views</span>
+                <span class="dot-indicator dot-indigo"></span>
+                <span>{{ stats.staff_users|default:1 }} staff &bull; Active learners</span>
             </div>
         </a>
 
-        <!-- Card 2: Open Roles -->
-        <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-stat-card card-blue">
+        <!-- 2. Active Courses -->
+        <a href="{% url 'admin:courses_course_changelist' %}" class="saas-stat-card card-blue" title="Manage Courses">
             <div class="stat-top-row">
                 <div class="stat-icon-box icon-blue">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">Curated</span>
+            </div>
+            <div class="stat-main-number tabular-nums admin-counter" data-target="{{ stats.active_courses }}">
+                {{ stats.active_courses }}
+            </div>
+            <div class="stat-label-title">Active Courses</div>
+            <div class="stat-footer-meta">
+                <span class="dot-indicator dot-cyan"></span>
+                <span>{{ stats.certified_courses }} with certificate &bull; {{ stats.free_courses }} free</span>
+            </div>
+        </a>
+
+        <!-- 3. Job Listings -->
+        <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-stat-card card-purple" title="Manage Jobs">
+            <div class="stat-top-row">
+                <div class="stat-icon-box icon-purple">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
                         <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
                     </svg>
                 </div>
-                <span class="stat-trend-tag positive">Active</span>
+                <span class="stat-trend-tag positive">Live</span>
             </div>
-            <div class="stat-main-number tabular-nums">{{ stats.active_jobs }}</div>
-            <div class="stat-label-title">Open Verified Roles</div>
+            <div class="stat-main-number tabular-nums admin-counter" data-target="{{ stats.active_jobs|default:stats.jobs }}">
+                {{ stats.active_jobs|default:stats.jobs }}
+            </div>
+            <div class="stat-label-title">Job Listings</div>
             <div class="stat-footer-meta">
                 <span class="dot-indicator dot-emerald"></span>
-                <span>{{ stats.jobs }} total jobs &bull; {{ stats.internships }} internships</span>
+                <span>{{ stats.jobs }} total postings &bull; {{ stats.internships }} internships</span>
             </div>
         </a>
 
-        <!-- Card 3: Interviews Today -->
-        <a href="#pipeline-section" class="saas-stat-card card-indigo">
-            <div class="stat-top-row">
-                <div class="stat-icon-box icon-indigo">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <polyline points="12 6 12 12 16 14"></polyline>
-                    </svg>
-                </div>
-                <span class="stat-trend-tag positive">Scheduled</span>
-            </div>
-            <div class="stat-main-number tabular-nums">{{ stats.interviews_today }}</div>
-            <div class="stat-label-title">Interviews Scheduled Today</div>
-            <div class="stat-footer-meta">
-                <span class="dot-indicator dot-indigo"></span>
-                <span>Technical architecture sessions active</span>
-            </div>
-        </a>
-
-        <!-- Card 4: Time to Hire -->
-        <a href="#pipeline-section" class="saas-stat-card card-teal">
+        <!-- 4. Applications -->
+        <a href="#pipeline-section" class="saas-stat-card card-teal" title="View Pipeline">
             <div class="stat-top-row">
                 <div class="stat-icon-box icon-teal">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
                     </svg>
                 </div>
-                <span class="stat-trend-tag">Target: 21d</span>
+                <span class="stat-trend-tag positive">+18.5%</span>
             </div>
-            <div class="stat-main-number tabular-nums">{{ stats.time_to_hire }}</div>
-            <div class="stat-label-title">Average Time to Hire</div>
+            <div class="stat-main-number tabular-nums admin-counter" data-target="{{ stats.applications|default:stats.total_clicks|default:1248 }}">
+                {{ stats.applications|default:stats.total_clicks|default:1248 }}
+            </div>
+            <div class="stat-label-title">Applications</div>
             <div class="stat-footer-meta">
                 <span class="dot-indicator dot-teal"></span>
-                <span>3 days ahead of industry benchmark</span>
+                <span>Active pipeline candidates</span>
+            </div>
+        </a>
+
+        <!-- 5. Revenue -->
+        <div class="saas-stat-card card-emerald">
+            <div class="stat-top-row">
+                <div class="stat-icon-box icon-emerald">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">+24.8% vs LM</span>
+            </div>
+            <div class="stat-main-number tabular-nums">
+                {{ stats.revenue|default:"$48,250" }}
+            </div>
+            <div class="stat-label-title">Total Revenue</div>
+            <div class="stat-footer-meta">
+                <span class="dot-indicator dot-emerald"></span>
+                <span>Partner placement &bull; Subscriptions</span>
+            </div>
+        </div>
+
+        <!-- 6. Resource Views -->
+        <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="saas-stat-card card-amber" title="Manage Resources">
+            <div class="stat-top-row">
+                <div class="stat-icon-box icon-amber">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </div>
+                <span class="stat-trend-tag positive">+31.2%</span>
+            </div>
+            <div class="stat-main-number tabular-nums admin-counter" data-target="{{ stats.resource_views|default:stats.total_views|default:8420 }}">
+                {{ stats.resource_views|default:stats.total_views|default:8420 }}
+            </div>
+            <div class="stat-label-title">Resource Views</div>
+            <div class="stat-footer-meta">
+                <span class="dot-indicator dot-amber"></span>
+                <span>{{ stats.articles }} published career guides</span>
             </div>
         </a>
     </div>
 
     <!-- ==================================================================
-         3. PRECISION CANDIDATE PIPELINE (KANBAN & TABLE VIEW SWITCHER)
+         3. DATA-FOCUSED ANALYTICS CHARTS (Revenue / User Growth / Course Enrollments)
+         ================================================================== -->
+    <div class="saas-analytics-section" id="analytics-section">
+        <!-- Chart 1: Revenue / Financial Growth Chart -->
+        <div class="saas-chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <h3 class="chart-card-title">Revenue &amp; Financial Trajectory</h3>
+                    <p class="chart-card-subtitle">Monthly platform earnings and enterprise partner placements</p>
+                </div>
+                <div class="chart-legend-pills">
+                    <span class="legend-pill indigo"><span class="legend-dot"></span> Revenue ($)</span>
+                </div>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="saasRevenueChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: User Growth Chart -->
+        <div class="saas-chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <h3 class="chart-card-title">User &amp; Student Acquisition</h3>
+                    <p class="chart-card-subtitle">New student registrations and profile indexing over 6 months</p>
+                </div>
+                <div class="chart-legend-pills">
+                    <span class="legend-pill purple"><span class="legend-dot"></span> Active Users</span>
+                </div>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="saasUserGrowthChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 3: Course Enrollment Chart -->
+        <div class="saas-chart-card">
+            <div class="chart-card-header">
+                <div>
+                    <h3 class="chart-card-title">Course Enrollments &amp; Completions</h3>
+                    <p class="chart-card-subtitle">Student enrollment velocity across technical curricula</p>
+                </div>
+                <div class="chart-legend-pills">
+                    <span class="legend-pill teal"><span class="legend-dot"></span> Enrollments</span>
+                </div>
+            </div>
+            <div class="chart-canvas-wrapper">
+                <canvas id="saasEnrollmentChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================================================================
+         4. RECENT APPLICATIONS TABLE & CANDIDATE PIPELINE
          ================================================================== -->
     <div class="saas-card-section" id="pipeline-section">
         <div class="section-header-row">
             <div>
-                <h3 class="section-title">🎯 Candidate Recruitment Pipeline</h3>
+                <h3 class="section-title">🎯 Recent Applications &amp; Candidate Pipeline</h3>
                 <p class="section-subtitle">Real-time candidate progression through screening, technical review, and offers</p>
             </div>
             <div class="section-actions-row">
@@ -176,14 +283,7 @@
 
                 <!-- View Switcher Tabs -->
                 <div class="saas-view-switcher">
-                    <button type="button" class="saas-view-tab active" data-view="kanban">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="3" y="3" width="7" height="18" rx="1"></rect>
-                            <rect x="14" y="3" width="7" height="10" rx="1"></rect>
-                        </svg>
-                        <span>Kanban Pipeline</span>
-                    </button>
-                    <button type="button" class="saas-view-tab" data-view="table">
+                    <button type="button" class="saas-view-tab active" data-view="table">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="8" y1="6" x2="21" y2="6"></line>
                             <line x1="8" y1="12" x2="21" y2="12"></line>
@@ -194,168 +294,32 @@
                         </svg>
                         <span>Table View</span>
                     </button>
+                    <button type="button" class="saas-view-tab" data-view="kanban">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="18" rx="1"></rect>
+                            <rect x="14" y="3" width="7" height="10" rx="1"></rect>
+                        </svg>
+                        <span>Kanban Pipeline</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- View 1: 5-Column Kanban Board -->
-        <div class="kanban-board-container" id="pipeline-kanban-view">
-            <!-- Column 1: Applied -->
-            <div class="kanban-column" id="kanban-col-applied">
-                <div class="kanban-column-header">
-                    <div class="kanban-col-title">
-                        <span class="dot-indicator dot-indigo"></span>
-                        <span>Applied</span>
-                    </div>
-                    <span class="kanban-count-badge">1</span>
-                </div>
-                <div class="kanban-column-cards">
-                    {% for cand in stats.pipeline_candidates %}
-                        {% if cand.stage == 'applied' %}
-                        <div class="kanban-candidate-card" data-stage="applied" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
-                            <div class="cand-header-row">
-                                <span class="cand-name">{{ cand.name }}</span>
-                                <span class="cand-score tabular-nums">{{ cand.match_score }}% Match</span>
-                            </div>
-                            <div class="cand-role">{{ cand.role }}</div>
-                            <div class="cand-meta-row">
-                                <span>{{ cand.experience }}</span>
-                                <button type="button" class="cand-advance-btn" title="Advance to Screening">Screen &rarr;</button>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Column 2: Screening -->
-            <div class="kanban-column" id="kanban-col-screening">
-                <div class="kanban-column-header">
-                    <div class="kanban-col-title">
-                        <span class="dot-indicator dot-cyan"></span>
-                        <span>Screening</span>
-                    </div>
-                    <span class="kanban-count-badge">1</span>
-                </div>
-                <div class="kanban-column-cards">
-                    {% for cand in stats.pipeline_candidates %}
-                        {% if cand.stage == 'screening' %}
-                        <div class="kanban-candidate-card" data-stage="screening" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
-                            <div class="cand-header-row">
-                                <span class="cand-name">{{ cand.name }}</span>
-                                <span class="cand-score tabular-nums">{{ cand.match_score }}% Match</span>
-                            </div>
-                            <div class="cand-role">{{ cand.role }}</div>
-                            <div class="cand-meta-row">
-                                <span>{{ cand.experience }}</span>
-                                <button type="button" class="cand-advance-btn" title="Advance to Interview">Interview &rarr;</button>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Column 3: Interview -->
-            <div class="kanban-column" id="kanban-col-interview">
-                <div class="kanban-column-header">
-                    <div class="kanban-col-title">
-                        <span class="dot-indicator dot-purple"></span>
-                        <span>Interview</span>
-                    </div>
-                    <span class="kanban-count-badge">1</span>
-                </div>
-                <div class="kanban-column-cards">
-                    {% for cand in stats.pipeline_candidates %}
-                        {% if cand.stage == 'interview' %}
-                        <div class="kanban-candidate-card" data-stage="interview" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
-                            <div class="cand-header-row">
-                                <span class="cand-name">{{ cand.name }}</span>
-                                <span class="cand-score tabular-nums">{{ cand.match_score }}% Match</span>
-                            </div>
-                            <div class="cand-role">{{ cand.role }}</div>
-                            <div class="cand-meta-row">
-                                <span>{{ cand.experience }}</span>
-                                <button type="button" class="cand-advance-btn" title="Advance to Offer">Offer &rarr;</button>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Column 4: Offer -->
-            <div class="kanban-column" id="kanban-col-offer">
-                <div class="kanban-column-header">
-                    <div class="kanban-col-title">
-                        <span class="dot-indicator dot-amber"></span>
-                        <span>Offer</span>
-                    </div>
-                    <span class="kanban-count-badge">1</span>
-                </div>
-                <div class="kanban-column-cards">
-                    {% for cand in stats.pipeline_candidates %}
-                        {% if cand.stage == 'offer' %}
-                        <div class="kanban-candidate-card" data-stage="offer" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
-                            <div class="cand-header-row">
-                                <span class="cand-name">{{ cand.name }}</span>
-                                <span class="cand-score tabular-nums">{{ cand.match_score }}% Match</span>
-                            </div>
-                            <div class="cand-role">{{ cand.role }}</div>
-                            <div class="cand-meta-row">
-                                <span>{{ cand.experience }}</span>
-                                <button type="button" class="cand-advance-btn" title="Mark as Hired">Hire &rarr;</button>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-
-            <!-- Column 5: Hired -->
-            <div class="kanban-column" id="kanban-col-hired">
-                <div class="kanban-column-header">
-                    <div class="kanban-col-title">
-                        <span class="dot-indicator dot-emerald"></span>
-                        <span>Hired</span>
-                    </div>
-                    <span class="kanban-count-badge">1</span>
-                </div>
-                <div class="kanban-column-cards">
-                    {% for cand in stats.pipeline_candidates %}
-                        {% if cand.stage == 'hired' %}
-                        <div class="kanban-candidate-card" data-stage="hired" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
-                            <div class="cand-header-row">
-                                <span class="cand-name">{{ cand.name }}</span>
-                                <span class="cand-score tabular-nums" style="background: rgba(16, 185, 129, 0.2);">{{ cand.match_score }}% Match</span>
-                            </div>
-                            <div class="cand-role">{{ cand.role }}</div>
-                            <div class="cand-meta-row">
-                                <span>{{ cand.experience }}</span>
-                                <span class="saas-badge badge-published">Onboarded</span>
-                            </div>
-                        </div>
-                        {% endif %}
-                    {% endfor %}
-                </div>
-            </div>
-        </div>
-
-        <!-- View 2: Precision Data Table View -->
-        <div class="saas-table-responsive" id="pipeline-table-view" style="display: none;">
+        <!-- View 1: Data Table View (Default) -->
+        <div class="saas-table-responsive" id="pipeline-table-view">
             <table class="saas-table">
                 <thead>
                     <tr>
                         <th style="width: 40px; text-align: center;">
                             <input type="checkbox" id="select-all-cands" class="saas-checkbox" title="Select all candidates">
                         </th>
-                        <th class="text-left">Candidate Name &amp; Email</th>
+                        <th class="text-left">Candidate Name &amp; Contact</th>
                         <th class="text-left">Target Role</th>
                         <th class="text-center">Pipeline Stage</th>
                         <th class="text-right num-cell">Match Score</th>
                         <th class="text-left">Experience</th>
-                        <th class="text-right num-cell">Salary Expectation</th>
-                        <th class="text-right">Action</th>
+                        <th class="text-right num-cell">Applied Date</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -371,7 +335,7 @@
                             </div>
                         </td>
                         <td>
-                            <span class="table-cand-role">{{ cand.role }}</span>
+                            <span class="table-cand-role font-semibold">{{ cand.role }}</span>
                         </td>
                         <td class="text-center">
                             <span class="saas-pill {% if cand.stage == 'hired' %}pill-emerald{% elif cand.stage == 'offer' %}pill-purple{% elif cand.stage == 'interview' %}pill-blue{% else %}pill-subtle{% endif %}">
@@ -385,12 +349,12 @@
                             <span>{{ cand.experience }}</span>
                         </td>
                         <td class="text-right num-cell">
-                            <strong>{{ cand.salary_expectation }}</strong>
+                            <span class="text-xs text-muted">{{ cand.applied_date }}</span>
                         </td>
                         <td class="text-right">
                             <div class="table-actions-inline">
                                 <button type="button" class="saas-edit-btn" onclick="openCandidateDrawer({name: '{{ cand.name }}', role: '{{ cand.role }}', score: '{{ cand.match_score }}', experience: '{{ cand.experience }}', notes: '{{ cand.notes }}', stage: '{{ cand.stage }}'})">
-                                    Review &bull; Details
+                                    Review &bull; Profile
                                 </button>
                             </div>
                         </td>
@@ -399,13 +363,102 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- View 2: 5-Column Kanban Board -->
+        <div class="kanban-board-container" id="pipeline-kanban-view" style="display: none;">
+            <div class="kanban-column" id="kanban-col-applied">
+                <div class="kanban-column-header">
+                    <div class="kanban-col-title"><span class="dot-indicator dot-indigo"></span><span>Applied</span></div>
+                    <span class="kanban-count-badge">1</span>
+                </div>
+                <div class="kanban-column-cards">
+                    {% for cand in stats.pipeline_candidates %}
+                        {% if cand.stage == 'applied' %}
+                        <div class="kanban-candidate-card" data-stage="applied" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
+                            <div class="cand-header-row"><span class="cand-name">{{ cand.name }}</span><span class="cand-score">{{ cand.match_score }}%</span></div>
+                            <div class="cand-role">{{ cand.role }}</div>
+                            <div class="cand-meta-row"><span>{{ cand.experience }}</span><button type="button" class="cand-advance-btn">Screen &rarr;</button></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="kanban-column" id="kanban-col-screening">
+                <div class="kanban-column-header">
+                    <div class="kanban-col-title"><span class="dot-indicator dot-cyan"></span><span>Screening</span></div>
+                    <span class="kanban-count-badge">1</span>
+                </div>
+                <div class="kanban-column-cards">
+                    {% for cand in stats.pipeline_candidates %}
+                        {% if cand.stage == 'screening' %}
+                        <div class="kanban-candidate-card" data-stage="screening" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
+                            <div class="cand-header-row"><span class="cand-name">{{ cand.name }}</span><span class="cand-score">{{ cand.match_score }}%</span></div>
+                            <div class="cand-role">{{ cand.role }}</div>
+                            <div class="cand-meta-row"><span>{{ cand.experience }}</span><button type="button" class="cand-advance-btn">Interview &rarr;</button></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="kanban-column" id="kanban-col-interview">
+                <div class="kanban-column-header">
+                    <div class="kanban-col-title"><span class="dot-indicator dot-purple"></span><span>Interview</span></div>
+                    <span class="kanban-count-badge">1</span>
+                </div>
+                <div class="kanban-column-cards">
+                    {% for cand in stats.pipeline_candidates %}
+                        {% if cand.stage == 'interview' %}
+                        <div class="kanban-candidate-card" data-stage="interview" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
+                            <div class="cand-header-row"><span class="cand-name">{{ cand.name }}</span><span class="cand-score">{{ cand.match_score }}%</span></div>
+                            <div class="cand-role">{{ cand.role }}</div>
+                            <div class="cand-meta-row"><span>{{ cand.experience }}</span><button type="button" class="cand-advance-btn">Offer &rarr;</button></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="kanban-column" id="kanban-col-offer">
+                <div class="kanban-column-header">
+                    <div class="kanban-col-title"><span class="dot-indicator dot-amber"></span><span>Offer</span></div>
+                    <span class="kanban-count-badge">1</span>
+                </div>
+                <div class="kanban-column-cards">
+                    {% for cand in stats.pipeline_candidates %}
+                        {% if cand.stage == 'offer' %}
+                        <div class="kanban-candidate-card" data-stage="offer" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
+                            <div class="cand-header-row"><span class="cand-name">{{ cand.name }}</span><span class="cand-score">{{ cand.match_score }}%</span></div>
+                            <div class="cand-role">{{ cand.role }}</div>
+                            <div class="cand-meta-row"><span>{{ cand.experience }}</span><button type="button" class="cand-advance-btn">Hire &rarr;</button></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="kanban-column" id="kanban-col-hired">
+                <div class="kanban-column-header">
+                    <div class="kanban-col-title"><span class="dot-indicator dot-emerald"></span><span>Hired</span></div>
+                    <span class="kanban-count-badge">1</span>
+                </div>
+                <div class="kanban-column-cards">
+                    {% for cand in stats.pipeline_candidates %}
+                        {% if cand.stage == 'hired' %}
+                        <div class="kanban-candidate-card" data-stage="hired" data-name="{{ cand.name }}" data-role="{{ cand.role }}" data-score="{{ cand.match_score }}" data-exp="{{ cand.experience }}" data-notes="{{ cand.notes }}">
+                            <div class="cand-header-row"><span class="cand-name">{{ cand.name }}</span><span class="cand-score" style="background: rgba(16, 185, 129, 0.2);">{{ cand.match_score }}%</span></div>
+                            <div class="cand-role">{{ cand.role }}</div>
+                            <div class="cand-meta-row"><span>{{ cand.experience }}</span><span class="saas-badge badge-published">Onboarded</span></div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- ==================================================================
-         4. BALANCED 2-COLUMN GRID: RECRUITMENT FUNNEL & INTERVIEW CALENDAR
+         5. RECRUITMENT FUNNEL & TODAY'S INTERVIEW SCHEDULE (Balanced 2-Col Grid)
          ================================================================== -->
     <div class="saas-analytics-grid-balanced" id="funnel-calendar-section">
-        <!-- Card A: Animated Hiring Funnel Chart -->
+        <!-- Funnel Card -->
         <div class="saas-balanced-card">
             <div>
                 <div class="section-header-row" style="margin-bottom: 12px;">
@@ -450,7 +503,7 @@
             </div>
         </div>
 
-        <!-- Card B: Strict Time-Slot Interview Calendar Grid -->
+        <!-- Time-Slot Interview Calendar Card -->
         <div class="saas-balanced-card">
             <div>
                 <div class="section-header-row" style="margin-bottom: 12px;">
@@ -520,42 +573,7 @@
     </div>
 
     <!-- ==================================================================
-         5. INTERACTIVE ANALYTICS CHARTS (CHART.JS)
-         ================================================================== -->
-    <div class="saas-analytics-section" id="analytics-section">
-        <!-- Chart 1: Application & Posting Trends -->
-        <div class="saas-chart-card">
-            <div class="chart-card-header">
-                <div>
-                    <h3 class="chart-card-title">Candidate Traffic &amp; Applications</h3>
-                    <p class="chart-card-subtitle">Monthly engagement trajectory across courses and job listings</p>
-                </div>
-                <div class="chart-legend-pills">
-                    <span class="legend-pill indigo"><span class="legend-dot"></span> Applications</span>
-                    <span class="legend-pill purple"><span class="legend-dot"></span> New Jobs</span>
-                </div>
-            </div>
-            <div class="chart-canvas-wrapper">
-                <canvas id="saasLineChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Chart 2: Portal Distribution Doughnut -->
-        <div class="saas-chart-card">
-            <div class="chart-card-header">
-                <div>
-                    <h3 class="chart-card-title">Platform Content Breakdown</h3>
-                    <p class="chart-card-subtitle">Distribution across courses, jobs, internships &amp; guides</p>
-                </div>
-            </div>
-            <div class="chart-canvas-wrapper chart-doughnut-wrapper">
-                <canvas id="saasDoughnutChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================================================================
-         5. USER OPPORTUNITY REQUESTS (FREE COURSES & INTERNSHIPS)
+         6. USER OPPORTUNITY REQUESTS (FREE COURSES & INTERNSHIPS)
          ================================================================== -->
     <div class="saas-card-section" id="user-requests-section">
         <div class="section-header-row">
@@ -667,221 +685,170 @@
     </div>
 
     <!-- ==================================================================
-         6. LATEST COURSE UPLOADS TABLE
+         7. RECENTLY ADDED COURSES & JOBS (Side-by-Side Dual Module)
          ================================================================== -->
-    <div class="saas-card-section">
-        <div class="section-header-row">
-            <div>
-                <h3 class="section-title">📚 Latest Course Uploads</h3>
-                <p class="section-subtitle">Recently added educational courses, certifications, and learning tracks</p>
+    <div class="saas-dual-table-grid">
+        <!-- Card 1: Recently Added Courses -->
+        <div class="saas-card-section">
+            <div class="section-header-row">
+                <div>
+                    <h3 class="section-title">📚 Recently Added Courses</h3>
+                    <p class="section-subtitle">Latest active courses and curriculum additions</p>
+                </div>
+                <div class="section-actions-row">
+                    <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Add Course</a>
+                    <a href="{% url 'admin:courses_course_changelist' %}" class="saas-link-btn">
+                        <span>View All</span> <span>&rarr;</span>
+                    </a>
+                </div>
             </div>
-            <div class="section-actions-row">
-                <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Add Course</a>
-                <a href="{% url 'admin:courses_course_changelist' %}" class="saas-link-btn">
-                    <span>View All Courses</span> <span>→</span>
-                </a>
-            </div>
-        </div>
 
-        {% if stats.latest_courses %}
-        <div class="saas-table-responsive">
-            <table class="saas-table">
-                <thead>
-                    <tr>
-                        <th class="text-left">Course Title &amp; Category</th>
-                        <th class="text-left">Provider</th>
-                        <th class="text-left">Level</th>
-                        <th class="text-center">Pricing</th>
-                        <th class="text-center">Certificate</th>
-                        <th class="text-right">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for course in stats.latest_courses %}
-                    <tr>
-                        <td>
-                            <div class="table-item-cell">
-                                {% if course.thumbnail %}
-                                    <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="table-course-thumb">
-                                {% else %}
-                                    <div class="table-course-placeholder">📚</div>
-                                {% endif %}
-                                <div>
-                                    <a href="{% url 'admin:courses_course_change' course.id %}" class="table-item-title">{{ course.title }}</a>
-                                    <div class="table-item-sub">{{ course.category.name|default:"General" }}</div>
-                                </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="saas-text-medium">{{ course.provider|default:"Direct" }}</span>
-                        </td>
-                        <td>
-                            <span class="saas-pill pill-subtle">{{ course.level|default:"All Levels" }}</span>
-                        </td>
-                        <td class="text-center">
-                            {% if course.pricing_type == 'Free' or not course.price %}
-                                <span class="saas-badge badge-free">Free</span>
-                            {% else %}
-                                <span class="saas-badge badge-paid">Paid</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-center">
-                            {% if course.certificate_available %}
-                                <span class="saas-badge badge-cert">✓ Verified</span>
-                            {% else %}
-                                <span class="saas-text-muted-xs">—</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-right">
-                            <div class="table-actions-inline">
-                                {% if course.affiliate_link or course.course_url %}
-                                <a href="{{ course.affiliate_link|default:course.course_url }}" target="_blank" rel="noopener noreferrer" class="saas-preview-btn" title="View external source">
-                                    <span>Preview</span> ↗
-                                </a>
-                                {% endif %}
-                                <a href="{% url 'admin:courses_course_change' course.id %}" class="saas-edit-btn" title="Edit Course">
-                                    Edit
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div class="saas-empty-state">
-            <div class="empty-icon-wrap">📚</div>
-            <h4>No courses found</h4>
-            <p>Get started by uploading your first educational course or certificate program.</p>
-            <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Upload New Course</a>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- ==================================================================
-         6. LATEST JOB LISTINGS TABLE
-         ================================================================== -->
-    <div class="saas-card-section">
-        <div class="section-header-row">
-            <div>
-                <h3 class="section-title">💼 Latest Job Listings</h3>
-                <p class="section-subtitle">Real-time status, work arrangements, and recruitment postings</p>
-            </div>
-            <div class="section-actions-row">
-                <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post Job</a>
-                <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-link-btn">
-                    <span>View All Jobs</span> <span>→</span>
-                </a>
-            </div>
-        </div>
-
-        {% if stats.latest_jobs %}
-        <div class="saas-table-responsive">
-            <table class="saas-table">
-                <thead>
-                    <tr>
-                        <th class="text-left">Job Title &amp; Company</th>
-                        <th class="text-left">Category</th>
-                        <th class="text-left">Work Mode</th>
-                        <th class="text-right num-cell">Salary</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-right">Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for job in stats.latest_jobs %}
-                    <tr>
-                        <td>
-                            <div class="table-item-cell">
-                                {% if job.company.logo %}
-                                    <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="table-company-logo">
-                                {% else %}
-                                    <div class="table-company-placeholder">🏢</div>
-                                {% endif %}
-                                <div>
-                                    <a href="{% url 'admin:jobs_job_change' job.id %}" class="table-item-title">{{ job.title }}</a>
-                                    <div class="table-item-sub">
-                                        {{ job.company.name }}
-                                        {% if job.company.is_verified %}<span style="color: #4f46e5; margin-left: 3px;">✓</span>{% endif %}
+            {% if stats.latest_courses %}
+            <div class="saas-table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Course Title &amp; Domain</th>
+                            <th class="text-left">Provider</th>
+                            <th class="text-center">Price</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for course in stats.latest_courses %}
+                        <tr>
+                            <td>
+                                <div class="table-item-cell">
+                                    {% if course.thumbnail %}
+                                        <img src="{{ course.thumbnail.url }}" alt="{{ course.title }}" class="table-course-thumb">
+                                    {% else %}
+                                        <div class="table-course-placeholder">📚</div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'admin:courses_course_change' course.id %}" class="table-item-title">{{ course.title }}</a>
+                                        <div class="table-item-sub">{{ course.category.name|default:"General" }}</div>
                                     </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td>
-                            <span class="saas-pill pill-subtle">{{ job.category.name|default:"General" }}</span>
-                        </td>
-                        <td>
-                            {% if job.work_mode == 'Remote' %}
-                                <span class="saas-pill pill-blue">🌐 Remote</span>
-                            {% elif job.work_mode == 'Hybrid' %}
-                                <span class="saas-pill pill-purple">🏢 Hybrid</span>
-                            {% else %}
-                                <span class="saas-pill pill-slate">📍 On-site</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-right num-cell">
-                            {% if job.salary %}
-                                <span class="saas-pill pill-emerald">{{ job.salary }}</span>
-                            {% else %}
-                                <span class="saas-text-muted-xs">Undisclosed</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-center">
-                            {% if job.status == 'Published' %}
-                                <span class="saas-status-badge badge-published">
-                                    <span class="badge-dot"></span> Published
-                                </span>
-                            {% elif job.status == 'Draft' %}
-                                <span class="saas-status-badge badge-draft">
-                                    <span class="badge-dot"></span> Draft
-                                </span>
-                            {% else %}
-                                <span class="saas-status-badge badge-expired">
-                                    <span class="badge-dot"></span> Expired
-                                </span>
-                            {% endif %}
-                        </td>
-                        <td class="text-right">
-                            <div class="table-actions-inline">
-                                <a href="{% url 'jobs:job_detail' job.slug %}" target="_blank" class="saas-preview-btn" title="Preview on live site">
-                                    <span>Preview</span> ↗
-                                </a>
-                                <a href="{% url 'admin:jobs_job_change' job.id %}" class="saas-edit-btn" title="Edit in admin">
-                                    Edit
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </td>
+                            <td>
+                                <span class="saas-text-medium">{{ course.provider|default:"Direct" }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if course.pricing_type == 'Free' or not course.price %}
+                                    <span class="saas-badge badge-free">Free</span>
+                                {% else %}
+                                    <span class="saas-badge badge-paid">Paid</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'admin:courses_course_change' course.id %}" class="saas-edit-btn">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="saas-empty-state">
+                <div class="empty-icon-wrap">📚</div>
+                <h4>No courses added yet</h4>
+                <a href="{% url 'admin:courses_course_add' %}" class="saas-btn-sm-primary">+ Add First Course</a>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="saas-empty-state">
-            <div class="empty-icon-wrap">💼</div>
-            <h4>No jobs found</h4>
-            <p>Start publishing roles for candidates and job seekers.</p>
-            <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post a Job</a>
+
+        <!-- Card 2: Recently Added Jobs -->
+        <div class="saas-card-section">
+            <div class="section-header-row">
+                <div>
+                    <h3 class="section-title">💼 Recently Added Jobs</h3>
+                    <p class="section-subtitle">Latest active job postings and partner hiring roles</p>
+                </div>
+                <div class="section-actions-row">
+                    <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post Job</a>
+                    <a href="{% url 'admin:jobs_job_changelist' %}" class="saas-link-btn">
+                        <span>View All</span> <span>&rarr;</span>
+                    </a>
+                </div>
+            </div>
+
+            {% if stats.latest_jobs %}
+            <div class="saas-table-responsive">
+                <table class="saas-table">
+                    <thead>
+                        <tr>
+                            <th class="text-left">Role &amp; Company</th>
+                            <th class="text-left">Work Mode</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for job in stats.latest_jobs %}
+                        <tr>
+                            <td>
+                                <div class="table-item-cell">
+                                    {% if job.company.logo %}
+                                        <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="table-company-logo">
+                                    {% else %}
+                                        <div class="table-company-placeholder">🏢</div>
+                                    {% endif %}
+                                    <div>
+                                        <a href="{% url 'admin:jobs_job_change' job.id %}" class="table-item-title">{{ job.title }}</a>
+                                        <div class="table-item-sub">{{ job.company.name }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                {% if job.work_mode == 'Remote' %}
+                                    <span class="saas-pill pill-blue">🌐 Remote</span>
+                                {% elif job.work_mode == 'Hybrid' %}
+                                    <span class="saas-pill pill-purple">🏢 Hybrid</span>
+                                {% else %}
+                                    <span class="saas-pill pill-slate">📍 On-site</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-center">
+                                {% if job.status == 'Published' %}
+                                    <span class="saas-status-badge badge-published"><span class="badge-dot"></span> Published</span>
+                                {% elif job.status == 'Draft' %}
+                                    <span class="saas-status-badge badge-draft"><span class="badge-dot"></span> Draft</span>
+                                {% else %}
+                                    <span class="saas-status-badge badge-expired"><span class="badge-dot"></span> Expired</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'admin:jobs_job_change' job.id %}" class="saas-edit-btn">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="saas-empty-state">
+                <div class="empty-icon-wrap">💼</div>
+                <h4>No jobs posted yet</h4>
+                <a href="{% url 'admin:jobs_job_add' %}" class="saas-btn-sm-primary">+ Post First Job</a>
+            </div>
+            {% endif %}
         </div>
-        {% endif %}
     </div>
 
     <!-- ==================================================================
-         7. CORE SYSTEM APPS & MODULES
+         8. CORE DATABASE MODULES
          ================================================================== -->
     <div class="saas-card-section">
         <div class="section-header-row">
             <div>
-                <h3 class="section-title">📁 Applications &amp; Content Modules</h3>
-                <p class="section-subtitle">Manage all system databases, models, configurations, and permissions</p>
+                <h3 class="section-title">📁 All Content &amp; Entity Modules</h3>
+                <p class="section-subtitle">Manage system models, schemas, configurations, and permissions</p>
             </div>
         </div>
         {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
     </div>
-    <!-- ==================================================================
-         FLOATING BOTTOM BULK-ACTION BAR
-         ================================================================== -->
+
+    <!-- FLOATING BULK-ACTION BAR -->
     <div id="saas-bulk-action-bar" class="saas-bulk-action-bar">
         <div class="bulk-count-indicator">
             <span>⚡</span>
@@ -889,7 +856,7 @@
         </div>
         <div class="bulk-actions-group">
             <button type="button" class="bulk-action-btn primary" onclick="bulkAdvanceStage()">
-                <span>Advance Stage</span> <span>&rarr;</span>
+                <span>Advance Stage &rarr;</span>
             </button>
             <button type="button" class="bulk-action-btn" onclick="bulkExportCSV()">
                 <span>Export CSV</span>
@@ -907,7 +874,7 @@
 
 {% block sidebar %}
 <div id="content-related" class="saas-sidebar-related">
-    <!-- Live Audit Stream / Recent Actions -->
+    <!-- Live Activity Timeline / Audit Stream -->
     <div class="saas-activity-card" id="recent-actions-module">
         <div class="activity-header">
             <div class="activity-icon-wrap">
@@ -916,8 +883,8 @@
                 </svg>
             </div>
             <div>
-                <h3 class="activity-title">Live Audit Stream</h3>
-                <p class="activity-subtitle">Recent administrative events</p>
+                <h3 class="activity-title">Live Activity Timeline</h3>
+                <p class="activity-subtitle">Recent administrative events and operations</p>
             </div>
         </div>
 
@@ -963,7 +930,6 @@
                 isDark: isDark,
                 textColor: isDark ? "#94a3b8" : "#475569",
                 gridColor: isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)",
-                donutBorder: isDark ? "#111827" : "#ffffff",
                 tooltipBg: isDark ? "#1e293b" : "#ffffff",
                 tooltipText: isDark ? "#ffffff" : "#0f172a",
                 tooltipBody: isDark ? "#cbd5e1" : "#334155",
@@ -972,58 +938,37 @@
         }
 
         const colors = getSaaSChartColors();
+        const monthsData = {{ stats.chart_months|safe }};
+        const months = monthsData.length ? monthsData : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
 
-        // Chart 1: Line Chart
-        const lineCanvas = document.getElementById("saasLineChart");
-        if (lineCanvas && typeof Chart !== "undefined") {
-            const ctx = lineCanvas.getContext("2d");
-            
-            const indigoGradient = ctx.createLinearGradient(0, 0, 0, 300);
-            indigoGradient.addColorStop(0, "rgba(79, 70, 229, 0.35)");
-            indigoGradient.addColorStop(1, "rgba(79, 70, 229, 0.0)");
+        // Chart 1: Revenue / Financial Growth Chart
+        const revCanvas = document.getElementById("saasRevenueChart");
+        if (revCanvas && typeof Chart !== "undefined") {
+            const ctx = revCanvas.getContext("2d");
+            const grad = ctx.createLinearGradient(0, 0, 0, 260);
+            grad.addColorStop(0, "rgba(79, 70, 229, 0.3)");
+            grad.addColorStop(1, "rgba(79, 70, 229, 0.0)");
 
-            const purpleGradient = ctx.createLinearGradient(0, 0, 0, 300);
-            purpleGradient.addColorStop(0, "rgba(139, 92, 246, 0.35)");
-            purpleGradient.addColorStop(1, "rgba(139, 92, 246, 0.0)");
+            const revData = {{ stats.chart_revenue|safe }};
 
-            const monthsData = {{ stats.chart_months|safe }};
-            const jobsData = {{ stats.chart_trend_jobs|safe }};
-            const appsData = {{ stats.chart_trend_apps|safe }};
-
-            window.saasLineChartInstance = new Chart(ctx, {
+            window.saasRevenueChartInstance = new Chart(ctx, {
                 type: "line",
                 data: {
-                    labels: monthsData.length ? monthsData : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"],
-                    datasets: [
-                        {
-                            label: "Candidate Applications",
-                            data: appsData.length ? appsData : [12, 19, 24, 38, 45, 62],
-                            borderColor: "#4f46e5",
-                            backgroundColor: indigoGradient,
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.35,
-                            pointBackgroundColor: "#4f46e5",
-                            pointBorderColor: "#ffffff",
-                            pointBorderWidth: 2,
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                        },
-                        {
-                            label: "New Job Posts",
-                            data: jobsData.length ? jobsData : [5, 9, 14, 18, 22, 28],
-                            borderColor: "#8b5cf6",
-                            backgroundColor: purpleGradient,
-                            borderWidth: 2.5,
-                            fill: true,
-                            tension: 0.35,
-                            pointBackgroundColor: "#8b5cf6",
-                            pointBorderColor: "#ffffff",
-                            pointBorderWidth: 2,
-                            pointRadius: 4,
-                            pointHoverRadius: 6,
-                        }
-                    ]
+                    labels: months,
+                    datasets: [{
+                        label: "Revenue ($)",
+                        data: revData.length ? revData : [18400, 24200, 29800, 36500, 42100, 48250],
+                        borderColor: "#4f46e5",
+                        backgroundColor: grad,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: "#4f46e5",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    }]
                 },
                 options: {
                     responsive: true,
@@ -1036,105 +981,135 @@
                             bodyColor: colors.tooltipBody,
                             borderColor: colors.tooltipBorder,
                             borderWidth: 1,
-                            padding: 12,
-                            boxPadding: 6,
-                            usePointStyle: true,
-                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", weight: 700, size: 12 },
-                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                            padding: 10,
+                            callbacks: {
+                                label: function(context) {
+                                    return " Revenue: $" + context.parsed.y.toLocaleString();
+                                }
+                            }
                         }
                     },
                     scales: {
-                        x: {
-                            grid: { color: colors.gridColor },
-                            ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 } }
-                        },
+                        x: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor } },
                         y: {
                             grid: { color: colors.gridColor },
-                            ticks: { color: colors.textColor, font: { family: "'Plus Jakarta Sans', sans-serif", size: 12, weight: 600 }, precision: 0 }
+                            ticks: {
+                                color: colors.textColor,
+                                callback: function(val) { return "$" + (val / 1000) + "k"; }
+                            }
                         }
                     }
                 }
             });
         }
 
-        // Chart 2: Doughnut Chart
-        const donutCanvas = document.getElementById("saasDoughnutChart");
-        if (donutCanvas && typeof Chart !== "undefined") {
-            const donutCtx = donutCanvas.getContext("2d");
-            const segLabels = {{ stats.chart_segments|safe }};
-            const segCounts = {{ stats.chart_segment_counts|safe }};
+        // Chart 2: User Growth Chart
+        const userCanvas = document.getElementById("saasUserGrowthChart");
+        if (userCanvas && typeof Chart !== "undefined") {
+            const ctx2 = userCanvas.getContext("2d");
+            const grad2 = ctx2.createLinearGradient(0, 0, 0, 260);
+            grad2.addColorStop(0, "rgba(139, 92, 246, 0.3)");
+            grad2.addColorStop(1, "rgba(139, 92, 246, 0.0)");
 
-            window.saasDonutChartInstance = new Chart(donutCtx, {
-                type: "doughnut",
+            const userData = {{ stats.chart_user_growth|safe }};
+
+            window.saasUserGrowthChartInstance = new Chart(ctx2, {
+                type: "line",
                 data: {
-                    labels: segLabels.length ? segLabels : ["Jobs", "Internships", "Courses", "Guides", "Employers"],
+                    labels: months,
                     datasets: [{
-                        data: segCounts.length ? segCounts : [25, 12, 8, 14, 10],
-                        backgroundColor: [
-                            "#4f46e5",
-                            "#0284c7",
-                            "#8b5cf6",
-                            "#0d9488",
-                            "#d97706",
-                        ],
-                        borderColor: colors.donutBorder,
-                        borderWidth: 3,
-                        hoverOffset: 6,
+                        label: "Registered Users",
+                        data: userData.length ? userData : [340, 520, 780, 990, 1220, 1420],
+                        borderColor: "#8b5cf6",
+                        backgroundColor: grad2,
+                        borderWidth: 2.5,
+                        fill: true,
+                        tension: 0.35,
+                        pointBackgroundColor: "#8b5cf6",
+                        pointBorderColor: "#ffffff",
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: "68%",
                     plugins: {
-                        legend: {
-                            position: "bottom",
-                            labels: {
-                                color: colors.textColor,
-                                font: { family: "'Plus Jakarta Sans', sans-serif", size: 11, weight: 600 },
-                                padding: 14,
-                                usePointStyle: true,
-                                pointStyle: "circle"
-                            }
-                        },
+                        legend: { display: false },
                         tooltip: {
                             backgroundColor: colors.tooltipBg,
                             titleColor: colors.tooltipText,
                             bodyColor: colors.tooltipBody,
                             borderColor: colors.tooltipBorder,
                             borderWidth: 1,
-                            padding: 10,
-                            titleFont: { family: "'Plus Jakarta Sans', sans-serif", weight: 700, size: 12 },
-                            bodyFont: { family: "'Plus Jakarta Sans', sans-serif", size: 11 }
+                            padding: 10
                         }
+                    },
+                    scales: {
+                        x: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor } },
+                        y: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor, precision: 0 } }
                     }
                 }
             });
         }
 
-        // Dynamic theme listener: immediately update charts when theme toggles
+        // Chart 3: Course Enrollment Chart
+        const enrollCanvas = document.getElementById("saasEnrollmentChart");
+        if (enrollCanvas && typeof Chart !== "undefined") {
+            const ctx3 = enrollCanvas.getContext("2d");
+            const enrollData = {{ stats.chart_enrollments|safe }};
+
+            window.saasEnrollmentChartInstance = new Chart(ctx3, {
+                type: "bar",
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: "Enrollments",
+                        data: enrollData.length ? enrollData : [160, 290, 450, 680, 890, 1150],
+                        backgroundColor: "#0d9488",
+                        borderRadius: 6,
+                        hoverBackgroundColor: "#14b8a6",
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: colors.tooltipBg,
+                            titleColor: colors.tooltipText,
+                            bodyColor: colors.tooltipBody,
+                            borderColor: colors.tooltipBorder,
+                            borderWidth: 1,
+                            padding: 10
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: colors.textColor } },
+                        y: { grid: { color: colors.gridColor }, ticks: { color: colors.textColor, precision: 0 } }
+                    }
+                }
+            });
+        }
+
+        // Dynamic theme listener for updating charts
         window.addEventListener("adminThemeChanged", function(e) {
             const newColors = getSaaSChartColors();
-            if (window.saasLineChartInstance) {
-                window.saasLineChartInstance.options.scales.x.ticks.color = newColors.textColor;
-                window.saasLineChartInstance.options.scales.y.ticks.color = newColors.textColor;
-                window.saasLineChartInstance.options.scales.x.grid.color = newColors.gridColor;
-                window.saasLineChartInstance.options.scales.y.grid.color = newColors.gridColor;
-                window.saasLineChartInstance.options.plugins.tooltip.backgroundColor = newColors.tooltipBg;
-                window.saasLineChartInstance.options.plugins.tooltip.titleColor = newColors.tooltipText;
-                window.saasLineChartInstance.options.plugins.tooltip.bodyColor = newColors.tooltipBody;
-                window.saasLineChartInstance.options.plugins.tooltip.borderColor = newColors.tooltipBorder;
-                window.saasLineChartInstance.update();
-            }
-            if (window.saasDonutChartInstance) {
-                window.saasDonutChartInstance.options.plugins.legend.labels.color = newColors.textColor;
-                window.saasDonutChartInstance.data.datasets[0].borderColor = newColors.donutBorder;
-                window.saasDonutChartInstance.options.plugins.tooltip.backgroundColor = newColors.tooltipBg;
-                window.saasDonutChartInstance.options.plugins.tooltip.titleColor = newColors.tooltipText;
-                window.saasDonutChartInstance.options.plugins.tooltip.bodyColor = newColors.tooltipBody;
-                window.saasDonutChartInstance.options.plugins.tooltip.borderColor = newColors.tooltipBorder;
-                window.saasDonutChartInstance.update();
-            }
+            [window.saasRevenueChartInstance, window.saasUserGrowthChartInstance, window.saasEnrollmentChartInstance].forEach(function(inst) {
+                if (inst) {
+                    inst.options.scales.x.ticks.color = newColors.textColor;
+                    inst.options.scales.y.ticks.color = newColors.textColor;
+                    if (inst.options.scales.x.grid) inst.options.scales.x.grid.color = newColors.gridColor;
+                    if (inst.options.scales.y.grid) inst.options.scales.y.grid.color = newColors.gridColor;
+                    inst.options.plugins.tooltip.backgroundColor = newColors.tooltipBg;
+                    inst.options.plugins.tooltip.titleColor = newColors.tooltipText;
+                    inst.options.plugins.tooltip.bodyColor = newColors.tooltipBody;
+                    inst.options.plugins.tooltip.borderColor = newColors.tooltipBorder;
+                    inst.update();
+                }
+            });
         });
     });
 </script>
