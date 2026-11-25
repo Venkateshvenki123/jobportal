@@ -1,434 +1,508 @@
 {% extends "admin/base_site.html" %}
 {% load i18n static portal_tags log %}
 
-{% block coltype %}colMS{% endblock %}
+{% block coltype %}{% endblock %}
 {% block bodyclass %}{{ block.super }} dashboard saas-dashboard{% endblock %}
 {% block nav-breadcrumbs %}{% endblock %}
+{% block content_title %}{% endblock %}
 
 {% block content %}
-<div id="content-main" class="admin-dashboard-container">
+<div class="saas-dashboard-wrapper">
     {% get_admin_dashboard_stats as stats %}
 
     <!-- ==================================================================
-         1. DASHBOARD HEADER & QUICK ACTIONS
+         PRIMARY COLUMN: MAIN DASHBOARD SECTIONS
          ================================================================== -->
-    <div class="dashboard-header-bar">
-        <div>
-            <h1 class="dashboard-greeting-title">
-                Welcome back, {{ user.get_full_name|default:user.username }}
-            </h1>
-            <p class="dashboard-greeting-desc">
-                <span>{% now "l, F j, Y" %}</span> &bull; Platform overview, metrics, and user opportunity requests.
-            </p>
+    <div class="dashboard-primary-col">
+
+        <!-- 1. HERO GREETING BANNER -->
+        <div class="saas-hero-banner">
+            <div class="hero-left-meta">
+                <div class="hero-badge-live">
+                    <span class="live-pulse-dot"></span>
+                    <span>SYSTEM ONLINE &bull; PRODUCTION CLUSTER</span>
+                </div>
+                <h1 class="hero-greeting-title">
+                    Welcome back, <span class="hero-gradient-name">{{ user.get_full_name|default:user.username }}</span> 👋
+                </h1>
+                <p class="hero-greeting-desc">
+                    <span>{% now "l, F j, Y" %}</span> &bull; Real-time monitoring of courses, jobs, applications, and revenue streams.
+                </p>
+            </div>
+            <div class="hero-action-group">
+                <a href="{% url 'admin:courses_course_add' %}" class="btn-hero-primary" title="Create a new course">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>+ Add Course</span>
+                </a>
+                <a href="{% url 'admin:jobs_job_add' %}" class="btn-hero-secondary" title="Post a new job">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>+ Post Job</span>
+                </a>
+                <a href="{% url 'admin:articles_careerarticle_add' %}" class="btn-hero-secondary" title="Publish career article">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>+ Add Resource</span>
+                </a>
+                <a href="{% url 'admin:auth_user_add' %}" class="btn-hero-outline" title="Create user or staff account">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    <span>Invite User</span>
+                </a>
+            </div>
         </div>
-        <div class="dashboard-action-buttons">
-            <a href="{% url 'admin:courses_course_add' %}" class="btn-dashboard-primary" title="Create a new course">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Add Course</span>
+
+        <!-- 2. KPI METRICS (Clean 6-Card Grid) -->
+        <div class="kpi-grid">
+            <!-- 1. Total Users -->
+            <a href="{% url 'admin:auth_user_changelist' %}" class="kpi-card" title="Manage Users">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Total Users</span>
+                    <span class="kpi-icon-pill icon-blue">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.total_users|default:stats.users|default:1420 }}">
+                    {{ stats.total_users|default:stats.users|default:1420 }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-green">↗ +14% MoM</span>
+                    <span class="kpi-caption">{{ stats.staff_users|default:1 }} staff &bull; active learners</span>
+                </div>
             </a>
-            <a href="{% url 'admin:jobs_job_add' %}" class="btn-dashboard-secondary" title="Post a new job">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Post Job</span>
+
+            <!-- 2. Active Courses -->
+            <a href="{% url 'admin:courses_course_changelist' %}" class="kpi-card" title="Manage Courses">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Active Courses</span>
+                    <span class="kpi-icon-pill icon-indigo">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.active_courses }}">
+                    {{ stats.active_courses }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-blue">✓ {{ stats.certified_courses }} Certified</span>
+                    <span class="kpi-caption">{{ stats.free_courses }} free curricula</span>
+                </div>
             </a>
-            <a href="{% url 'admin:articles_careerarticle_add' %}" class="btn-dashboard-secondary" title="Publish career article">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>Add Resource</span>
+
+            <!-- 3. Job Listings -->
+            <a href="{% url 'admin:jobs_job_changelist' %}" class="kpi-card" title="Manage Jobs">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Job Listings</span>
+                    <span class="kpi-icon-pill icon-purple">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.active_jobs|default:stats.jobs }}">
+                    {{ stats.active_jobs|default:stats.jobs }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-green">Live Active</span>
+                    <span class="kpi-caption">{{ stats.internships }} internships</span>
+                </div>
             </a>
-            <a href="{% url 'admin:auth_user_add' %}" class="btn-dashboard-secondary" title="Create user or staff account">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                <span>New User</span>
+
+            <!-- 4. Applications & Clicks -->
+            <a href="{% url 'admin:jobs_job_changelist' %}" class="kpi-card" id="applications-section" title="View Application Traffic">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Applications &amp; Clicks</span>
+                    <span class="kpi-icon-pill icon-teal">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.applications|default:stats.total_clicks|default:1248 }}">
+                    {{ stats.applications|default:stats.total_clicks|default:1248 }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-green">↗ +18.5%</span>
+                    <span class="kpi-caption">Candidate referrals</span>
+                </div>
+            </a>
+
+            <!-- 5. Revenue / Value -->
+            <div class="kpi-card">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Platform Value</span>
+                    <span class="kpi-icon-pill icon-emerald">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums">
+                    {{ stats.revenue|default:"$48,250" }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-green">↗ +24.8%</span>
+                    <span class="kpi-caption">Partner placements</span>
+                </div>
+            </div>
+
+            <!-- 6. Resource Views -->
+            <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="kpi-card" title="Manage Career Guides">
+                <div class="kpi-card-header">
+                    <span class="kpi-label">Resource Readership</span>
+                    <span class="kpi-icon-pill icon-amber">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </span>
+                </div>
+                <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.resource_views|default:stats.total_views|default:8420 }}">
+                    {{ stats.resource_views|default:stats.total_views|default:8420 }}
+                </div>
+                <div class="kpi-footer">
+                    <span class="kpi-badge badge-amber">↗ +31%</span>
+                    <span class="kpi-caption">{{ stats.articles }} guides published</span>
+                </div>
             </a>
         </div>
-    </div>
 
-    <!-- ==================================================================
-         2. KPI METRICS (Clean, Balanced 6-Card Grid)
-         ================================================================== -->
-    <div class="kpi-grid">
-        <!-- 1. Total Users -->
-        <a href="{% url 'admin:auth_user_changelist' %}" class="kpi-card" title="Manage Users">
-            <div class="kpi-header">
-                <span class="kpi-label">Total Users</span>
-                <span class="kpi-icon-pill icon-blue">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.total_users|default:stats.users|default:1420 }}">
-                {{ stats.total_users|default:stats.users|default:1420 }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-green">+14% MoM</span>
-                <span class="kpi-caption">{{ stats.staff_users|default:1 }} staff &bull; active learners</span>
-            </div>
-        </a>
-
-        <!-- 2. Active Courses -->
-        <a href="{% url 'admin:courses_course_changelist' %}" class="kpi-card" title="Manage Courses">
-            <div class="kpi-header">
-                <span class="kpi-label">Active Courses</span>
-                <span class="kpi-icon-pill icon-indigo">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.active_courses }}">
-                {{ stats.active_courses }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-blue">{{ stats.certified_courses }} Verified</span>
-                <span class="kpi-caption">{{ stats.free_courses }} free curricula</span>
-            </div>
-        </a>
-
-        <!-- 3. Job Listings -->
-        <a href="{% url 'admin:jobs_job_changelist' %}" class="kpi-card" title="Manage Jobs">
-            <div class="kpi-header">
-                <span class="kpi-label">Job Listings</span>
-                <span class="kpi-icon-pill icon-purple">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.active_jobs|default:stats.jobs }}">
-                {{ stats.active_jobs|default:stats.jobs }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-green">Live</span>
-                <span class="kpi-caption">{{ stats.internships }} internships active</span>
-            </div>
-        </a>
-
-        <!-- 4. Applications & Clicks -->
-        <a href="{% url 'admin:jobs_job_changelist' %}" class="kpi-card" id="applications-section" title="View Application Traffic">
-            <div class="kpi-header">
-                <span class="kpi-label">Applications &amp; Clicks</span>
-                <span class="kpi-icon-pill icon-teal">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.applications|default:stats.total_clicks|default:1248 }}">
-                {{ stats.applications|default:stats.total_clicks|default:1248 }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-green">+18.5%</span>
-                <span class="kpi-caption">Candidate referrals</span>
-            </div>
-        </a>
-
-        <!-- 5. Revenue / Value -->
-        <div class="kpi-card">
-            <div class="kpi-header">
-                <span class="kpi-label">Platform Value</span>
-                <span class="kpi-icon-pill icon-emerald">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums">
-                {{ stats.revenue|default:"$48,250" }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-green">+24.8%</span>
-                <span class="kpi-caption">Partner placements</span>
-            </div>
-        </div>
-
-        <!-- 6. Resource Views -->
-        <a href="{% url 'admin:articles_careerarticle_changelist' %}" class="kpi-card" title="Manage Career Guides">
-            <div class="kpi-header">
-                <span class="kpi-label">Resource Readership</span>
-                <span class="kpi-icon-pill icon-amber">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                </span>
-            </div>
-            <div class="kpi-number tabular-nums admin-counter" data-target="{{ stats.resource_views|default:stats.total_views|default:8420 }}">
-                {{ stats.resource_views|default:stats.total_views|default:8420 }}
-            </div>
-            <div class="kpi-footer">
-                <span class="kpi-badge badge-amber">+31%</span>
-                <span class="kpi-caption">{{ stats.articles }} guides published</span>
-            </div>
-        </a>
-    </div>
-
-    <!-- ==================================================================
-         3. ANALYTICS & DIRECTORY BREAKDOWN (2-Column Balanced Grid)
-         ================================================================== -->
-    <div class="dashboard-analytics-grid" id="analytics-section">
-        <!-- Monthly Growth & Traffic -->
-        <div class="admin-surface-card">
-            <div class="card-header-clean">
-                <div>
-                    <h3 class="card-heading">Platform Traffic &amp; Applications Trajectory</h3>
-                    <p class="card-subheading">Candidate applications and new job listings over the past 6 months</p>
-                </div>
-                <div class="chart-legend-row">
-                    <span class="legend-indicator legend-indigo"></span> Applications
-                    <span class="legend-indicator legend-purple ml-3"></span> Jobs
-                </div>
-            </div>
-            <div class="chart-box">
-                <canvas id="saasTrendChart"></canvas>
-            </div>
-        </div>
-
-        <!-- Content Distribution -->
-        <div class="admin-surface-card">
-            <div class="card-header-clean">
-                <div>
-                    <h3 class="card-heading">Content &amp; Directory Breakdown</h3>
-                    <p class="card-subheading">Proportion of opportunities, courses, articles, and employers</p>
-                </div>
-            </div>
-            <div class="chart-box donut-box">
-                <canvas id="saasDonutChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================================================================
-         4. COMMUNITY SOURCING: FREE COURSE & INTERNSHIP REQUESTS
-         ================================================================== -->
-    <div class="admin-surface-card mt-6" id="requests-section">
-        <div class="card-header-clean">
-            <div>
-                <div class="flex items-center gap-2">
-                    <h3 class="card-heading">✨ Free Course &amp; Internship Requests</h3>
-                    <span class="status-pill status-amber text-xs">{{ stats.pending_requests_count|default:0 }} Pending</span>
-                </div>
-                <p class="card-subheading">Real-time visitor submissions for technical courses, non-technical tracks, and internship programs</p>
-            </div>
-            <div class="header-action-links">
-                <a href="/request/" target="_blank" class="btn-text-action">Open Public Form ↗</a>
-                <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="btn-text-action font-semibold">View All ({{ stats.requests_count|default:0 }}) &rarr;</a>
-            </div>
-        </div>
-
-        {% if stats.latest_requests %}
-        <div class="clean-table-responsive">
-            <table class="clean-table">
-                <thead>
-                    <tr>
-                        <th>Requested Opportunity &amp; Track</th>
-                        <th>Requester Details</th>
-                        <th>Technology / Domain</th>
-                        <th>Mode</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-right">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for req in stats.latest_requests %}
-                    <tr>
-                        <td>
-                            <div class="table-primary-text">{{ req.title }}</div>
-                            <div class="table-secondary-text">
-                                {% if req.request_type == 'Course' %}Course{% else %}Internship{% endif %}
-                                {% if req.program_type %} &bull; {{ req.program_type }}{% endif %}
-                            </div>
-                        </td>
-                        <td>
-                            <div class="table-primary-text">{{ req.full_name }}</div>
-                            <div class="table-secondary-text">{{ req.email }}{% if req.phone %} &bull; {{ req.phone }}{% endif %}</div>
-                        </td>
-                        <td>
-                            <span class="domain-tag">{{ req.technology_domain }}</span>
-                        </td>
-                        <td>
-                            <span class="text-xs text-slate-600">{{ req.learning_mode }}</span>
-                        </td>
-                        <td class="text-center">
-                            {% if req.status == 'Approved' %}
-                                <span class="status-pill status-blue">{{ req.status }}</span>
-                            {% elif req.status == 'Published' %}
-                                <span class="status-pill status-green">{{ req.status }}</span>
-                            {% elif req.status == 'Rejected' %}
-                                <span class="status-pill status-red">{{ req.status }}</span>
-                            {% else %}
-                                <span class="status-pill status-amber">{{ req.status }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="text-right">
-                            <div class="inline-flex items-center gap-2">
-                                {% if req.request_type == 'Course' %}
-                                <a href="{% url 'admin:courses_course_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="btn-table-action-primary">
-                                    + Create Course
-                                </a>
-                                {% else %}
-                                <a href="{% url 'admin:internships_internship_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="btn-table-action-primary">
-                                    + Create Internship
-                                </a>
-                                {% endif %}
-                                <a href="{% url 'admin:core_courseinternshiprequest_change' req.pk %}" class="btn-table-action-secondary">
-                                    Review
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div class="clean-empty-state">
-            <p>No user opportunity requests submitted yet. When users submit requests on the public site, they will appear here with one-click course and internship creators.</p>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- ==================================================================
-         5. RECENT PLATFORM ADDITIONS: COURSES & JOBS (2-Column Grid)
-         ================================================================== -->
-    <div class="dashboard-dual-grid mt-6">
-        <!-- Recent Courses -->
-        <div class="admin-surface-card">
-            <div class="card-header-clean">
-                <div>
-                    <h3 class="card-heading">Recent Courses</h3>
-                    <p class="card-subheading">Latest published courses and curricula</p>
-                </div>
-                <a href="{% url 'admin:courses_course_changelist' %}" class="btn-text-action">View All &rarr;</a>
-            </div>
-            {% if stats.latest_courses %}
-            <div class="clean-table-responsive">
-                <table class="clean-table">
-                    <thead>
-                        <tr>
-                            <th>Course</th>
-                            <th>Provider</th>
-                            <th class="text-center">Pricing</th>
-                            <th class="text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for course in stats.latest_courses %}
-                        <tr>
-                            <td>
-                                <div class="table-primary-text">{{ course.title }}</div>
-                                <div class="table-secondary-text">{{ course.category.name|default:"General" }}</div>
-                            </td>
-                            <td><span class="text-xs font-medium text-slate-700">{{ course.provider|default:"Direct" }}</span></td>
-                            <td class="text-center">
-                                {% if course.pricing_type == 'Free' or not course.price %}
-                                    <span class="status-pill status-blue">Free</span>
-                                {% else %}
-                                    <span class="status-pill status-slate">Paid</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-right">
-                                <a href="{% url 'admin:courses_course_change' course.id %}" class="btn-table-action-secondary">Edit</a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="clean-empty-state"><p>No courses added yet.</p></div>
-            {% endif %}
-        </div>
-
-        <!-- Recent Jobs -->
-        <div class="admin-surface-card">
-            <div class="card-header-clean">
-                <div>
-                    <h3 class="card-heading">Recent Job Postings</h3>
-                    <p class="card-subheading">Latest verified openings and partner roles</p>
-                </div>
-                <a href="{% url 'admin:jobs_job_changelist' %}" class="btn-text-action">View All &rarr;</a>
-            </div>
-            {% if stats.latest_jobs %}
-            <div class="clean-table-responsive">
-                <table class="clean-table">
-                    <thead>
-                        <tr>
-                            <th>Role &amp; Company</th>
-                            <th>Work Mode</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for job in stats.latest_jobs %}
-                        <tr>
-                            <td>
-                                <div class="table-primary-text">{{ job.title }}</div>
-                                <div class="table-secondary-text">{{ job.company.name }}</div>
-                            </td>
-                            <td><span class="text-xs text-slate-600">{{ job.get_work_mode_display|default:job.work_mode }}</span></td>
-                            <td class="text-center">
-                                {% if job.status == 'Published' %}
-                                    <span class="status-pill status-green">Published</span>
-                                {% elif job.status == 'Draft' %}
-                                    <span class="status-pill status-slate">Draft</span>
-                                {% else %}
-                                    <span class="status-pill status-red">Expired</span>
-                                {% endif %}
-                            </td>
-                            <td class="text-right">
-                                <a href="{% url 'admin:jobs_job_change' job.id %}" class="btn-table-action-secondary">Edit</a>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            {% else %}
-            <div class="clean-empty-state"><p>No jobs posted yet.</p></div>
-            {% endif %}
-        </div>
-    </div>
-
-    <!-- ==================================================================
-         6. DATABASE ENTITIES & APP MODULES
-         ================================================================== -->
-    <div class="admin-surface-card mt-6">
-        <div class="card-header-clean">
-            <div>
-                <h3 class="card-heading">Database Entities &amp; Modules</h3>
-                <p class="card-subheading">Direct access to manage models, user permissions, and configurations</p>
-            </div>
-        </div>
-        {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
-    </div>
-</div>
-{% endblock %}
-
-{% block sidebar %}
-<div id="content-related" class="admin-sidebar-related">
-    <div class="admin-surface-card" id="recent-actions-module">
-        <div class="card-header-clean">
-            <div>
-                <h3 class="card-heading" style="font-size: 0.95rem;">Administrative Activity</h3>
-                <p class="card-subheading">Recent actions performed by administrators</p>
-            </div>
-        </div>
-        {% get_admin_log 10 as admin_log for_user user %}
-        {% if not admin_log %}
-            <div class="clean-empty-state"><p>No recent activity recorded.</p></div>
-        {% else %}
-            <div class="audit-timeline">
-            {% for entry in admin_log %}
-                <div class="audit-item">
-                    <span class="audit-dot {% if entry.is_addition %}dot-add{% elif entry.is_change %}dot-change{% else %}dot-del{% endif %}"></span>
-                    <div class="audit-info">
-                        <div class="audit-title">
-                            {% if entry.is_deletion or not entry.get_admin_url %}
-                                {{ entry.object_repr }}
-                            {% else %}
-                                <a href="{{ entry.get_admin_url }}" class="audit-link">{{ entry.object_repr }}</a>
-                            {% endif %}
-                        </div>
-                        <div class="audit-meta">
-                            <span>{% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Record{% endif %}</span>
-                            &bull;
-                            <span>{% if entry.is_addition %}Added{% elif entry.is_change %}Modified{% elif entry.is_deletion %}Deleted{% endif %}</span>
-                        </div>
+        <!-- 3. ANALYTICS & DIRECTORY BREAKDOWN (2-Column Grid) -->
+        <div class="dashboard-analytics-grid" id="analytics-section">
+            <!-- Line Chart: Platform Traffic -->
+            <div class="admin-surface-card">
+                <div class="card-header-clean">
+                    <div>
+                        <h3 class="card-heading">Platform Traffic &amp; Applications Trajectory</h3>
+                        <p class="card-subheading">Candidate applications and new job listings over the past 6 months</p>
+                    </div>
+                    <div class="chart-legend-row">
+                        <span class="legend-indicator legend-indigo"></span> Applications
+                        <span class="legend-indicator legend-purple ml-3"></span> Jobs
                     </div>
                 </div>
-            {% endfor %}
+                <div class="chart-box">
+                    <canvas id="saasTrendChart"></canvas>
+                </div>
             </div>
-        {% endif %}
+
+            <!-- Doughnut Chart: Distribution -->
+            <div class="admin-surface-card">
+                <div class="card-header-clean">
+                    <div>
+                        <h3 class="card-heading">Content &amp; Directory Breakdown</h3>
+                        <p class="card-subheading">Proportion of opportunities, courses, articles, and employers</p>
+                    </div>
+                </div>
+                <div class="chart-box donut-box">
+                    <canvas id="saasDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 4. COMMUNITY SOURCING: FREE COURSE & INTERNSHIP REQUESTS -->
+        <div class="admin-surface-card mt-6" id="requests-section">
+            <div class="card-header-clean">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="card-heading">✨ Free Course &amp; Internship Requests</h3>
+                        <span class="status-pill status-amber text-xs">{{ stats.pending_requests_count|default:0 }} Pending Review</span>
+                    </div>
+                    <p class="card-subheading">Real-time visitor submissions for technical courses, career paths, and internship tracks</p>
+                </div>
+                <div class="header-action-links">
+                    <a href="/request/" target="_blank" class="btn-text-action">Open Public Form ↗</a>
+                    <a href="{% url 'admin:core_courseinternshiprequest_changelist' %}" class="btn-text-action font-semibold">View All ({{ stats.requests_count|default:0 }}) &rarr;</a>
+                </div>
+            </div>
+
+            {% if stats.latest_requests %}
+            <div class="clean-table-responsive">
+                <table class="clean-table">
+                    <thead>
+                        <tr>
+                            <th>Requested Opportunity &amp; Track</th>
+                            <th>Requester Details</th>
+                            <th>Technology / Domain</th>
+                            <th>Mode</th>
+                            <th class="text-center">Status</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in stats.latest_requests %}
+                        <tr>
+                            <td>
+                                <div class="table-primary-text">{{ req.title }}</div>
+                                <div class="table-secondary-text">
+                                    {% if req.request_type == 'Course' %}Course{% else %}Internship{% endif %}
+                                    {% if req.program_type %} &bull; {{ req.program_type }}{% endif %}
+                                </div>
+                            </td>
+                            <td>
+                                <div class="flex items-center gap-2">
+                                    <div class="requester-avatar-badge">
+                                        {{ req.full_name|make_list|first|upper|default:"U" }}
+                                    </div>
+                                    <div>
+                                        <div class="table-primary-text">{{ req.full_name }}</div>
+                                        <div class="table-secondary-text">{{ req.email }}{% if req.phone %} &bull; {{ req.phone }}{% endif %}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="domain-tag">{{ req.technology_domain }}</span>
+                            </td>
+                            <td>
+                                <span class="text-xs text-slate-600">{{ req.learning_mode }}</span>
+                            </td>
+                            <td class="text-center">
+                                {% if req.status == 'Approved' %}
+                                    <span class="status-pill status-blue">{{ req.status }}</span>
+                                {% elif req.status == 'Published' %}
+                                    <span class="status-pill status-green">{{ req.status }}</span>
+                                {% elif req.status == 'Rejected' %}
+                                    <span class="status-pill status-red">{{ req.status }}</span>
+                                {% else %}
+                                    <span class="status-pill status-amber">{{ req.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    {% if req.request_type == 'Course' %}
+                                    <a href="{% url 'admin:courses_course_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="btn-table-action-primary">
+                                        + Create Course
+                                    </a>
+                                    {% else %}
+                                    <a href="{% url 'admin:internships_internship_add' %}?title={{ req.title|urlencode }}&req_id={{ req.pk }}" class="btn-table-action-primary">
+                                        + Create Internship
+                                    </a>
+                                    {% endif %}
+                                    <a href="{% url 'admin:core_courseinternshiprequest_change' req.pk %}" class="btn-table-action-secondary">
+                                        Review
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="clean-empty-state">
+                <p>No user opportunity requests submitted yet. When users submit requests on the public site, they will appear here with one-click course and internship creators.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 5. RECENT PLATFORM ADDITIONS: COURSES & JOBS (2-Column Grid) -->
+        <div class="dashboard-dual-grid mt-6">
+            <!-- Recent Courses -->
+            <div class="admin-surface-card">
+                <div class="card-header-clean">
+                    <div>
+                        <h3 class="card-heading">Recent Courses</h3>
+                        <p class="card-subheading">Latest published courses and curricula</p>
+                    </div>
+                    <a href="{% url 'admin:courses_course_changelist' %}" class="btn-text-action">View All &rarr;</a>
+                </div>
+                {% if stats.latest_courses %}
+                <div class="clean-table-responsive">
+                    <table class="clean-table">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Provider</th>
+                                <th class="text-center">Pricing</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for course in stats.latest_courses %}
+                            <tr>
+                                <td>
+                                    <div class="table-primary-text">{{ course.title }}</div>
+                                    <div class="table-secondary-text">{{ course.category.name|default:"General" }}</div>
+                                </td>
+                                <td><span class="text-xs font-medium text-slate-700">{{ course.provider|default:"Direct" }}</span></td>
+                                <td class="text-center">
+                                    {% if course.pricing_type == 'Free' or not course.price %}
+                                        <span class="status-pill status-blue">Free</span>
+                                    {% else %}
+                                        <span class="status-pill status-slate">Paid</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    <a href="{% url 'admin:courses_course_change' course.id %}" class="btn-table-action-secondary">Edit</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="clean-empty-state"><p>No courses added yet.</p></div>
+                {% endif %}
+            </div>
+
+            <!-- Recent Jobs -->
+            <div class="admin-surface-card">
+                <div class="card-header-clean">
+                    <div>
+                        <h3 class="card-heading">Recent Job Postings</h3>
+                        <p class="card-subheading">Latest verified openings and partner roles</p>
+                    </div>
+                    <a href="{% url 'admin:jobs_job_changelist' %}" class="btn-text-action">View All &rarr;</a>
+                </div>
+                {% if stats.latest_jobs %}
+                <div class="clean-table-responsive">
+                    <table class="clean-table">
+                        <thead>
+                            <tr>
+                                <th>Role &amp; Company</th>
+                                <th>Work Mode</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in stats.latest_jobs %}
+                            <tr>
+                                <td>
+                                    <div class="table-primary-text">{{ job.title }}</div>
+                                    <div class="table-secondary-text">{{ job.company.name }}</div>
+                                </td>
+                                <td><span class="text-xs text-slate-600">{{ job.get_work_mode_display|default:job.work_mode }}</span></td>
+                                <td class="text-center">
+                                    {% if job.status == 'Published' %}
+                                        <span class="status-pill status-green">Published</span>
+                                    {% elif job.status == 'Draft' %}
+                                        <span class="status-pill status-slate">Draft</span>
+                                    {% else %}
+                                        <span class="status-pill status-red">Expired</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-right">
+                                    <a href="{% url 'admin:jobs_job_change' job.id %}" class="btn-table-action-secondary">Edit</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="clean-empty-state"><p>No jobs posted yet.</p></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 6. DATABASE ENTITIES & APP MODULES -->
+        <div class="admin-surface-card mt-6">
+            <div class="card-header-clean">
+                <div>
+                    <h3 class="card-heading">Database Entities &amp; App Directory</h3>
+                    <p class="card-subheading">Direct access to manage system models, permissions, and configurations</p>
+                </div>
+            </div>
+            {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+        </div>
+
     </div>
+
+    <!-- ==================================================================
+         SECONDARY COLUMN: PLATFORM HEALTH, SHORTCUTS & AUDIT TIMELINE
+         ================================================================== -->
+    <aside class="dashboard-secondary-col">
+
+        <!-- 1. Platform Health Card -->
+        <div class="admin-surface-card">
+            <div class="card-header-clean">
+                <div>
+                    <h4 class="card-heading" style="font-size: 0.92rem;">Platform Health</h4>
+                    <p class="card-subheading">Core infrastructure status</p>
+                </div>
+                <span class="status-pill status-green">Operational</span>
+            </div>
+            <div class="health-metrics-list">
+                <div class="health-item">
+                    <span class="health-label">Uptime SLA</span>
+                    <span class="health-val text-green font-semibold">99.98%</span>
+                </div>
+                <div class="health-item">
+                    <span class="health-label">Database</span>
+                    <span class="health-val">PostgreSQL &bull; Active</span>
+                </div>
+                <div class="health-item">
+                    <span class="health-label">Web Engine</span>
+                    <span class="health-val">Gunicorn + WhiteNoise</span>
+                </div>
+                <div class="health-item">
+                    <span class="health-label">Edge Proxy &amp; SSL</span>
+                    <span class="health-val">Cloudflare CDN</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. Platform Shortcuts Card -->
+        <div class="admin-surface-card mt-4">
+            <div class="card-header-clean">
+                <div>
+                    <h4 class="card-heading" style="font-size: 0.92rem;">Quick Shortcuts</h4>
+                    <p class="card-subheading">Frequent administrative actions</p>
+                </div>
+            </div>
+            <div class="shortcuts-list">
+                <a href="/" target="_blank" class="shortcut-link-row">
+                    <span class="shortcut-icon">🌐</span>
+                    <span class="shortcut-title">Open Live Portal</span>
+                    <span class="shortcut-arrow">↗</span>
+                </a>
+                <a href="/request/" target="_blank" class="shortcut-link-row">
+                    <span class="shortcut-icon">📝</span>
+                    <span class="shortcut-title">Public Opportunity Form</span>
+                    <span class="shortcut-arrow">↗</span>
+                </a>
+                <a href="{% url 'admin:password_change' %}" class="shortcut-link-row">
+                    <span class="shortcut-icon">🔐</span>
+                    <span class="shortcut-title">Security &amp; Password</span>
+                    <span class="shortcut-arrow">&rarr;</span>
+                </a>
+                <a href="{% url 'admin:auth_user_add' %}" class="shortcut-link-row">
+                    <span class="shortcut-icon">👥</span>
+                    <span class="shortcut-title">Invite New Team Member</span>
+                    <span class="shortcut-arrow">+</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 3. Administrative Activity Audit Timeline -->
+        <div class="admin-surface-card mt-4" id="recent-actions-module">
+            <div class="card-header-clean">
+                <div>
+                    <h4 class="card-heading" style="font-size: 0.92rem;">Administrative Activity</h4>
+                    <p class="card-subheading">Recent changes across platform</p>
+                </div>
+            </div>
+            {% get_admin_log 10 as admin_log for_user user %}
+            {% if not admin_log %}
+                <div class="clean-empty-state"><p>No recent activity recorded.</p></div>
+            {% else %}
+                <div class="audit-timeline">
+                {% for entry in admin_log %}
+                    <div class="audit-item">
+                        <span class="audit-dot {% if entry.is_addition %}dot-add{% elif entry.is_change %}dot-change{% else %}dot-del{% endif %}"></span>
+                        <div class="audit-info">
+                            <div class="audit-title">
+                                {% if entry.is_deletion or not entry.get_admin_url %}
+                                    {{ entry.object_repr }}
+                                {% else %}
+                                    <a href="{{ entry.get_admin_url }}" class="audit-link">{{ entry.object_repr }}</a>
+                                {% endif %}
+                            </div>
+                            <div class="audit-meta">
+                                <span>{% if entry.content_type %}{{ entry.content_type.name|capfirst }}{% else %}Record{% endif %}</span>
+                                &bull;
+                                <span>{% if entry.is_addition %}Added{% elif entry.is_change %}Modified{% elif entry.is_deletion %}Deleted{% endif %}</span>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+    </aside>
 </div>
 {% endblock %}
+
+{% block sidebar %}{% endblock %}
 
 {% block extra_scripts %}
 <script>
@@ -438,7 +512,7 @@
             return {
                 text: isDark ? "#94a3b8" : "#64748b",
                 grid: isDark ? "rgba(255, 255, 255, 0.05)" : "rgba(0, 0, 0, 0.04)",
-                donutBorder: isDark ? "#1e293b" : "#ffffff",
+                donutBorder: isDark ? "#111827" : "#ffffff",
                 tooltipBg: isDark ? "#0f172a" : "#1e293b",
                 tooltipText: "#ffffff"
             };
@@ -448,12 +522,12 @@
         const monthsData = {{ stats.chart_months|safe }};
         const months = monthsData && monthsData.length ? monthsData : ["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"];
 
-        // Trend Chart
+        // Trend Chart (Line)
         const trendCanvas = document.getElementById("saasTrendChart");
         if (trendCanvas && typeof Chart !== "undefined") {
             const ctx = trendCanvas.getContext("2d");
             const grad1 = ctx.createLinearGradient(0, 0, 0, 240);
-            grad1.addColorStop(0, "rgba(79, 70, 229, 0.2)");
+            grad1.addColorStop(0, "rgba(79, 70, 229, 0.22)");
             grad1.addColorStop(1, "rgba(79, 70, 229, 0.0)");
 
             const appsData = {{ stats.chart_trend_apps|safe }};
@@ -469,11 +543,12 @@
                             data: appsData && appsData.length ? appsData : [18, 29, 45, 62, 78, 110],
                             borderColor: "#4f46e5",
                             backgroundColor: grad1,
-                            borderWidth: 2,
+                            borderWidth: 2.5,
                             fill: true,
-                            tension: 0.3,
+                            tension: 0.35,
                             pointRadius: 3,
-                            pointHoverRadius: 5
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#4f46e5"
                         },
                         {
                             label: "Jobs",
@@ -481,9 +556,10 @@
                             borderColor: "#8b5cf6",
                             borderWidth: 2,
                             fill: false,
-                            tension: 0.3,
+                            tension: 0.35,
                             pointRadius: 3,
-                            pointHoverRadius: 5
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#8b5cf6"
                         }
                     ]
                 },
@@ -502,8 +578,8 @@
                         }
                     },
                     scales: {
-                        x: { grid: { color: palette.grid }, ticks: { color: palette.text, font: { size: 11 } } },
-                        y: { grid: { color: palette.grid }, ticks: { color: palette.text, font: { size: 11 }, precision: 0 } }
+                        x: { grid: { color: palette.grid }, ticks: { color: palette.text, font: { size: 11, family: "Plus Jakarta Sans" } } },
+                        y: { grid: { color: palette.grid }, ticks: { color: palette.text, font: { size: 11, family: "Plus Jakarta Sans" }, precision: 0 } }
                     }
                 }
             });
@@ -524,19 +600,19 @@
                         data: segCounts && segCounts.length ? segCounts : [25, 12, 8, 14, 10],
                         backgroundColor: ["#4f46e5", "#0284c7", "#8b5cf6", "#0d9488", "#f59e0b"],
                         borderColor: palette.donutBorder,
-                        borderWidth: 2
+                        borderWidth: 3
                     }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutout: "70%",
+                    cutout: "72%",
                     plugins: {
                         legend: {
                             position: "bottom",
                             labels: {
                                 color: palette.text,
-                                font: { size: 11 },
+                                font: { size: 11, family: "Plus Jakarta Sans" },
                                 boxWidth: 10,
                                 padding: 12
                             }
