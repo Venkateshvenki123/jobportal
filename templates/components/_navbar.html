@@ -7,23 +7,23 @@
                     <span>CP</span>
                     <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
                 </div>
-                <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white transition-colors">Career<span class="text-blue-600 dark:text-blue-400">Portal</span></span>
+                <span class="nav-brand-title text-lg font-black tracking-tight transition-colors">Career<span class="nav-brand-accent">Portal</span></span>
             </a>
 
             <!-- Main Navigation Links -->
             <nav class="hidden items-center space-x-1 lg:space-x-2 md:flex" aria-label="Main navigation">
-                <a href="/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if request.path == '/' %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Home</a>
-                <a href="/courses/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/courses/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Courses</a>
-                <a href="/jobs/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/jobs/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Jobs</a>
-                <a href="/career-resources/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/career-resources/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Career Resources</a>
-                <a href="/request/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/request/' in request.path %}bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400{% else %}text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/30{% endif %}">Request</a>
+                <a href="/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if request.path == '/' %}bg-blue-50 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Home</a>
+                <a href="/courses/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/courses/' in request.path %}bg-blue-50 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Courses</a>
+                <a href="/jobs/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/jobs/' in request.path %}bg-blue-50 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Jobs</a>
+                <a href="/career-resources/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/career-resources/' in request.path %}bg-blue-50 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Career Resources</a>
+                <a href="/request/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/request/' in request.path %}bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400{% else %}text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 dark:text-slate-300 dark:hover:text-blue-400 dark:hover:bg-blue-950/30{% endif %}">Request</a>
             </nav>
 
             <!-- Actions: Search, Saved Roles, Theme, CTA Button -->
             <div class="hidden items-center space-x-2.5 md:flex">
                 <form action="{% url 'global_search' %}" method="get" role="search" class="relative">
                     <label for="navbar-search" class="sr-only">Search jobs, courses, and resources</label>
-                    <input id="navbar-search" type="search" name="q" placeholder="Search... ⌘K" class="w-36 lg:w-44 rounded-xl border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 transition-all focus:w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:bg-slate-900">
+                    <input id="navbar-search" type="search" name="q" placeholder="Search... ⌘K" class="nav-search-input w-36 lg:w-44 py-1.5 pl-8 pr-3 text-xs transition-all focus:w-56 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500">
                     <svg class="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <circle cx="11" cy="11" r="8"></circle>
                         <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
@@ -31,7 +31,7 @@
                 </form>
 
                 <!-- Saved Roles Drawer Trigger -->
-                <button type="button" id="saved-roles-nav-btn" class="saved-roles-nav-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700" title="View Saved Roles" aria-label="View Saved Roles">
+                <button type="button" id="saved-roles-nav-btn" class="saved-roles-nav-btn nav-control-btn inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition focus:outline-none" title="View Saved Roles" aria-label="View Saved Roles">
                     <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
                     </svg>
@@ -40,7 +40,7 @@
                 </button>
 
                 <!-- Theme Toggle Button with Crisp Vector Icons -->
-                <button type="button" class="public-theme-toggle flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-600 transition hover:bg-slate-100 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+                <button type="button" class="public-theme-toggle nav-control-btn flex h-8 w-8 items-center justify-center rounded-xl transition" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
                     <!-- Sun icon in dark mode -->
                     <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <circle cx="12" cy="12" r="5"></circle>

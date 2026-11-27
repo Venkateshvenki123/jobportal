@@ -580,3 +580,72 @@ class QueryDebuggerTests(TestCase):
         self.assertIn("FUNCTION: count_jobs", output.getvalue())
         self.assertIn("TOTAL QUERIES: 1", output.getvalue())
         self.assertIn("QUERY TIME:", output.getvalue())
+
+
+class ThemeContrastAndComponentTests(TestCase):
+    """Validate that frontend templates and stylesheets provide high-contrast
+
+    classes and CSS variables for both Light Mode and Dark Mode (WCAG compliant).
+    """
+
+    def test_homepage_has_contrast_and_semantic_classes(self):
+        response = self.client.get(reverse("core:home"))
+        self.assertEqual(response.status_code, 200)
+
+        # Hero Elements
+        self.assertContains(response, "hero-headline")
+        self.assertContains(response, "hero-highlight-text")
+        self.assertContains(response, "hero-subcopy")
+        self.assertContains(response, "hero-eyebrow-pill")
+        self.assertContains(response, "hero-secondary-btn")
+
+        # Unified Search Dock Elements
+        self.assertContains(response, "search-dock-container")
+        self.assertContains(response, "search-dock-input")
+        self.assertContains(response, "search-dock-select")
+        self.assertContains(response, "search-dock-divider")
+        self.assertContains(response, "search-dock-submit")
+
+        # Top Hubs
+        self.assertContains(response, "hub-chip")
+
+    def test_navbar_has_semantic_classes_and_contrast(self):
+        response = self.client.get(reverse("core:home"))
+        self.assertEqual(response.status_code, 200)
+
+        self.assertContains(response, "glass-navbar")
+        self.assertContains(response, "nav-brand-title")
+        self.assertContains(response, "nav-brand-accent")
+        self.assertContains(response, "nav-search-input")
+        self.assertContains(response, "nav-control-btn")
+
+    def test_public_animations_css_defines_wcag_tokens(self):
+        import os
+        css_path = os.path.join(settings.BASE_DIR, "static", "css", "public_animations.css")
+        with open(css_path, "r", encoding="utf-8") as f:
+            css_content = f.read()
+
+        required_tokens = [
+            "--bg-canvas",
+            "--bg-surface",
+            "--bg-subtle",
+            "--bg-glass",
+            "--text-primary",
+            "--text-secondary",
+            "--brand-primary",
+            "--brand-accent",
+            "--border-subtle",
+            "--shadow-dock",
+        ]
+        for token in required_tokens:
+            self.assertIn(token, css_content, f"Missing required design token: {token}")
+
+        self.assertIn(".search-dock-container", css_content)
+        self.assertIn(".search-dock-input", css_content)
+        self.assertIn(".hero-headline", css_content)
+        self.assertIn(".hero-highlight-text", css_content)
+        self.assertIn(".hero-subcopy", css_content)
+        self.assertIn(".hero-eyebrow-pill", css_content)
+        self.assertIn(".hero-secondary-btn", css_content)
+        self.assertIn(".hub-chip", css_content)
+
