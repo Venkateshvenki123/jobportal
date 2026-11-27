@@ -1,117 +1,128 @@
-<header class="glass-navbar sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-md transition-all duration-300">
+<header class="glass-navbar sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-md transition-all duration-200 dark:border-slate-800 dark:bg-slate-900/85">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-18 items-center justify-between py-3">
+        <div class="flex h-[68px] items-center justify-between">
             <!-- Modern Logo Area -->
-            <a href="/" class="group flex items-center gap-3" aria-label="CareerPortal Home">
-                <div class="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-700 to-purple-600 text-base font-black text-white shadow-lg shadow-indigo-600/25 transition-transform duration-300 group-hover:scale-105">
+            <a href="/" class="group flex items-center gap-2.5" aria-label="CareerPortal Home">
+                <div class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white shadow-md shadow-blue-600/20 transition-transform duration-200 group-hover:scale-105">
                     <span>CP</span>
-                    <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-white"></span>
+                    <span class="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-white dark:ring-slate-900"></span>
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-xl font-black tracking-tight text-slate-900 group-hover:text-indigo-600 transition-colors">Career<span class="bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">Portal</span></span>
-                    <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-widest text-slate-600 -mt-0.5">Learn &bull; Grow &bull; Get Hired</span>
-                </div>
+                <span class="text-lg font-black tracking-tight text-slate-900 dark:text-white transition-colors">Career<span class="text-blue-600 dark:text-blue-400">Portal</span></span>
             </a>
 
             <!-- Main Navigation Links -->
-            <nav class="hidden items-center space-x-8 md:flex" aria-label="Main navigation">
-                <a href="/" class="nav-link-animated text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors {% if request.path == '/' %}active{% endif %}">Home</a>
-                <a href="/courses/" class="nav-link-animated text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors {% if '/courses/' in request.path %}active{% endif %}">Courses</a>
-                <a href="/jobs/" class="nav-link-animated text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors {% if '/jobs/' in request.path %}active{% endif %}">Jobs</a>
-                <a href="/career-resources/" class="nav-link-animated text-sm font-bold text-slate-700 hover:text-indigo-600 transition-colors {% if '/career-resources/' in request.path %}active{% endif %}">Career Resources</a>
-                <a href="/request/" class="nav-link-animated inline-flex items-center gap-1.5 text-sm font-extrabold text-indigo-600 hover:text-indigo-700 transition-colors {% if '/request/' in request.path %}active{% endif %}">
-                    <span>✨</span><span>Request</span>
-                </a>
+            <nav class="hidden items-center space-x-1 lg:space-x-2 md:flex" aria-label="Main navigation">
+                <a href="/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if request.path == '/' %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Home</a>
+                <a href="/courses/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/courses/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Courses</a>
+                <a href="/jobs/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/jobs/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Jobs</a>
+                <a href="/career-resources/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/career-resources/' in request.path %}bg-slate-100 text-blue-600 dark:bg-slate-800 dark:text-blue-400{% else %}text-slate-600 hover:text-slate-900 hover:bg-slate-50 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60{% endif %}">Career Resources</a>
+                <a href="/request/" class="rounded-lg px-3 py-1.5 text-xs font-bold transition-colors {% if '/request/' in request.path %}bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400{% else %}text-slate-600 hover:text-blue-600 hover:bg-blue-50/50 dark:text-slate-400 dark:hover:text-blue-400 dark:hover:bg-blue-950/30{% endif %}">Request</a>
             </nav>
 
             <!-- Actions: Search, Saved Roles, Theme, CTA Button -->
-            <div class="hidden items-center space-x-3.5 md:flex">
+            <div class="hidden items-center space-x-2.5 md:flex">
                 <form action="{% url 'global_search' %}" method="get" role="search" class="relative">
-                    <label for="navbar-search" class="sr-only">Search all opportunities and resources</label>
-                    <input id="navbar-search" type="search" name="q" placeholder="Search..." class="w-36 lg:w-44 rounded-xl border border-slate-200 bg-slate-50/70 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 transition-all focus:w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <span class="pointer-events-none absolute left-2.5 top-2 text-xs text-slate-400">🔍</span>
+                    <label for="navbar-search" class="sr-only">Search jobs, courses, and resources</label>
+                    <input id="navbar-search" type="search" name="q" placeholder="Search... ⌘K" class="w-36 lg:w-44 rounded-xl border border-slate-200 bg-slate-50/80 py-1.5 pl-8 pr-3 text-xs text-slate-800 placeholder-slate-400 transition-all focus:w-56 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-200 dark:placeholder-slate-500 dark:focus:bg-slate-900">
+                    <svg class="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
+                    </svg>
                 </form>
 
                 <!-- Saved Roles Drawer Trigger -->
-                <button type="button" id="saved-roles-nav-btn" class="saved-roles-nav-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 hover:text-indigo-600 focus:outline-none" title="View Saved Roles" aria-label="View Saved Roles">
-                    <svg class="h-3.5 w-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <button type="button" id="saved-roles-nav-btn" class="saved-roles-nav-btn inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 px-2.5 py-1.5 text-xs font-bold text-slate-700 transition hover:bg-slate-100 hover:text-blue-600 focus:outline-none dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700" title="View Saved Roles" aria-label="View Saved Roles">
+                    <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
                     </svg>
-                    <span class="hidden xl:inline">Saved</span>
-                    <span id="saved-roles-count" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-indigo-600 px-1 text-[10px] font-extrabold text-white tabular-nums">0</span>
+                    <span class="hidden xl:inline text-xs">Saved</span>
+                    <span id="saved-roles-count" class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-extrabold text-white tabular-nums">0</span>
                 </button>
 
-                <!-- Theme Toggle Button -->
-                <button type="button" class="public-theme-toggle flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50/70 text-slate-600 transition hover:bg-slate-100 hover:text-indigo-600" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
-                    <span class="dark:hidden text-xs">☀️</span>
-                    <span class="hidden dark:inline text-xs">🌙</span>
+                <!-- Theme Toggle Button with Crisp Vector Icons -->
+                <button type="button" class="public-theme-toggle flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 bg-slate-50/80 text-slate-600 transition hover:bg-slate-100 hover:text-blue-600 dark:border-slate-700 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:bg-slate-700" title="Toggle Light / Dark Mode" aria-label="Toggle theme">
+                    <!-- Sun icon in dark mode -->
+                    <svg class="hidden h-4 w-4 dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                    </svg>
+                    <!-- Moon icon in light mode -->
+                    <svg class="block h-4 w-4 dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
                 </button>
 
-                <!-- Modern "Explore Now" / "Get Started" CTA -->
-                <a href="/courses/" class="btn-primary-gradient !py-2 !px-4 text-xs shadow-md">
-                    <span>Explore Now</span>
+                <!-- Modern Primary CTA Button -->
+                <a href="/courses/" class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-blue-700 hover:shadow">
+                    <span>Explore Roles</span>
                     <span class="text-xs">&rarr;</span>
                 </a>
 
                 {% if debug %}
-                <a href="{% url 'admin:index' %}" class="rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-200">Admin Access</a>
+                <a href="{% url 'admin:index' %}" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-400">Admin</a>
                 {% endif %}
             </div>
 
             <!-- Animated Mobile Hamburger Button -->
-            <button type="button" id="mobile-menu-btn" class="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 md:hidden" aria-label="Toggle navigation" aria-controls="mobile-menu" aria-expanded="false">
+            <button type="button" id="mobile-menu-btn" class="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500 md:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200" aria-label="Toggle navigation" aria-controls="mobile-menu" aria-expanded="false">
                 <svg id="menu-open-icon" class="block h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
                 <svg id="menu-close-icon" class="hidden h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
             </button>
         </div>
     </div>
 
     <!-- Animated Mobile Slide-Out Navigation -->
-    <nav id="mobile-menu" class="hidden border-b border-slate-200/90 bg-white/95 backdrop-blur-xl px-5 pb-6 pt-3 md:hidden shadow-xl" aria-label="Mobile navigation" hidden>
-        <div class="space-y-1.5 py-2">
-            <a href="/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-800 hover:bg-indigo-50 hover:text-indigo-600">
+    <nav id="mobile-menu" class="hidden border-b border-slate-200/90 bg-white/95 backdrop-blur-xl px-5 pb-6 pt-3 md:hidden shadow-xl dark:border-slate-800 dark:bg-slate-900/95" aria-label="Mobile navigation" hidden>
+        <div class="space-y-1 py-2">
+            <a href="/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Home</span>
                 <span class="text-xs text-slate-400">&rarr;</span>
             </a>
-            <a href="/courses/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-800 hover:bg-indigo-50 hover:text-indigo-600">
+            <a href="/courses/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Courses &amp; Certifications</span>
                 <span class="text-xs text-slate-400">&rarr;</span>
             </a>
-            <a href="/jobs/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-800 hover:bg-indigo-50 hover:text-indigo-600">
+            <a href="/jobs/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Verified Tech Jobs</span>
                 <span class="text-xs text-slate-400">&rarr;</span>
             </a>
-            <a href="/career-resources/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-extrabold text-slate-800 hover:bg-indigo-50 hover:text-indigo-600">
+            <a href="/career-resources/" class="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-bold text-slate-800 hover:bg-slate-50 hover:text-blue-600 dark:text-slate-200 dark:hover:bg-slate-800">
                 <span>Career Resources &amp; Guides</span>
                 <span class="text-xs text-slate-400">&rarr;</span>
             </a>
-            <a href="/request/" class="flex items-center justify-between rounded-xl bg-indigo-50/80 px-3.5 py-2.5 text-sm font-extrabold text-indigo-700 hover:bg-indigo-100">
-                <span>✨ Request Free Course / Internship</span>
-                <span class="text-xs text-indigo-500">&rarr;</span>
+            <a href="/request/" class="flex items-center justify-between rounded-xl bg-blue-50/80 px-3.5 py-2.5 text-sm font-bold text-blue-700 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400">
+                <span>Request Free Course / Internship</span>
+                <span class="text-xs text-blue-500">&rarr;</span>
             </a>
         </div>
 
-        <div class="border-t border-slate-100 pt-4 space-y-3">
-            <a href="{% url 'global_search' %}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-white">
-                <span>🔍</span> <span>Search All Listings</span>
+        <div class="border-t border-slate-100 dark:border-slate-800 pt-4 space-y-3">
+            <a href="{% url 'global_search' %}" class="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-bold text-slate-700 hover:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"></path>
+                </svg>
+                <span>Search All Listings</span>
             </a>
             <div class="flex items-center justify-between gap-3 pt-1">
-                <button type="button" class="public-theme-toggle inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700">
+                <button type="button" class="public-theme-toggle inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+                    </svg>
                     <span>Toggle Theme</span>
-                    <span class="dark:hidden">☀️</span>
-                    <span class="hidden dark:inline">🌙</span>
                 </button>
-                <a href="/courses/" class="flex-1 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 py-2.5 text-center text-xs font-black text-white shadow-md">
+                <a href="/courses/" class="flex-1 rounded-xl bg-blue-600 py-2.5 text-center text-xs font-bold text-white shadow-sm hover:bg-blue-700">
                     Get Started &rarr;
                 </a>
             </div>
             {% if debug %}
             <div class="pt-2 text-center">
-                <a href="{% url 'admin:index' %}" class="block rounded-lg bg-indigo-50 px-4 py-2 text-center text-xs font-bold text-indigo-700 hover:bg-indigo-100">Portal Management</a>
+                <a href="{% url 'admin:index' %}" class="block rounded-lg bg-slate-100 px-4 py-2 text-center text-xs font-bold text-slate-700 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300">Portal Management</a>
             </div>
             {% endif %}
         </div>

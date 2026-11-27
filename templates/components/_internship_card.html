@@ -1,64 +1,84 @@
-<article class="spotlight-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-xl hover:shadow-emerald-500/10">
-    <!-- Top Animated Shimmer Accent -->
-    <div class="top-shimmer-bar"></div>
-
+<article class="spotlight-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 hover:border-emerald-500/40 hover:shadow-lg dark:border-slate-800 dark:bg-slate-900">
     <div>
         <div class="flex items-start justify-between gap-3">
             <div class="flex items-center gap-3">
                 {% if internship.company.logo %}
-                <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }} logo" loading="lazy" class="h-11 w-11 rounded-xl object-contain border border-slate-100 bg-slate-50 p-1">
+                <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }} logo" loading="lazy" class="h-11 w-11 rounded-xl object-contain border border-slate-100 bg-slate-50 p-1 dark:border-slate-800 dark:bg-slate-800">
                 {% else %}
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 font-black text-white text-sm shadow-md shadow-emerald-500/20">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 font-bold text-white text-sm shadow-sm">
                     {{ internship.company.name|make_list|first|upper }}
                 </div>
                 {% endif %}
                 <div>
-                    <span class="text-xs font-bold text-slate-500">{{ internship.company.name }}</span>
+                    <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ internship.company.name }}</span>
                     <div class="flex items-center gap-2 mt-0.5">
-                        <span class="text-[11px] font-bold text-slate-400">⏳ {{ internship.duration }}</span>
-                        <span class="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-bold text-slate-600">
+                        <span class="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+                            <svg class="h-3 w-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            {{ internship.duration }}
+                        </span>
+                        <span class="rounded-md border border-slate-100 bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-300">
                             {{ internship.get_work_mode_display }}
                         </span>
                     </div>
                 </div>
             </div>
             {% if internship.is_featured %}
-            <span class="inline-flex items-center gap-1 rounded-full border border-amber-300/80 bg-gradient-to-r from-amber-50 to-orange-50 px-2.5 py-0.5 text-[11px] font-black text-amber-800 shadow-sm">
-                <span class="text-amber-500">★</span> Featured
+            <span class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-bold text-amber-800 dark:border-amber-800/40 dark:bg-amber-950/40 dark:text-amber-300">
+                <svg class="h-3 w-3 text-amber-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                Featured
             </span>
             {% endif %}
         </div>
 
-        <h3 class="mt-4 line-clamp-1 text-base font-black tracking-tight text-slate-900 group-hover:text-emerald-600 transition-colors">
+        <h3 class="mt-4 line-clamp-1 text-base font-bold tracking-tight text-slate-900 group-hover:text-emerald-600 transition-colors dark:text-white dark:group-hover:text-emerald-400">
             <a href="{% url 'internships:internship_detail' internship.slug %}" class="focus:outline-none">
                 {{ internship.title }}
             </a>
         </h3>
 
         <div class="mt-3.5 flex flex-wrap items-center gap-2 text-xs">
-            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 font-bold text-slate-600 border border-slate-100">
-                📍 {{ internship.location }}
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+                <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                </svg>
+                {{ internship.location }}
             </span>
-            <span class="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 font-black text-emerald-800 border border-emerald-100">
-                💵 Stipend: {{ internship.stipend }}
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-800 dark:border-emerald-800/40 dark:bg-emerald-950/40 dark:text-emerald-300">
+                <svg class="h-3.5 w-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+                Stipend: {{ internship.stipend }}
             </span>
             {% if internship.eligibility %}
-            <span class="inline-flex items-center gap-1 rounded-lg bg-slate-50 px-2.5 py-1 font-semibold text-slate-600 border border-slate-100">
-                🎓 {{ internship.eligibility }}
+            <span class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 font-medium text-slate-600 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
+                <svg class="h-3.5 w-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                    <path d="M22 10v6M2 10l10-5 10 5-10 5z"></path>
+                    <path d="M6 12v5c3 3 9 3 12 0v-5"></path>
+                </svg>
+                {{ internship.eligibility }}
             </span>
             {% endif %}
         </div>
     </div>
 
-    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 text-xs">
+    <div class="mt-5 flex items-center justify-between border-t border-slate-100 dark:border-slate-800 pt-4 text-xs">
         {% if internship.deadline %}
-        <span class="font-bold text-rose-600 flex items-center gap-1">
-            ⏰ Apply by {{ internship.deadline|date:"M d, Y" }}
+        <span class="font-semibold text-rose-600 flex items-center gap-1 dark:text-rose-400">
+            <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            Apply by {{ internship.deadline|date:"M d, Y" }}
         </span>
         {% else %}
-        <span class="font-semibold text-slate-400">⚡ Open until filled</span>
+        <span class="font-medium text-slate-400">Open until filled</span>
         {% endif %}
-        <a href="{% url 'internships:internship_detail' internship.slug %}" class="inline-flex items-center gap-1 font-black text-emerald-600 hover:text-emerald-800 transition">
+        <a href="{% url 'internships:internship_detail' internship.slug %}" class="inline-flex items-center gap-1 font-bold text-emerald-600 hover:text-emerald-700 transition dark:text-emerald-400 dark:hover:text-emerald-300">
             <span>View Details</span>
             <span>&rarr;</span>
         </a>

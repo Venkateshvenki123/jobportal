@@ -8,51 +8,51 @@
 
 :root {
   /* Core Color Tokens */
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
-  --primary-light: #eef2ff;
-  --primary-glow: rgba(79, 70, 229, 0.28);
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-light: #eff6ff;
+  --primary-glow: rgba(37, 99, 235, 0.25);
   
-  --secondary: #7c3aed;
-  --secondary-hover: #6d28d9;
-  --secondary-glow: rgba(124, 58, 237, 0.25);
+  --secondary: #1d4ed8;
+  --secondary-hover: #1e40af;
+  --secondary-glow: rgba(29, 78, 216, 0.2);
   
-  --accent-cyan: #06b6d4;
-  --accent-cyan-glow: rgba(6, 182, 212, 0.25);
+  --accent-cyan: #0284c7;
+  --accent-cyan-glow: rgba(2, 132, 199, 0.2);
   --accent-emerald: #10b981;
   --accent-amber: #f59e0b;
   --accent-rose: #f43f5e;
 
   /* Surface & Background Tokens (Light) */
-  --bg-page: #f8fafc;
-  --bg-subtle: #f1f5f9;
+  --bg-page: #fafafa;
+  --bg-subtle: #f8fafc;
   --surface-card: #ffffff;
   --surface-hover: #f8fafc;
   --surface-glass: rgba(255, 255, 255, 0.85);
   --border-light: rgba(226, 232, 240, 0.9);
   --border-subtle: rgba(241, 245, 249, 1);
-  --border-glow: rgba(99, 102, 241, 0.25);
+  --border-glow: rgba(37, 99, 235, 0.25);
 
   /* Typography Tokens */
   --text-title: #0f172a;
-  --text-body: #334155;
+  --text-body: #475569;
   --text-muted: #64748b;
   --text-faint: #94a3b8;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.09), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
-  --shadow-card-hover: 0 20px 35px -10px rgba(79, 70, 229, 0.12), 0 1px 3px rgba(0, 0, 0, 0.05);
-  --shadow-glass: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.06), 0 4px 6px -4px rgba(0, 0, 0, 0.03);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.07), 0 8px 10px -6px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 12px 32px -8px rgba(37, 99, 235, 0.12), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-glass: 0 8px 32px 0 rgba(15, 23, 42, 0.05);
 
   /* Radii */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-2xl: 32px;
+  --radius-xl: 20px;
+  --radius-2xl: 28px;
   --radius-pill: 9999px;
 
   /* Smooth Spring Easing Variables */
@@ -70,14 +70,14 @@
   --surface-glass: rgba(17, 24, 39, 0.85);
   --border-light: rgba(30, 41, 59, 0.9);
   --border-subtle: rgba(255, 255, 255, 0.06);
-  --border-glow: rgba(129, 140, 248, 0.3);
+  --border-glow: rgba(96, 165, 250, 0.3);
 
   --text-title: #f8fafc;
   --text-body: #cbd5e1;
   --text-muted: #94a3b8;
   --text-faint: #64748b;
 
-  --shadow-card-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(99, 102, 241, 0.15);
+  --shadow-card-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.7), 0 0 25px rgba(37, 99, 235, 0.15);
   --shadow-glass: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
 }
 
@@ -92,31 +92,86 @@ html {
 body {
   background-color: var(--bg-page);
   color: var(--text-body);
-  transition: background-color 0.3s var(--ease-smooth), color 0.3s var(--ease-smooth);
+  transition: background-color 0.25s var(--ease-smooth), color 0.25s var(--ease-smooth);
   overflow-x: hidden;
+}
+
+/* Form Contrast Reset - Ensures inputs are never pitch-black on white cards */
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+select,
+textarea {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+  border-radius: var(--radius-md);
+  font-family: inherit;
+}
+input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]):focus,
+select:focus,
+textarea:focus {
+  border-color: #2563eb !important;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18) !important;
+}
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]):not([type="reset"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: #334155 !important;
 }
 
 /* ==========================================================================
    1. Mesh Gradients, Patterns & Animated Backgrounds
    ========================================================================== */
+.editorial-hero-surface {
+  background-color: #fafafa;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid #e2e8f0;
+}
+[data-theme="dark"] .editorial-hero-surface {
+  background-color: #090d16;
+  border-bottom-color: #1e293b;
+}
+
+.compact-editorial-header {
+  background-color: #fafafa;
+  position: relative;
+  overflow: hidden;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 36px 0 44px;
+}
+[data-theme="dark"] .compact-editorial-header {
+  background-color: #090d16;
+  border-bottom-color: #1e293b;
+}
+
+/* Modernized light-first hero gradient mesh fallback */
 .hero-gradient-mesh {
-  background-color: #0b0f19;
+  background-color: #fafafa;
   background-image: 
-    radial-gradient(circle at 15% 15%, rgba(79, 70, 229, 0.28) 0%, transparent 45%),
-    radial-gradient(circle at 85% 20%, rgba(124, 58, 237, 0.22) 0%, transparent 40%),
-    radial-gradient(circle at 50% 80%, rgba(6, 182, 212, 0.18) 0%, transparent 50%),
-    radial-gradient(circle at 90% 85%, rgba(244, 63, 94, 0.12) 0%, transparent 40%);
-  background-size: 150% 150%;
-  animation: mesh-shift 18s ease-in-out infinite alternate;
+    radial-gradient(circle at 10% 20%, rgba(37, 99, 235, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 90% 15%, rgba(16, 185, 129, 0.04) 0%, transparent 40%),
+    radial-gradient(circle at 50% 85%, rgba(37, 99, 235, 0.04) 0%, transparent 50%);
+  border-bottom: 1px solid #e2e8f0;
+}
+[data-theme="dark"] .hero-gradient-mesh {
+  background-color: #090d16;
+  background-image: 
+    radial-gradient(circle at 15% 15%, rgba(37, 99, 235, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.12) 0%, transparent 40%),
+    radial-gradient(circle at 50% 80%, rgba(37, 99, 235, 0.12) 0%, transparent 50%);
+  border-bottom-color: #1e293b;
 }
 
 .subtle-dot-grid {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(rgba(37, 99, 235, 0.08) 1.2px, transparent 1.2px);
   background-size: 24px 24px;
 }
 
 [data-theme="dark"] .subtle-dot-grid {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, transparent 1.2px);
+  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1.2px, transparent 1.2px);
 }
 
 .subtle-line-grid {
@@ -341,12 +396,12 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   color: #ffffff !important;
   font-weight: 700;
   border-radius: var(--radius-lg);
   padding: 12px 24px;
-  box-shadow: 0 4px 15px var(--primary-glow);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
   transition: all 0.25s var(--ease-spring);
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -354,8 +409,8 @@ body {
 
 .btn-primary-gradient:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px var(--primary-glow);
-  background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+  box-shadow: 0 8px 25px rgba(37, 99, 235, 0.35);
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
 }
 
 .btn-primary-gradient::before {
