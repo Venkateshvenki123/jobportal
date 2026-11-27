@@ -271,14 +271,6 @@
                         <line x1="3" y1="18" x2="21" y2="18"></line>
                     </svg>
                 </button>
-                <div class="header-breadcrumbs">
-                    {% block nav-breadcrumbs %}
-                    <div class="breadcrumbs">
-                        <a href="{% url 'admin:index' %}">Home</a>
-                        {% if title %}<span class="bc-sep">›</span> <span class="bc-current">{{ title }}</span>{% endif %}
-                    </div>
-                    {% endblock %}
-                </div>
             </div>
 
             <div class="header-right-col">
@@ -418,6 +410,15 @@
 
         <!-- Main Page Content Surface -->
         <main class="saas-content-surface" id="content">
+            {% block breadcrumbs %}
+                {% if not is_popup and title %}
+                <nav class="saas-content-breadcrumbs" aria-label="Breadcrumb">
+                    <a href="{% url 'admin:index' %}">Home</a>
+                    <span class="bc-sep">›</span>
+                    <span class="bc-current">{{ title }}</span>
+                </nav>
+                {% endif %}
+            {% endblock %}
             {% block pretitle %}{% endblock %}
             {% block content_title %}
                 {% if title and not is_popup %}

@@ -725,13 +725,14 @@ a:hover {
    5. Main Content Area & Dashboard Layout Pattern
    -------------------------------------------------------------------------- */
 .saas-content-surface,
-.glass-content-surface {
+.glass-content-surface,
+#content {
   flex: 1;
-  padding: 28px;
-  max-width: 1540px;
-  width: 100%;
-  margin: 0 auto;
-  box-sizing: border-box;
+  padding: 28px 32px !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
 }
 
 .saas-dashboard-main {
@@ -4305,69 +4306,98 @@ button, input, select, a {
 
 
 
+
 /* ==========================================================================
-   Senior UI/UX Minimalist Admin Dashboard Design System
-   SaaS Aesthetic: Linear / Stripe / Vercel
-   Clean Off-White Surface, 1px Borders, Crisp Typography & Spacing
+   Senior UI/UX Modern SaaS Admin Dashboard & Changelist Design System
+   SaaS Aesthetic: Linear / Vercel / Stripe / Django Unfold Quality
+   Clean #F8FAFC Canvas, #FFFFFF Cards, 1px Borders, Zero Overlapping Grid
    ========================================================================== */
 
-/* Main Layout Wrapper */
-.saas-dashboard-wrapper {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 340px;
-  gap: 24px;
-  align-items: start;
-  width: 100%;
+/* --------------------------------------------------------------------------
+   1. Fluid Shell & Subtle Breadcrumbs Reset (Zero Dark-Teal Floating Box)
+   -------------------------------------------------------------------------- */
+div.breadcrumbs,
+.breadcrumbs,
+.saas-content-breadcrumbs {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 0 12px 0 !important;
+  margin: 0 !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+  color: var(--saas-text-muted) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  list-style: none !important;
 }
 
-@media (max-width: 1240px) {
-  .saas-dashboard-wrapper {
-    grid-template-columns: minmax(0, 1fr);
-  }
+div.breadcrumbs a,
+.breadcrumbs a,
+.saas-content-breadcrumbs a {
+  color: var(--saas-text-muted) !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease !important;
 }
 
-.dashboard-primary-col {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  min-width: 0;
-  width: 100%;
+div.breadcrumbs a:hover,
+.breadcrumbs a:hover,
+.saas-content-breadcrumbs a:hover {
+  color: var(--saas-primary) !important;
 }
 
-.dashboard-secondary-col {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  min-width: 0;
-  width: 100%;
+.saas-content-breadcrumbs .bc-sep,
+.breadcrumbs .bc-sep,
+.bc-sep {
+  color: var(--saas-text-subtle) !important;
+  font-size: 0.85rem !important;
+}
+
+.saas-content-breadcrumbs .bc-current,
+.breadcrumbs .bc-current,
+.bc-current {
+  color: var(--saas-text-title) !important;
+  font-weight: 600 !important;
 }
 
 .dashboard.saas-dashboard #content-main,
-.dashboard.saas-dashboard #content-related {
+.dashboard.saas-dashboard #content-related,
+.saas-changelist-main {
   float: none !important;
   width: 100% !important;
   margin: 0 !important;
   position: static !important;
 }
 
-/* 1. Hero Greeting Banner */
+/* --------------------------------------------------------------------------
+   2. Strict CSS Grid Dashboard (admin/index.html) - Zero Overlapping
+   -------------------------------------------------------------------------- */
+.saas-dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+  width: 100%;
+}
+
+/* Row 1: Full-Width Hero Welcome Banner + Compact Status */
 .saas-hero-banner {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 20px;
-  padding: 26px 30px;
+  padding: 24px 28px;
   background: var(--saas-surface-card);
   border: 1px solid var(--saas-border);
   border-radius: var(--saas-radius-lg);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   flex-wrap: wrap;
   position: relative;
   overflow: hidden;
 }
 
 .saas-hero-banner::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -4502,30 +4532,12 @@ button, input, select, a {
   background: var(--saas-primary-subtle);
 }
 
-/* 2. KPI 6-Card Grid */
+/* Row 2: KPI Metric Cards Grid */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 16px;
   width: 100%;
-}
-
-@media (max-width: 1400px) {
-  .kpi-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .kpi-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  .kpi-grid {
-    grid-template-columns: 1fr;
-  }
 }
 
 .kpi-card {
@@ -4535,18 +4547,18 @@ button, input, select, a {
   background: var(--saas-surface-card);
   border: 1px solid var(--saas-border);
   border-radius: var(--saas-radius-lg);
-  padding: 18px 20px;
+  padding: 20px;
   text-decoration: none;
   color: inherit !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  min-height: 128px;
+  min-height: 130px;
   position: relative;
 }
 
 .kpi-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
   border-color: var(--saas-primary-border);
 }
 
@@ -4619,13 +4631,180 @@ button, input, select, a {
   font-size: 0.74rem;
 }
 
-/* 3. Surface Card & Clean Header */
+/* Row 3: Two-Column Split (2fr 1fr) */
+.dashboard-row-split {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 24px;
+  align-items: start;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-row-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard-right-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.activity-feed-card {
+  height: 100%;
+}
+
+.audit-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 4px 0;
+}
+
+.audit-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--saas-border-subtle);
+}
+
+.audit-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.audit-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+}
+
+.audit-dot.dot-add { background: #10b981; }
+.audit-dot.dot-change { background: #3b82f6; }
+.audit-dot.dot-del { background: #ef4444; }
+
+.audit-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.audit-title {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--saas-text-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.35;
+}
+
+.audit-link {
+  color: var(--saas-text-title);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.audit-link:hover {
+  color: var(--saas-primary);
+  text-decoration: underline;
+}
+
+.audit-meta {
+  font-size: 0.74rem;
+  color: var(--saas-text-muted);
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.health-metrics-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.health-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--saas-border-subtle);
+  font-size: 0.8rem;
+}
+
+.health-item:last-child {
+  border-bottom: none;
+}
+
+.health-label {
+  color: var(--saas-text-muted);
+  font-weight: 500;
+}
+
+.health-val {
+  color: var(--saas-text-title);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.text-green {
+  color: var(--saas-accent-emerald) !important;
+}
+
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shortcut-link-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border-subtle);
+  border-radius: var(--saas-radius-sm);
+  color: var(--saas-text-title) !important;
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.shortcut-link-row:hover {
+  background: var(--saas-surface-hover);
+  border-color: var(--saas-border);
+  transform: translateX(2px);
+  color: var(--saas-primary) !important;
+}
+
+.shortcut-icon {
+  font-size: 1rem;
+}
+
+.shortcut-title {
+  flex: 1;
+}
+
+.shortcut-arrow {
+  color: var(--saas-text-muted);
+  font-size: 0.85rem;
+}
+
+/* Rows 4-7: Analytics, Sourcing, Recent Content, Modules */
 .admin-surface-card {
   background: var(--saas-surface-card);
   border: 1px solid var(--saas-border);
   border-radius: var(--saas-radius-lg);
   padding: 22px 24px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
   box-sizing: border-box;
 }
 
@@ -4672,11 +4851,10 @@ button, input, select, a {
   text-decoration: underline;
 }
 
-/* 4. Analytics Grid & Charts */
 .dashboard-analytics-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 20px;
+  gap: 24px;
   width: 100%;
 }
 
@@ -4718,7 +4896,20 @@ button, input, select, a {
 .legend-indicator.legend-indigo { background: #4f46e5; }
 .legend-indicator.legend-purple { background: #8b5cf6; }
 
-/* 5. Clean Modern Data Tables */
+.dashboard-dual-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-dual-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Common Tables in Dashboard */
 .clean-table-responsive {
   width: 100%;
   overflow-x: auto;
@@ -4860,160 +5051,353 @@ button, input, select, a {
   font-size: 0.82rem;
 }
 
-/* 6. Dual Grid for Recent Courses & Jobs */
-.dashboard-dual-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  width: 100%;
-}
-
-@media (max-width: 1024px) {
-  .dashboard-dual-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* 7. Secondary Column: Health, Shortcuts & Timeline */
-.health-metrics-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.health-item {
+/* --------------------------------------------------------------------------
+   3. Changelist Pages (Courses Management & Jobs Management)
+   -------------------------------------------------------------------------- */
+.saas-changelist-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--saas-border-subtle);
-  font-size: 0.8rem;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
 }
 
-.health-item:last-child {
-  border-bottom: none;
-}
-
-.health-label {
-  color: var(--saas-text-muted);
-  font-weight: 500;
-}
-
-.health-val {
+.header-title-meta .saas-page-title {
+  font-size: 1.45rem;
+  font-weight: 800;
   color: var(--saas-text-title);
-  font-weight: 600;
-  font-size: 0.78rem;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px 0;
 }
 
-.text-green {
-  color: var(--saas-accent-emerald) !important;
+.header-title-meta .saas-page-subtitle {
+  font-size: 0.82rem;
+  color: var(--saas-text-muted);
+  margin: 0;
 }
 
-.shortcuts-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.shortcut-link-row {
-  display: flex;
+.btn-primary-add-record {
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 9px 12px;
-  background: var(--saas-bg-subtle);
-  border: 1px solid var(--saas-border-subtle);
+  gap: 6px;
+  padding: 9px 16px;
+  background: var(--saas-primary);
+  color: #ffffff !important;
   border-radius: var(--saas-radius-sm);
-  color: var(--saas-text-title) !important;
-  text-decoration: none;
   font-size: 0.82rem;
   font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
   transition: all 0.15s ease;
 }
 
-.shortcut-link-row:hover {
-  background: var(--saas-surface-hover);
-  border-color: var(--saas-border);
-  transform: translateX(2px);
+.btn-primary-add-record:hover {
+  background: var(--saas-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(79, 70, 229, 0.35);
+  color: #ffffff !important;
+}
+
+/* Unified Toolbar Card: Single-Row Flex Toolbar */
+.saas-unified-toolbar-card {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  background: var(--saas-surface-card) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-lg) !important;
+  padding: 12px 18px !important;
+  margin-bottom: 20px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+}
+
+.toolbar-search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 260px;
+  max-width: 460px;
+}
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.search-icon-inside {
+  position: absolute;
+  left: 12px;
+  color: var(--saas-text-muted);
+  pointer-events: none;
+}
+
+.search-input-wrapper input#searchbar {
+  width: 100%;
+  padding: 8px 12px 8px 36px !important;
+  background: var(--saas-bg-subtle) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-sm) !important;
+  font-size: 0.82rem !important;
+  color: var(--saas-text-title) !important;
+  transition: all 0.15s ease;
+}
+
+.search-input-wrapper input#searchbar:focus {
+  background: #ffffff !important;
+  border-color: var(--saas-primary) !important;
+  box-shadow: 0 0 0 3px var(--saas-primary-glow) !important;
+  outline: none !important;
+}
+
+.btn-search-go {
+  padding: 8px 14px !important;
+  background: var(--saas-primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--saas-radius-sm) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: background 0.15s ease;
+}
+
+.btn-search-go:hover {
+  background: var(--saas-primary-hover) !important;
+}
+
+.btn-search-clear {
+  padding: 6px 10px !important;
+  background: var(--saas-bg-subtle) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-sm) !important;
+  color: var(--saas-text-muted) !important;
+  font-size: 0.8rem !important;
+  cursor: pointer;
+}
+
+.toolbar-actions-item {
+  display: flex;
+  align-items: center;
+}
+
+.toolbar-actions-item .actions {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.toolbar-actions-item .actions label {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  color: var(--saas-text-muted) !important;
+}
+
+.toolbar-actions-item .actions select {
+  padding: 7px 12px !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-sm) !important;
+  background: var(--saas-surface-card) !important;
+  color: var(--saas-text-title) !important;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  outline: none !important;
+}
+
+.toolbar-actions-item .actions button.button {
+  padding: 7px 14px !important;
+  background: var(--saas-bg-subtle) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-sm) !important;
+  color: var(--saas-text-title) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
+}
+
+.toolbar-actions-item .actions button.button:hover {
+  background: var(--saas-surface-hover) !important;
+  border-color: var(--saas-border-strong) !important;
+}
+
+.toolbar-actions-item .actions .action-counter {
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  color: var(--saas-text-muted) !important;
+  padding: 4px 8px !important;
+  background: var(--saas-bg-subtle) !important;
+  border-radius: var(--saas-radius-sm) !important;
+}
+
+/* Date Hierarchy Bar */
+.saas-date-hierarchy-bar {
+  padding: 10px 16px;
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-lg);
+  margin-bottom: 16px;
+  font-size: 0.8rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.saas-date-hierarchy-bar .toplinks,
+.saas-date-hierarchy-bar ul {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  list-style: none !important;
+}
+
+.saas-date-hierarchy-bar a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 10px !important;
+  background: var(--saas-bg-subtle) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: 9999px !important;
+  color: var(--saas-text-body) !important;
+  text-decoration: none !important;
+  font-weight: 600 !important;
+  font-size: 0.75rem !important;
+  transition: all 0.15s ease;
+}
+
+.saas-date-hierarchy-bar a:hover {
+  background: var(--saas-primary-subtle) !important;
+  color: var(--saas-primary) !important;
+  border-color: var(--saas-primary-border) !important;
+}
+
+/* Readable Data Table Card */
+.saas-table-card {
+  width: 100% !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  background: var(--saas-surface-card) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-lg) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+  margin-bottom: 16px !important;
+}
+
+#result_list {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  font-size: 0.82rem !important;
+  margin: 0 !important;
+}
+
+#result_list th {
+  padding: 12px 16px !important;
+  background: var(--saas-bg-subtle) !important;
+  color: var(--saas-text-muted) !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+  border-bottom: 1px solid var(--saas-border) !important;
+  white-space: nowrap !important;
+  text-align: left !important;
+}
+
+#result_list td {
+  padding: 14px 16px !important;
+  border-bottom: 1px solid var(--saas-border-subtle) !important;
+  color: var(--saas-text-body) !important;
+  vertical-align: middle !important;
+}
+
+#result_list tr:last-child td {
+  border-bottom: none !important;
+}
+
+#result_list tr:hover td {
+  background: var(--saas-surface-hover) !important;
+}
+
+/* Set min-width: 240px; max-width: 340px; on TITLE column and clamp to 2 lines */
+#result_list th.column-title,
+#result_list th.field-title,
+#result_list td.field-title,
+#result_list th[class*="field-title"],
+#result_list td[class*="field-title"] {
+  min-width: 240px !important;
+  max-width: 340px !important;
+}
+
+#result_list td.field-title a,
+#result_list td[class*="field-title"] a,
+#result_list th.field-title a,
+#result_list th[class*="field-title"] a {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  line-height: 1.4 !important;
+  font-weight: 600 !important;
+  color: var(--saas-text-title) !important;
+  text-decoration: none !important;
+}
+
+#result_list td.field-title a:hover,
+#result_list td[class*="field-title"] a:hover {
   color: var(--saas-primary) !important;
 }
 
-.shortcut-icon {
-  font-size: 1rem;
+/* Prevent awkward text wrapping on badges, dates, actions */
+#result_list td .badge,
+#result_list td .status-pill,
+#result_list td .saas-badge,
+#result_list td.nowrap,
+#result_list td[class*="badge"],
+#result_list td[class*="date"],
+#result_list td[class*="time"],
+#result_list td.field-status,
+#result_list td.field-pricing_type,
+#result_list td.field-work_mode,
+#result_list td.field-job_type,
+#result_list td.field-posted_date,
+#result_list td.field-created_at,
+#result_list td.field-expiry_date,
+#result_list td.field-preview_button {
+  white-space: nowrap !important;
 }
 
-.shortcut-title {
-  flex: 1;
-}
-
-.shortcut-arrow {
-  color: var(--saas-text-muted);
-  font-size: 0.85rem;
-}
-
-/* 8. Audit Timeline */
-.audit-timeline {
+/* Aligned Paginator & Sticky Footer */
+.saas-changelist-footer {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 4px 0;
 }
 
-.audit-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--saas-border-subtle);
-}
-
-.audit-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.audit-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-top: 5px;
-  flex-shrink: 0;
-}
-
-.audit-dot.dot-add { background: #10b981; }
-.audit-dot.dot-change { background: #3b82f6; }
-.audit-dot.dot-del { background: #ef4444; }
-
-.audit-info {
-  flex: 1;
-  min-width: 0;
-}
-
-.audit-title {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--saas-text-title);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  line-height: 1.35;
-}
-
-.audit-link {
-  color: var(--saas-text-title);
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.audit-link:hover {
-  color: var(--saas-primary);
-  text-decoration: underline;
-}
-
-.audit-meta {
-  font-size: 0.72rem;
-  color: var(--saas-text-muted);
-  margin-top: 2px;
-  display: flex;
-  align-items: center;
-  gap: 4px;
+.saas-changelist-footer .paginator {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 12px 18px !important;
+  background: var(--saas-surface-card) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius-lg) !important;
+  font-size: 0.8rem !important;
+  color: var(--saas-text-muted) !important;
+  margin: 0 !important;
 }

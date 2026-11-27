@@ -13,11 +13,6 @@
     <script src="{% url 'admin:jsi18n' %}"></script>
   {% endif %}
   {{ media.css }}
-  {% if not actions_on_top and not actions_on_bottom %}
-    <style>
-      #changelist table thead th:first-child {width: inherit}
-    </style>
-  {% endif %}
 {% endblock %}
 
 {% block extrahead %}
@@ -29,51 +24,149 @@
 
 {% if not is_popup %}
 {% block breadcrumbs %}
-<div class="breadcrumbs">
-<a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
-&rsaquo; <a href="{% url 'admin:app_list' app_label=cl.opts.app_label %}">{{ cl.opts.app_config.verbose_name }}</a>
-&rsaquo; {{ cl.opts.verbose_name_plural|capfirst }}
-</div>
+<nav class="saas-content-breadcrumbs" aria-label="Breadcrumb">
+  <a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>
+  <span class="bc-sep">›</span>
+  <a href="{% url 'admin:app_list' app_label=cl.opts.app_label %}">{{ cl.opts.app_config.verbose_name }}</a>
+  <span class="bc-sep">›</span>
+  <span class="bc-current">{{ cl.opts.verbose_name_plural|capfirst }}</span>
+</nav>
 {% endblock %}
 {% endif %}
 
 {% block coltype %}{% endblock %}
 
+{% block content_title %}
+<div class="saas-changelist-header">
+  <div class="header-title-meta">
+    <h1 class="saas-page-title">
+      {% if cl.opts.verbose_name_plural %}
+        {{ cl.opts.verbose_name_plural|capfirst }} Management
+      {% else %}
+        {{ title }}
+      {% endif %}
+    </h1>
+    <p class="saas-page-subtitle">
+      Manage, search, and update {{ cl.opts.verbose_name_plural|default:"directory records" }}.
+    </p>
+  </div>
+  {% if has_add_permission %}
+    <div class="header-add-wrapper">
+      {% url cl.opts|admin_urlname:'add' as add_url %}
+      <a href="{% add_preserved_filters add_url is_popup to_field %}" class="btn-primary-add-record" title="Add New {{ cl.opts.verbose_name|capfirst }}">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        <span>+ Add {{ cl.opts.verbose_name|capfirst }}</span>
+      </a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block object-tools %}{# Intentionally emptied so the header has only ONE single primary + Add button on the top-right #}{% endblock %}
+
 {% block content %}
   <div id="content-main" class="saas-changelist-main">
-    {% block object-tools %}
-        <ul class="object-tools">
-          {% block object-tools-items %}
-            {% change_list_object_tools %}
-          {% endblock %}
-        </ul>
-    {% endblock %}
     {% if cl.formset and cl.formset.errors %}
         <p class="errornote">
         {% blocktranslate count counter=cl.formset.total_error_count %}Please correct the error below.{% plural %}Please correct the errors below.{% endblocktranslate %}
         </p>
         {{ cl.formset.non_form_errors }}
     {% endif %}
+
     <div class="module" id="changelist">
       <div class="changelist-form-container">
-        {% block search %}{% search_form cl %}{% endblock %}
-        {% block date_hierarchy %}{% if cl.date_hierarchy %}{% date_hierarchy cl %}{% endif %}{% endblock %}
+        <!-- Date Hierarchy if enabled -->
+        {% block date_hierarchy %}
+          {% if cl.date_hierarchy %}
+            <div class="saas-date-hierarchy-bar">
+              {% date_hierarchy cl %}
+            </div>
+          {% endif %}
+        {% endblock %}
 
         <form id="changelist-form" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>{% csrf_token %}
         {% if cl.formset %}
           <div>{{ cl.formset.management_form }}</div>
         {% endif %}
 
-        {% block result_list %}
-          {% if action_form and actions_on_top and cl.show_admin_actions %}{% admin_actions %}{% endif %}
-          {% result_list cl %}
-          {% if action_form and actions_on_bottom and cl.show_admin_actions %}{% admin_actions %}{% endif %}
-        {% endblock %}
-        {% block pagination %}{% pagination cl %}{% endblock %}
+        <!-- Unified Toolbar Card: Search + Actions + Selection Counter in one single-row flex toolbar -->
+        <div class="saas-unified-toolbar-card">
+          <!-- Search input with inside magnifying glass icon -->
+          {% if cl.search_fields %}
+          <div class="toolbar-search-item">
+            <div class="search-input-wrapper">
+              <svg class="search-icon-inside" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input type="text" size="32" id="searchbar" value="{{ cl.query }}" placeholder="Search {{ cl.opts.verbose_name_plural|default:'records' }}..." autocomplete="off">
+            </div>
+            <button type="button" class="btn-search-go" onclick="submitChangelistSearch()" title="Execute search">Search</button>
+            {% if cl.query %}
+              <button type="button" class="btn-search-clear" onclick="clearChangelistSearch()" title="Clear search">✕</button>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <!-- Action Dropdown + Go Button + Selection Counter -->
+          {% if action_form and actions_on_top and cl.show_admin_actions %}
+          <div class="toolbar-actions-item">
+            {% admin_actions %}
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Result List Table inside responsive scroll card -->
+        <div class="saas-table-card">
+          {% block result_list %}
+            {% result_list cl %}
+          {% endblock %}
+        </div>
+
+        <!-- Bottom Actions (if actions on bottom) & Sticky/Aligned Paginator Footer -->
+        <div class="saas-changelist-footer">
+          {% if action_form and actions_on_bottom and cl.show_admin_actions %}
+            <div class="bottom-actions-row">{% admin_actions %}</div>
+          {% endif %}
+          {% block pagination %}{% pagination cl %}{% endblock %}
+        </div>
         </form>
       </div>
+
       {# Filter panel intentionally removed as requested for a cleaner, full-width data workspace #}
       {% block filters %}{% endblock %}
     </div>
   </div>
+
+  <script>
+    function submitChangelistSearch() {
+      const sb = document.getElementById("searchbar");
+      const url = new URL(window.location.href);
+      if (sb && sb.value.trim()) {
+        url.searchParams.set("q", sb.value.trim());
+      } else {
+        url.searchParams.delete("q");
+      }
+      url.searchParams.delete("p");
+      window.location.href = url.toString();
+    }
+    function clearChangelistSearch() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("q");
+      url.searchParams.delete("p");
+      window.location.href = url.toString();
+    }
+    document.addEventListener("DOMContentLoaded", function() {
+      const sb = document.getElementById("searchbar");
+      if (sb) {
+        sb.addEventListener("keydown", function(e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            e.stopPropagation();
+            submitChangelistSearch();
+          }
+        });
+      }
+    });
+  </script>
 {% endblock %}
