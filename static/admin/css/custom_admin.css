@@ -5401,3 +5401,575 @@ div.breadcrumbs a:hover,
   color: var(--saas-text-muted) !important;
   margin: 0 !important;
 }
+
+/* ==========================================================================
+   25. Automatic Public Share Link Generator & 60fps Micro-Animations
+   ========================================================================== */
+
+/* GPU-accelerated Keyframe Animations */
+@keyframes shareBoxEntrance {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes shareJustSavedGlow {
+  0% {
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+  }
+  40% {
+    box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.15);
+  }
+  100% {
+    box-shadow: var(--saas-shadow-md);
+  }
+}
+
+@keyframes checkmarkPop {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes liveDotPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.85;
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastProgressAnim {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
+
+/* Share Box Surface */
+.saas-share-box {
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-lg);
+  padding: 20px 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--saas-shadow-sm);
+  will-change: transform, opacity;
+  animation: shareBoxEntrance 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.saas-share-box.just-saved-pulse {
+  animation: shareBoxEntrance 380ms cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    shareJustSavedGlow 2.5s ease-out;
+  border-color: var(--saas-primary-border);
+}
+
+.share-box-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.share-box-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.share-icon-wrapper {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--saas-radius);
+  background: var(--saas-primary-subtle);
+  color: var(--saas-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--saas-primary-border);
+}
+
+.share-box-headline-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.share-box-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--saas-text-title);
+  margin: 0;
+}
+
+.share-box-subtitle {
+  font-size: 0.82rem;
+  color: var(--saas-text-muted);
+  margin: 3px 0 0 0;
+  line-height: 1.4;
+}
+
+.share-box-meta-tag .seo-tag {
+  font-size: 11px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+  color: var(--saas-accent-emerald);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 4px 9px;
+  border-radius: var(--saas-radius-sm);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  display: inline-block;
+}
+
+/* Status Badges */
+.share-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.share-status-badge.badge-live {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+[data-theme="dark"] .share-status-badge.badge-live {
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.share-status-badge.badge-draft {
+  background: #fffbeb;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+[data-theme="dark"] .share-status-badge.badge-draft {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fbbf24;
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.live-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: liveDotPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.draft-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+}
+
+/* URL Input & Copy Bar */
+.share-input-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.share-url-container {
+  position: relative;
+  flex: 1 1 360px;
+  min-width: 260px;
+  display: flex;
+  align-items: center;
+}
+
+.url-protocol-label {
+  position: absolute;
+  left: 10px;
+  font-size: 10px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  color: var(--saas-primary);
+  background: var(--saas-primary-subtle);
+  border: 1px solid var(--saas-primary-border);
+  padding: 2px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.share-url-input {
+  width: 100%;
+  height: 42px;
+  padding: 8px 12px 8px 64px !important;
+  font-family: "JetBrains Mono", monospace !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--saas-text-title) !important;
+  background: var(--saas-bg-subtle) !important;
+  border: 1px solid var(--saas-border) !important;
+  border-radius: var(--saas-radius) !important;
+  cursor: pointer;
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.share-url-input:hover {
+  border-color: var(--saas-border-strong) !important;
+}
+
+.share-url-input:focus {
+  outline: none;
+  border-color: var(--saas-primary) !important;
+  box-shadow: 0 0 0 3px var(--saas-input-focus-ring) !important;
+  background: var(--saas-surface-card) !important;
+}
+
+.share-url-input.input-copied-glow {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25) !important;
+  background: rgba(16, 185, 129, 0.06) !important;
+}
+
+/* Primary Action Buttons */
+.share-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.saas-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: var(--saas-radius);
+  cursor: pointer;
+  text-decoration: none !important;
+  white-space: nowrap;
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    color 140ms ease;
+  user-select: none;
+}
+
+.saas-share-btn:active {
+  transform: scale(0.96);
+}
+
+.saas-share-btn.btn-copy-link {
+  background: var(--saas-primary);
+  color: #ffffff !important;
+  border: 1px solid transparent;
+  box-shadow: 0 1px 3px rgba(79, 70, 229, 0.3);
+}
+
+.saas-share-btn.btn-copy-link:hover {
+  background: var(--saas-primary-hover);
+  box-shadow: 0 4px 10px rgba(79, 70, 229, 0.35);
+}
+
+.saas-share-btn.btn-copy-post {
+  background: var(--saas-primary-subtle);
+  color: var(--saas-primary) !important;
+  border: 1px solid var(--saas-primary-border);
+}
+
+.saas-share-btn.btn-copy-post:hover {
+  background: var(--saas-primary-border);
+  color: var(--saas-primary-hover) !important;
+}
+
+.saas-share-btn.btn-open-public {
+  background: transparent;
+  color: var(--saas-text-main) !important;
+  border: 1px solid var(--saas-border);
+}
+
+.saas-share-btn.btn-open-public:hover {
+  background: var(--saas-bg-subtle);
+  border-color: var(--saas-border-strong);
+  color: var(--saas-text-title) !important;
+}
+
+.saas-share-btn .btn-arrow {
+  font-size: 14px;
+  font-weight: 800;
+  transition: transform 140ms ease;
+}
+
+.saas-share-btn.btn-open-public:hover .btn-arrow {
+  transform: translate(2px, -2px);
+}
+
+/* Button Success Morph */
+.saas-share-btn.btn-morphed-success {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+  animation: checkmarkPop 280ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Social Share Post Drawer & Preview Toggle */
+.share-post-preview-toggle-wrap {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--saas-border);
+}
+
+.post-preview-toggle-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--saas-text-muted);
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.post-preview-toggle-btn:hover {
+  color: var(--saas-primary);
+}
+
+.share-post-drawer {
+  margin-top: 10px;
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius);
+  padding: 12px 14px;
+  animation: shareBoxEntrance 250ms ease forwards;
+}
+
+.share-post-drawer .drawer-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--saas-text-muted);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.drawer-code-block {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--saas-surface-card);
+  border: 1px solid var(--saas-border);
+  border-radius: var(--saas-radius-sm);
+  font-family: "Plus Jakarta Sans", sans-serif;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--saas-text-main);
+  white-space: pre-wrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.drawer-code-block:hover {
+  border-color: var(--saas-primary-border);
+  background: var(--saas-primary-subtle);
+}
+
+/* Changelist Table Share & Preview Column */
+.saas-share-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.admin-preview-btn.share-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--saas-primary);
+  background: var(--saas-primary-subtle);
+  border: 1px solid var(--saas-primary-border);
+  text-decoration: none !important;
+  transition: background 120ms ease, transform 120ms ease;
+}
+
+.admin-preview-btn.share-open-btn:hover {
+  background: var(--saas-primary);
+  color: #ffffff !important;
+}
+
+.admin-share-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--saas-text-main);
+  background: var(--saas-bg-subtle);
+  border: 1px solid var(--saas-border);
+  cursor: pointer;
+  transition: all 120ms ease;
+}
+
+.admin-share-copy-btn:hover {
+  background: var(--saas-surface-card);
+  border-color: var(--saas-border-strong);
+  color: var(--saas-text-title);
+}
+
+.admin-share-copy-btn.btn-morphed-success {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #10b981 !important;
+}
+
+.share-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.share-live-dot.live {
+  background: #10b981;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+}
+
+.share-live-dot.draft {
+  background: #f59e0b;
+}
+
+/* Post-Save Toast Message Banner */
+.toast-share-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+}
+
+.toast-share-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.toast-share-badge.live {
+  background: #ecfdf5;
+  color: #065f46;
+}
+
+.toast-share-badge.draft {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.toast-share-link {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--saas-primary) !important;
+  text-decoration: underline !important;
+  word-break: break-all;
+}
+
+.toast-copy-btn {
+  background: var(--saas-primary);
+  color: #ffffff;
+  border: none;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-left: 4px;
+}
+
+/* Floating Share Pop Toast with Progress Bar */
+.saas-toast.saas-share-pop-toast {
+  animation: toastSlideIn 240ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  min-width: 280px;
+  max-width: 420px;
+}
+
+.saas-toast .toast-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(0, 0, 0, 0.08);
+  border-radius: 0 0 var(--saas-radius-lg) var(--saas-radius-lg);
+  overflow: hidden;
+}
+
+.saas-toast .toast-progress-fill {
+  height: 100%;
+  background: #10b981;
+  width: 100%;
+  animation: toastProgressAnim 2.7s linear forwards;
+}
+
+/* Reduced Motion Support for Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .saas-share-box,
+  .saas-share-btn,
+  .share-url-input,
+  .live-pulse-dot,
+  .saas-toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}

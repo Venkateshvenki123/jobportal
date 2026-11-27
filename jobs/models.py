@@ -207,6 +207,20 @@ class Job(TimeStampedModel, SEOModel):
     def __str__(self):
         return f"{self.title} at {self.company.name}"
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse("jobs:job_detail", kwargs={"slug": self.slug})
+
+    def get_share_post_text(self, absolute_url):
+        salary_part = f" · 💰 {self.salary}" if self.salary else ""
+        exp = f" · 🎯 {self.get_experience_level_display()}" if self.experience_level else ""
+        return (
+            f"💼 Hiring: {self.title}\n"
+            f"🏢 Company: {self.company.name} ({self.get_work_mode_display()}{salary_part})\n"
+            f"📍 Location: {self.location}{exp}\n"
+            f"🔗 Apply Directly: {absolute_url}"
+        )
+
     def save(self, *args, **kwargs):
         if not self.slug:
             slug_seed = f"{self.title} at {self.company.name}"

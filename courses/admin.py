@@ -6,6 +6,7 @@ from django.utils.html import format_html
 
 from .forms import CourseAdminForm
 from .models import Course, CourseCategory
+from core.admin_share import PublicShareAdminMixin
 
 logger = logging.getLogger(__name__)
 
@@ -30,7 +31,7 @@ class CourseCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Course)
-class CourseAdmin(admin.ModelAdmin):
+class CourseAdmin(PublicShareAdminMixin, admin.ModelAdmin):
     form = CourseAdminForm
     list_display = (
         "thumbnail_preview",
@@ -42,7 +43,7 @@ class CourseAdmin(admin.ModelAdmin):
         "certificate_badge",
         "status_badge",
         "is_featured",
-        "preview_button",
+        "share_preview",
     )
     list_editable = ("is_featured",)
     list_filter = (

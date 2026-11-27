@@ -3,6 +3,7 @@ from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
+from core.admin_share import PublicShareAdminMixin
 from .models import CareerArticle, ResourceCategory
 
 
@@ -26,7 +27,7 @@ class ResourceCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(CareerArticle)
-class CareerArticleAdmin(admin.ModelAdmin):
+class CareerArticleAdmin(PublicShareAdminMixin, admin.ModelAdmin):
     list_display = (
         "thumbnail_preview",
         "title",
@@ -35,7 +36,7 @@ class CareerArticleAdmin(admin.ModelAdmin):
         "reading_time_badge",
         "status_badge",
         "is_featured",
-        "preview_button",
+        "share_preview",
         "published_at",
     )
     list_editable = ("is_featured",)

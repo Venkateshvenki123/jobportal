@@ -141,6 +141,12 @@ def course_detail_view(request, slug):
             elif "€" in course.price_text or "EUR" in course.price_text.upper():
                 course_schema["offers"]["priceCurrency"] = "EUR"
 
+    course_thumbnail_url = (
+        request.build_absolute_uri(course.thumbnail.url)
+        if course.thumbnail
+        else ""
+    )
+
     return render(
         request,
         "courses/course_detail.html",
@@ -149,6 +155,7 @@ def course_detail_view(request, slug):
             "related_courses": related_courses,
             "skills_list": skills_list,
             "course_schema": course_schema,
+            "course_thumbnail_url": course_thumbnail_url,
         },
     )
 

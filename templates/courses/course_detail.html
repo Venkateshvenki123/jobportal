@@ -7,7 +7,9 @@
 {% block og_title %}{{ course.title }} - {{ course.provider }}{% endblock %}
 {% block og_description %}{{ course.get_level_display }} course · Duration: {{ course.duration }} · {{ course.price_text }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{% if course.thumbnail %}{{ request.build_absolute_uri }}{{ course.thumbnail.url }}{% else %}https://dummyimage.com/1200x630/4f46e5/ffffff&amp;text=CareerPortal+Courses{% endif %}{% endblock %}
+{% block og_image %}{{ course_thumbnail_url|default:"https://dummyimage.com/1200x630/2563eb/ffffff&text=CareerPortal+Courses" }}{% endblock %}
+{% block twitter_title %}{{ course.title }} - {{ course.provider }} | CareerPortal{% endblock %}
+{% block twitter_description %}{{ course.get_level_display }} course · Duration: {{ course.duration }} · {{ course.price_text }}{% endblock %}
 
 {% block schema_markup %}
 {% json_ld course_schema %}

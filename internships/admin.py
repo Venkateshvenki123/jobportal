@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+from core.admin_share import PublicShareAdminMixin
 from .models import Internship, InternshipCategory
 
 
@@ -29,7 +30,7 @@ class InternshipCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Internship)
-class InternshipAdmin(admin.ModelAdmin):
+class InternshipAdmin(PublicShareAdminMixin, admin.ModelAdmin):
     list_display = (
         "title",
         "company_badge",
@@ -39,7 +40,7 @@ class InternshipAdmin(admin.ModelAdmin):
         "work_mode_badge",
         "status_badge",
         "is_featured",
-        "preview_button",
+        "share_preview",
         "deadline_badge",
     )
     list_editable = ("is_featured",)

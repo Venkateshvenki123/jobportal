@@ -122,6 +122,11 @@ def resource_detail_view(request, slug):
         article_schema["image"] = request.build_absolute_uri(
             article.featured_image.url
         )
+    featured_image_url = (
+        request.build_absolute_uri(article.featured_image.url)
+        if article.featured_image
+        else ""
+    )
     return render(
         request,
         "resources/article_detail.html",
@@ -130,5 +135,6 @@ def resource_detail_view(request, slug):
             "related_articles": related_articles,
             "article_schema": article_schema,
             "section_slug": section_slug,
+            "featured_image_url": featured_image_url,
         },
     )

@@ -152,6 +152,20 @@ class Internship(TimeStampedModel, SEOModel):
     def __str__(self):
         return f"{self.title} at {self.company.name}"
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse("internships:internship_detail", kwargs={"slug": self.slug})
+
+    def get_share_post_text(self, absolute_url):
+        stipend_part = f" · 💵 {self.stipend}" if self.stipend else ""
+        dur_part = f" · ⏱️ {self.duration}" if self.duration else ""
+        return (
+            f"🌱 Internship: {self.title}\n"
+            f"🏢 Company: {self.company.name} ({self.get_work_mode_display()}{stipend_part})\n"
+            f"📍 Location: {self.location}{dur_part}\n"
+            f"🔗 Details & Application: {absolute_url}"
+        )
+
     def save(self, *args, **kwargs):
         if not self.slug:
             slug_seed = f"{self.title} internship at {self.company.name}"

@@ -733,4 +733,110 @@
       }
     });
   }
+
+  // 15. Universal Clipboard & Public Share Link Generator Controller
+  window.copyTextToClipboardUniversal = function(text, onSuccess, onError) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(onSuccess).catch(function(err) {
+        fallbackCopy(text, onSuccess, onError);
+      });
+    } else {
+      fallbackCopy(text, onSuccess, onError);
+    }
+  };
+
+  function fallbackCopy(text, onSuccess, onError) {
+    var textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    textarea.style.top = "0";
+    textarea.setAttribute("readonly", "");
+    document.body.appendChild(textarea);
+    textarea.focus();
+    textarea.select();
+    try {
+      var successful = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      if (successful && onSuccess) onSuccess();
+      else if (!successful && onError) onError();
+    } catch (err) {
+      document.body.removeChild(textarea);
+      if (onError) onError(err);
+    }
+  }
+
+  window.showShareToast = function(title, message, isSuccess) {
+    var stack = document.getElementById("glass-toast-stack");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.id = "glass-toast-stack";
+      stack.className = "saas-toast-container";
+      document.body.appendChild(stack);
+    }
+
+    var toast = document.createElement("div");
+    toast.className = "saas-toast saas-toast-" + (isSuccess ? "success" : "info") + " saas-share-pop-toast";
+    toast.setAttribute("role", "alert");
+    toast.innerHTML =
+      '<span class="toast-indicator"></span>' +
+      '<span class="toast-icon">' + (isSuccess ? "✓" : "ℹ️") + "</span>" +
+      '<div class="toast-body">' +
+      '<strong style="display:block; font-size:12px; margin-bottom:2px;">' + title + "</strong>" +
+      '<span style="font-size:11.5px; opacity:0.9;">' + message + "</span>" +
+      '<div class="toast-progress-bar"><div class="toast-progress-fill"></div></div>' +
+      "</div>" +
+      '<button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Close notification">✕</button>';
+
+    stack.appendChild(toast);
+
+    setTimeout(function() {
+      if (toast && toast.parentElement) {
+        toast.classList.add("fade-out");
+        setTimeout(function() {
+          if (toast && toast.parentElement) toast.remove();
+        }, 300);
+      }
+    }, 2700);
+  };
+
+  window.copyPublicShareUrl = function(event, btn) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+    if (!btn) return;
+    var url = btn.getAttribute("data-share-url") || btn.getAttribute("data-copy-url") || btn.getAttribute("href");
+    if (!url) return;
+
+    var fullUrl = url;
+    if (url.startsWith("/")) {
+      fullUrl = window.location.origin + url;
+    }
+
+    window.copyTextToClipboardUniversal(fullUrl, function() {
+      var copyText = btn.querySelector(".copy-text") || btn.querySelector(".copy-label");
+      var iconCopy = btn.querySelector(".icon-copy");
+      var iconCheck = btn.querySelector(".icon-check");
+      var origText = copyText ? copyText.textContent : btn.textContent;
+
+      btn.classList.add("btn-morphed-success");
+      if (iconCopy) iconCopy.style.display = "none";
+      if (iconCheck) iconCheck.style.display = "inline-flex";
+      if (copyText) copyText.textContent = "✓ Copied!";
+      else if (btn.tagName === "BUTTON") btn.textContent = "✓ Copied!";
+
+      window.showShareToast("Public Link Copied", fullUrl, true);
+
+      setTimeout(function() {
+        btn.classList.remove("btn-morphed-success");
+        if (iconCopy) iconCopy.style.display = "inline-flex";
+        if (iconCheck) iconCheck.style.display = "none";
+        if (copyText) copyText.textContent = origText;
+        else if (btn.tagName === "BUTTON") btn.textContent = origText;
+      }, 2200);
+    }, function() {
+      window.showShareToast("Clipboard", "Could not copy automatically. Link: " + fullUrl, false);
+    });
+  };
 })();

@@ -7,7 +7,9 @@
 {% block og_title %}{{ internship.title }} Internship at {{ internship.company.name }}{% endblock %}
 {% block og_description %}Stipend: {{ internship.stipend }} | Duration: {{ internship.duration }} | Location: {{ internship.location }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/059669/ffffff&text=CareerPortal" }}{% endblock %}
+{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/059669/ffffff&text=CareerPortal+Internships" }}{% endblock %}
+{% block twitter_title %}{{ internship.title }} Internship at {{ internship.company.name }} | CareerPortal{% endblock %}
+{% block twitter_description %}Stipend: {{ internship.stipend }} | Duration: {{ internship.duration }} | Location: {{ internship.location }}{% endblock %}
 
 {% block schema_markup %}
 {% if internship_schema %}{% json_ld internship_schema %}{% endif %}

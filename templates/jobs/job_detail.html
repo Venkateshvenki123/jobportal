@@ -7,7 +7,7 @@
 {% block og_title %}{{ job.title }} at {{ job.company.name }}{% endblock %}
 {% block og_description %}{{ job.seo_description|default:job.description|striptags|truncatewords:25 }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/4f46e5/ffffff&text=CareerPortal" }}{% endblock %}
+{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/2563eb/ffffff&text=CareerPortal+Jobs" }}{% endblock %}
 {% block twitter_title %}{{ job.title }} at {{ job.company.name }} | CareerPortal{% endblock %}
 {% block twitter_description %}{{ job.seo_description|default:job.description|striptags|truncatewords:25 }}{% endblock %}
 

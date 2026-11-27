@@ -1,0 +1,296 @@
+{% load static %}
+{% if public_share_data %}
+<!-- ======================================================================
+     PUBLIC SHARE LINK GENERATOR (60fps GPU-Accelerated Micro-Animations)
+     ====================================================================== -->
+<div class="saas-share-box {% if public_share_data.just_saved %}just-saved-pulse{% endif %}" id="saas-public-share-box" role="region" aria-label="Public Share Link">
+    <div class="share-box-header">
+        <div class="share-box-title-group">
+            <div class="share-icon-wrapper" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="share-box-headline-row">
+                    <h3 class="share-box-title">Public Share Link Ready</h3>
+                    {% if public_share_data.is_live %}
+                    <span class="share-status-badge badge-live">
+                        <span class="live-pulse-dot" aria-hidden="true"></span>
+                        <span>{{ public_share_data.status_text }}</span>
+                    </span>
+                    {% else %}
+                    <span class="share-status-badge badge-draft">
+                        <span class="draft-pulse-dot" aria-hidden="true"></span>
+                        <span>{{ public_share_data.status_text }}</span>
+                    </span>
+                    {% endif %}
+                </div>
+                <p class="share-box-subtitle">
+                    Permanent SEO canonical URL generated. Instant one-click copy and social post generator ready.
+                </p>
+            </div>
+        </div>
+
+        <div class="share-box-meta-tag">
+            <span class="seo-tag">SEO canonical: 200 OK</span>
+        </div>
+    </div>
+
+    <!-- URL Input & Copy Bar -->
+    <div class="share-box-body">
+        <div class="share-input-row">
+            <div class="share-url-container">
+                <span class="url-protocol-label" aria-hidden="true">HTTPS</span>
+                <input
+                    type="text"
+                    class="share-url-input"
+                    id="public-share-url-input"
+                    value="{{ public_share_data.url }}"
+                    readonly
+                    spellcheck="false"
+                    title="Click to copy public link"
+                    onclick="this.select(); copyPublicShareInputUrl(this);"
+                />
+            </div>
+
+            <!-- Primary Action Buttons -->
+            <div class="share-actions-group">
+                <!-- 1. Copy Link -->
+                <button
+                    type="button"
+                    class="saas-share-btn btn-copy-link"
+                    id="btn-copy-share-url"
+                    data-url="{{ public_share_data.url }}"
+                    onclick="copyPublicShareUrlDirect(this, '{{ public_share_data.url|escapejs }}')"
+                    title="Copy public URL to clipboard"
+                >
+                    <span class="btn-icon icon-default">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </span>
+                    <span class="btn-icon icon-success" style="display: none;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span class="btn-text">Copy Link</span>
+                </button>
+
+                <!-- 2. Copy Share Post -->
+                <button
+                    type="button"
+                    class="saas-share-btn btn-copy-post"
+                    id="btn-copy-share-post"
+                    onclick="copySharePostDirect(this)"
+                    title="Copy formatted social post for WhatsApp, Telegram, or LinkedIn"
+                >
+                    <span class="btn-icon icon-default">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                        </svg>
+                    </span>
+                    <span class="btn-icon icon-success" style="display: none;">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span class="btn-text">Copy Share Post</span>
+                </button>
+
+                <!-- 3. Open Public Page -->
+                <a
+                    href="{{ public_share_data.url }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="saas-share-btn btn-open-public"
+                    title="Open live public URL in a new tab"
+                >
+                    <span class="btn-text">Open Public Page</span>
+                    <span class="btn-arrow" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Social Share Post Preview Toggle -->
+        <div class="share-post-preview-toggle-wrap">
+            <button
+                type="button"
+                class="post-preview-toggle-btn"
+                onclick="toggleSharePostPreview()"
+                aria-expanded="false"
+                aria-controls="share-post-preview-drawer"
+            >
+                <span class="toggle-icon">💬</span>
+                <span id="preview-toggle-text">Show formatted social post preview (WhatsApp / LinkedIn)</span>
+                <span class="toggle-chevron" id="preview-toggle-chevron">▾</span>
+            </button>
+        </div>
+
+        <!-- Hidden Social Share Post Text Source -->
+        <textarea
+            id="raw-share-post-content"
+            style="display: none;"
+            readonly
+        >{{ public_share_data.share_post }}</textarea>
+
+        <!-- Social Share Post Drawer -->
+        <div class="share-post-drawer" id="share-post-preview-drawer" style="display: none;">
+            <div class="drawer-header">
+                <span class="drawer-label">Ready-to-Paste Social Message:</span>
+                <span class="drawer-hint">Click inside or use "Copy Share Post" above</span>
+            </div>
+            <pre class="drawer-code-block" onclick="copySharePostDirect(document.getElementById('btn-copy-share-post'))">{{ public_share_data.share_post }}</pre>
+        </div>
+    </div>
+</div>
+
+<!-- Share Box Micro-Animation & Clipboard Script -->
+<script>
+(function() {
+    window.copyTextToClipboardUniversal = function(text, onSuccess, onError) {
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(onSuccess).catch(function(err) {
+                fallbackCopy(text, onSuccess, onError);
+            });
+        } else {
+            fallbackCopy(text, onSuccess, onError);
+        }
+    };
+
+    function fallbackCopy(text, onSuccess, onError) {
+        var textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.style.position = "fixed";
+        textarea.style.left = "-9999px";
+        textarea.style.top = "0";
+        textarea.setAttribute("readonly", "");
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        try {
+            var successful = document.execCommand("copy");
+            document.body.removeChild(textarea);
+            if (successful && onSuccess) onSuccess();
+            else if (!successful && onError) onError();
+        } catch (err) {
+            document.body.removeChild(textarea);
+            if (onError) onError(err);
+        }
+    }
+
+    window.showShareToast = function(title, message, isSuccess) {
+        var stack = document.getElementById("glass-toast-stack");
+        if (!stack) {
+            stack = document.createElement("div");
+            stack.id = "glass-toast-stack";
+            stack.className = "saas-toast-container";
+            document.body.appendChild(stack);
+        }
+
+        var toast = document.createElement("div");
+        toast.className = "saas-toast saas-toast-" + (isSuccess ? "success" : "info") + " saas-share-pop-toast";
+        toast.setAttribute("role", "alert");
+        toast.innerHTML =
+            '<span class="toast-indicator"></span>' +
+            '<span class="toast-icon">' + (isSuccess ? "✓" : "ℹ️") + '</span>' +
+            '<div class="toast-body">' +
+                '<strong style="display:block; font-size:12px; margin-bottom:2px;">' + title + '</strong>' +
+                '<span style="font-size:11.5px; opacity:0.9;">' + message + '</span>' +
+                '<div class="toast-progress-bar"><div class="toast-progress-fill"></div></div>' +
+            '</div>' +
+            '<button type="button" class="toast-close" onclick="this.parentElement.remove()" aria-label="Close notification">✕</button>';
+
+        stack.appendChild(toast);
+
+        setTimeout(function() {
+            if (toast && toast.parentElement) {
+                toast.classList.add("fade-out");
+                setTimeout(function() {
+                    if (toast && toast.parentElement) toast.remove();
+                }, 300);
+            }
+        }, 2700);
+    };
+
+    window.copyPublicShareUrlDirect = function(btn, url) {
+        var input = document.getElementById("public-share-url-input");
+        if (input) {
+            input.classList.add("input-copied-glow");
+            setTimeout(function() { input.classList.remove("input-copied-glow"); }, 1200);
+        }
+
+        copyTextToClipboardUniversal(url, function() {
+            morphButtonSuccess(btn, "✓ Copied!");
+            showShareToast("Public Link Copied", url, true);
+        }, function() {
+            showShareToast("Clipboard Notice", "Could not copy automatically. Please select and copy manually.", false);
+        });
+    };
+
+    window.copyPublicShareInputUrl = function(input) {
+        var btn = document.getElementById("btn-copy-share-url");
+        if (btn) {
+            copyPublicShareUrlDirect(btn, input.value);
+        }
+    };
+
+    window.copySharePostDirect = function(btn) {
+        var rawPost = document.getElementById("raw-share-post-content");
+        var text = rawPost ? rawPost.value : "";
+        if (!text) return;
+
+        copyTextToClipboardUniversal(text, function() {
+            morphButtonSuccess(btn, "✓ Post Copied!");
+            showShareToast("Social Post Copied", "Ready to paste on WhatsApp, Telegram, or LinkedIn groups.", true);
+        }, function() {
+            showShareToast("Notice", "Please select and copy manually.", false);
+        });
+    };
+
+    window.toggleSharePostPreview = function() {
+        var drawer = document.getElementById("share-post-preview-drawer");
+        var text = document.getElementById("preview-toggle-text");
+        var chevron = document.getElementById("preview-toggle-chevron");
+        var btn = document.querySelector(".post-preview-toggle-btn");
+        if (!drawer) return;
+
+        var isOpen = drawer.style.display !== "none";
+        if (isOpen) {
+            drawer.style.display = "none";
+            if (text) text.textContent = "Show formatted social post preview (WhatsApp / LinkedIn)";
+            if (chevron) chevron.textContent = "▾";
+            if (btn) btn.setAttribute("aria-expanded", "false");
+        } else {
+            drawer.style.display = "block";
+            if (text) text.textContent = "Hide social post preview";
+            if (chevron) chevron.textContent = "▴";
+            if (btn) btn.setAttribute("aria-expanded", "true");
+        }
+    };
+
+    function morphButtonSuccess(btn, successLabel) {
+        if (!btn) return;
+        var iconDefault = btn.querySelector(".icon-default");
+        var iconSuccess = btn.querySelector(".icon-success");
+        var textSpan = btn.querySelector(".btn-text");
+        var originalText = textSpan ? textSpan.textContent : "";
+
+        btn.classList.add("btn-morphed-success");
+        if (iconDefault) iconDefault.style.display = "none";
+        if (iconSuccess) iconSuccess.style.display = "inline-flex";
+        if (textSpan) textSpan.textContent = successLabel;
+
+        setTimeout(function() {
+            btn.classList.remove("btn-morphed-success");
+            if (iconDefault) iconDefault.style.display = "inline-flex";
+            if (iconSuccess) iconSuccess.style.display = "none";
+            if (textSpan) textSpan.textContent = originalText;
+        }, 2200);
+    }
+})();
+</script>
+{% endif %}

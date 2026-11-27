@@ -146,6 +146,20 @@ class Course(TimeStampedModel, SEOModel):
     def __str__(self):
         return f"{self.title} ({self.provider})"
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse("courses:course_detail", kwargs={"slug": self.slug})
+
+    def get_share_post_text(self, absolute_url):
+        price = "100% Free" if self.pricing_type == self.PricingType.FREE else (self.price_text or "Paid")
+        cert = "Verifiable Certificate Included" if self.certificate_available else "Self-Paced"
+        return (
+            f"🎓 {self.title}\n"
+            f"🏢 Provider: {self.provider} ({price})\n"
+            f"📊 Level: {self.get_level_display()} · ⏱️ Duration: {self.duration} · 📜 {cert}\n"
+            f"🔗 Enroll / View Details: {absolute_url}"
+        )
+
     def save(self, *args, **kwargs):
         if not self.slug:
             slug_seed = f"{self.title} by {self.provider}"

@@ -4,6 +4,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
 
+from core.admin_share import PublicShareAdminMixin
 from .models import Job, JobCategory
 
 
@@ -27,7 +28,7 @@ class JobCategoryAdmin(admin.ModelAdmin):
 
 
 @admin.register(Job)
-class JobAdmin(admin.ModelAdmin):
+class JobAdmin(PublicShareAdminMixin, admin.ModelAdmin):
     list_display = (
         "title",
         "company_badge",
@@ -38,7 +39,7 @@ class JobAdmin(admin.ModelAdmin):
         "status_badge",
         "status",
         "is_featured",
-        "preview_button",
+        "share_preview",
         "deadline_badge",
         "posted_date",
     )

@@ -129,6 +129,20 @@ class CareerArticle(TimeStampedModel, SEOModel):
     def __str__(self):
         return f"[{self.resource_type}] {self.title}"
 
+    def get_absolute_url(self):
+        from django.urls import reverse
+        return reverse("resources:article_detail", kwargs={"slug": self.slug})
+
+    def get_share_post_text(self, absolute_url):
+        mins = self.reading_time_minutes or 1
+        cat_name = self.category.name if self.category else ""
+        cat_part = f" · 📂 {cat_name}" if cat_name else ""
+        return (
+            f"📖 Career Resource: {self.title}\n"
+            f"🏷️ Type: {self.get_resource_type_display()}{cat_part} · ⏱️ {mins} min read\n"
+            f"🔗 Read full guide: {absolute_url}"
+        )
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = unique_slugify(self, self.title)
