@@ -1,6 +1,8 @@
 from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.html import strip_tags
 
 from core.utils import is_safe_http_url
@@ -49,13 +51,80 @@ def internship_list_view(request):
 
     paginator = Paginator(queryset, 10)
     internships_page = paginator.get_page(request.GET.get("page"))
+    page_internships = list(internships_page.object_list)
+    categories_list = list(InternshipCategory.objects.order_by("name"))
+    today = timezone.localdate()
+
+    def _page_url(page_num):
+        params = request.GET.copy()
+        params["page"] = page_num
+        return f"?{params.urlencode()}"
+
+    has_active_filters = any(
+        [query, category_slug, work_mode, location, duration, featured]
+    )
+
+    def _status_badge(item):
+        if item.deadline and (item.deadline - today).days <= 7:
+            return "CLOSING SOON"
+        if item.work_mode == Internship.WorkMode.REMOTE:
+            return "REMOTE"
+        if item.is_featured:
+            return "FEATURED"
+        return "OPEN"
+
+    serialized_internships = [
+        {
+            "id": item.id,
+            "title": item.title,
+            "slug": item.slug,
+            "company": item.company.name,
+            "category": item.category.name,
+            "status_badge": _status_badge(item),
+            "duration": item.duration,
+            "work_mode": item.get_work_mode_display(),
+            "stipend": item.stipend,
+            "location": item.location,
+            "deadline": item.deadline.strftime("%B %d").replace(" 0", " ")
+            if item.deadline
+            else "Rolling",
+            "url": reverse("internships:internship_detail", args=[item.slug]),
+        }
+        for item in page_internships
+    ]
+
+    internships_payload = {
+        "internships": serialized_internships,
+        "search_query": query,
+        "has_active_filters": has_active_filters,
+        "pagination": {
+            "number": internships_page.number,
+            "num_pages": paginator.num_pages,
+            "prev_url": _page_url(internships_page.previous_page_number())
+            if internships_page.has_previous()
+            else None,
+            "next_url": _page_url(internships_page.next_page_number())
+            if internships_page.has_next()
+            else None,
+        },
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:request_opportunity"),
+            "contact": f"{reverse('core:home')}#newsletter",
+            "search": reverse("global_search"),
+        },
+    }
 
     return render(
         request,
         "internships/internship_list.html",
         {
             "internships": internships_page,
-            "categories": InternshipCategory.objects.order_by("name"),
+            "categories": categories_list,
             "total_count": paginator.count,
             "work_modes": Internship.WorkMode.choices,
             "search_query": query,
@@ -65,6 +134,7 @@ def internship_list_view(request):
             "selected_duration": duration,
             "selected_featured": featured,
             "is_featured_checked": featured in {"true", "1", "yes"},
+            "internships_payload": internships_payload,
         },
     )
 

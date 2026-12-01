@@ -1,0 +1,46 @@
+export const INTERNSHIPS_DEFAULT_URLS = {
+  home: "/",
+  jobs: "/jobs/",
+  courses: "/courses/",
+  internships: "/internships/",
+  resources: "/career-resources/",
+  about: "/request/",
+  contact: "/#newsletter",
+  search: "/search/",
+};
+
+export const REFERENCE_INTERNSHIPS = [
+  {
+    id: "ref-intern-01",
+    title: "UX Design Intern",
+    company: "Layers Studio",
+    status_badge: "OPEN",
+    duration: "3 months",
+    work_mode: "Remote",
+    stipend: "$1,200 / month",
+    deadline: "June 30",
+    url: "/internships/",
+  },
+  {
+    id: "ref-intern-02",
+    title: "Marketing Intern",
+    company: "Goodspace",
+    status_badge: "CLOSING SOON",
+    duration: "3 months",
+    work_mode: "Hybrid",
+    stipend: "$1,000 / month",
+    deadline: "July 15",
+    url: "/internships/",
+  },
+  {
+    id: "ref-intern-03",
+    title: "Software Engineering Intern",
+    company: "Northstar Labs",
+    status_badge: "REMOTE",
+    duration: "6 months",
+    work_mode: "Remote",
+    stipend: "$1,500 / month",
+    deadline: "July 30",
+    url: "/internships/",
+  },
+];
