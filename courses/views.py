@@ -7,6 +7,7 @@ from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.html import strip_tags
 from django.views.decorators.http import require_POST
 
@@ -57,12 +58,66 @@ def course_list_view(request):
 
     paginator = Paginator(queryset, 9)
     courses_page = paginator.get_page(request.GET.get("page"))
+    page_courses = list(courses_page.object_list)
+    categories_list = list(CourseCategory.objects.order_by("name"))
+
+    def _page_url(page_num):
+        params = request.GET.copy()
+        params["page"] = page_num
+        return f"?{params.urlencode()}"
+
+    has_active_filters = any(
+        [query, category_slug, price_type, level, certificate, featured]
+    )
+
+    serialized_courses = [
+        {
+            "id": course.id,
+            "title": course.title,
+            "slug": course.slug,
+            "provider": course.provider,
+            "category": course.category.name,
+            "duration": course.duration,
+            "level": course.get_level_display(),
+            "pricing": course.price_text or course.get_pricing_type_display(),
+            "is_free": course.pricing_type == Course.PricingType.FREE,
+            "url": reverse("courses:course_detail", args=[course.slug]),
+        }
+        for course in page_courses
+    ]
+
+    courses_payload = {
+        "courses": serialized_courses,
+        "search_query": query,
+        "has_active_filters": has_active_filters,
+        "pagination": {
+            "number": courses_page.number,
+            "num_pages": paginator.num_pages,
+            "prev_url": _page_url(courses_page.previous_page_number())
+            if courses_page.has_previous()
+            else None,
+            "next_url": _page_url(courses_page.next_page_number())
+            if courses_page.has_next()
+            else None,
+        },
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:request_opportunity"),
+            "contact": f"{reverse('core:home')}#newsletter",
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "courses/course_list.html",
         {
             "courses": courses_page,
-            "categories": CourseCategory.objects.order_by("name"),
+            "categories": categories_list,
             "total_count": paginator.count,
             "levels": Course.DifficultyLevel.choices,
             "search_query": query,
@@ -73,6 +128,7 @@ def course_list_view(request):
             "selected_featured": featured,
             "is_certificate_checked": certificate in {"true", "1", "yes"},
             "is_featured_checked": featured in {"true", "1", "yes"},
+            "courses_payload": courses_payload,
         },
     )
 
