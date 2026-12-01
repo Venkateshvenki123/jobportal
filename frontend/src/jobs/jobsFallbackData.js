@@ -4,8 +4,8 @@ export const JOBS_DEFAULT_URLS = {
   courses: "/courses/",
   internships: "/internships/",
   resources: "/career-resources/",
-  about: "/request/",
-  contact: "/#newsletter",
+  about: "/about/",
+  contact: "/contact/",
   search: "/search/",
 };
 

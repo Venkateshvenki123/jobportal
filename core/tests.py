@@ -168,6 +168,15 @@ class SEOEndpointTests(TestCase):
         )
         self.assertNotIn("Draft Sitemap Job", response.content.decode())
 
+    def test_about_and_contact_pages_render_cleanly(self):
+        about_resp = self.client.get(reverse("core:about"))
+        self.assertEqual(about_resp.status_code, 200)
+        self.assertContains(about_resp, "About Pathwise")
+
+        contact_resp = self.client.get(reverse("core:contact"))
+        self.assertEqual(contact_resp.status_code, 200)
+        self.assertContains(contact_resp, "Get in touch")
+
 
 from django.contrib.auth import get_user_model
 from django.core.management import call_command

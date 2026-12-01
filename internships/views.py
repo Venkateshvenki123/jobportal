@@ -113,8 +113,8 @@ def internship_list_view(request):
             "courses": reverse("courses:course_list"),
             "internships": reverse("internships:internship_list"),
             "resources": reverse("resources:hub"),
-            "about": reverse("core:request_opportunity"),
-            "contact": f"{reverse('core:home')}#newsletter",
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
             "search": reverse("global_search"),
         },
     }

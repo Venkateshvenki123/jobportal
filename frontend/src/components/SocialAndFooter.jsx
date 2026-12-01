@@ -321,6 +321,16 @@ export default function SocialAndFooter({ urls, csrfToken }) {
                 </h3>
                 <ul className="mt-3.5 space-y-2.5 text-xs text-[#A1A1AA]">
                   <li>
+                    <a href="/about/" className="hover:text-[#CCFF00] transition-colors">
+                      About us
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/contact/" className="hover:text-[#CCFF00] transition-colors">
+                      Contact
+                    </a>
+                  </li>
+                  <li>
                     <a href={urls.request} className="hover:text-[#CCFF00] transition-colors">
                       Request Track
                     </a>

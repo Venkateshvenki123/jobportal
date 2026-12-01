@@ -8,8 +8,8 @@ const NAV_ITEMS = [
   { label: "Courses", href: "/courses/", key: "courses" },
   { label: "Internships", href: "/internships/", key: "internships" },
   { label: "Resources", href: "/career-resources/", key: "resources" },
-  { label: "About Us", href: "/request/", key: "about" },
-  { label: "Contact", href: "/#newsletter", key: "contact" },
+  { label: "About Us", href: "/about/", key: "about" },
+  { label: "Contact", href: "/contact/", key: "contact" },
 ];
 
 export default function InternshipsFloatingNavbar({ urls }) {

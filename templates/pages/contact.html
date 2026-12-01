@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block meta_title %}Get in Touch | Contact Pathwise{% endblock %}
+{% block meta_description %}Have a question about an opening, want to suggest a free learning track, or looking to partner with us? Reach our editorial team anytime.{% endblock %}
+{% block og_title %}Get in Touch | Contact Pathwise{% endblock %}
+
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
+{% block content %}
+<div id="contact-page-root" class="min-h-screen bg-[#050505] text-white">
+  <div class="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+    <p class="font-mono text-xs uppercase tracking-widest text-[#A1A1AA]">PATHWISE</p>
+    <h1 class="mt-4 text-4xl font-bold text-white">Get in touch</h1>
+    <p class="mt-4 max-w-lg text-sm text-[#A1A1AA]">Have a question about an opening, want to suggest a free learning track, or looking to partner with us? Reach our editorial team anytime and we will respond promptly.</p>
+    <a href="/" class="mt-8 inline-block rounded-xl bg-[#CCFF00] px-6 py-3 text-xs font-bold text-[#050505]">Back to home &rarr;</a>
+  </div>
+</div>
+{% endblock %}
+
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
+
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_info.js' %}"></script>
+{% endblock %}

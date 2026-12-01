@@ -502,3 +502,14 @@ def request_opportunity_view(request):
         },
     )
 
+
+def about_view(request):
+    """Render the minimalist About Pathwise editorial page."""
+    return render(request, "pages/about.html")
+
+
+def contact_view(request):
+    """Render the minimalist Get in touch editorial page."""
+    return render(request, "pages/contact.html")
+
+
