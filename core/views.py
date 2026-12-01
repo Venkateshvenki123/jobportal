@@ -4,6 +4,7 @@ from django.core.cache import cache
 from django.db.models import Q
 from django.contrib import messages
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from articles.models import CareerArticle
@@ -58,36 +59,157 @@ def home_view(request):
         "technical-support": "🎧",
     }
 
+    featured_jobs = list(active_jobs.featured().order_by("-created_at")[:5])
+    latest_jobs = list(active_jobs.order_by("-created_at")[:6])
+    featured_internships = list(
+        active_internships.featured().order_by("-created_at")[:4]
+    )
+    latest_internships = list(active_internships.order_by("-created_at")[:6])
+    featured_courses = list(
+        Course.objects.featured()
+        .select_related("category")
+        .order_by("-created_at")[:5]
+    )
+    latest_resources = list(
+        CareerArticle.objects.published()
+        .select_related("category")
+        .order_by("-published_at", "-created_at")[:6]
+    )
+    categories_qs = list(JobCategory.objects.order_by("name")[:8])
+    popular_locations = [
+        "Bangalore",
+        "Hyderabad",
+        "Pune",
+        "Mumbai",
+        "Chennai",
+        "Delhi NCR",
+        "Remote",
+    ]
+    popular_categories = [
+        {
+            "name": category.name,
+            "slug": category.slug,
+            "icon": category_icons.get(category.slug, "💼"),
+        }
+        for category in categories_qs
+    ]
+
+    # Merge featured + latest items in-memory to avoid extra DB queries (strictly 7 queries total)
+    seen_job_ids = set()
+    showcase_jobs = []
+    for job in featured_jobs + latest_jobs:
+        if job.id not in seen_job_ids:
+            seen_job_ids.add(job.id)
+            showcase_jobs.append(
+                {
+                    "id": job.id,
+                    "title": job.title,
+                    "slug": job.slug,
+                    "company": job.company.name,
+                    "company_initial": job.company.name[:1].upper() or "C",
+                    "category": job.category.name,
+                    "location": job.location,
+                    "work_mode": job.get_work_mode_display(),
+                    "job_type": job.get_job_type_display(),
+                    "experience": job.get_experience_level_display(),
+                    "salary": job.salary or "Competitive",
+                    "is_featured": job.is_featured,
+                    "skills": [s.strip() for s in job.skills.split(",") if s.strip()][:4],
+                    "url": reverse("jobs:job_detail", args=[job.slug]),
+                    "apply_url": reverse("jobs:job_apply", args=[job.slug]),
+                }
+            )
+
+    seen_internship_ids = set()
+    showcase_internships = []
+    for internship in featured_internships + latest_internships:
+        if internship.id not in seen_internship_ids:
+            seen_internship_ids.add(internship.id)
+            showcase_internships.append(
+                {
+                    "id": internship.id,
+                    "title": internship.title,
+                    "slug": internship.slug,
+                    "company": internship.company.name,
+                    "category": internship.category.name,
+                    "duration": internship.duration,
+                    "stipend": internship.stipend,
+                    "work_mode": internship.get_work_mode_display(),
+                    "location": internship.location,
+                    "is_featured": internship.is_featured,
+                    "url": reverse("internships:internship_detail", args=[internship.slug]),
+                }
+            )
+
+    showcase_courses = [
+        {
+            "id": course.id,
+            "title": course.title,
+            "slug": course.slug,
+            "provider": course.provider,
+            "category": course.category.name,
+            "duration": course.duration,
+            "level": course.get_level_display(),
+            "pricing": course.price_text or course.get_pricing_type_display(),
+            "is_free": course.pricing_type == Course.PricingType.FREE,
+            "url": reverse("courses:course_detail", args=[course.slug]),
+        }
+        for course in featured_courses
+    ]
+
+    showcase_resources = [
+        {
+            "id": article.id,
+            "title": article.title,
+            "slug": article.slug,
+            "category": article.category.name,
+            "resource_type": article.get_resource_type_display(),
+            "summary": article.summary,
+            "reading_time": f"{article.reading_time_minutes} min",
+            "url": reverse("resources:article_detail", args=[article.slug]),
+        }
+        for article in latest_resources
+    ]
+
+    home_payload = {
+        "jobs": showcase_jobs,
+        "internships": showcase_internships,
+        "courses": showcase_courses,
+        "resources": showcase_resources,
+        "categories": popular_categories,
+        "locations": popular_locations,
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "interview_resources": reverse(
+                "resources:section_list", kwargs={"section": "interview"}
+            ),
+            "resume_resources": reverse(
+                "resources:section_list", kwargs={"section": "resume"}
+            ),
+            "roadmap_resources": reverse(
+                "resources:section_list", kwargs={"section": "roadmap"}
+            ),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+            "newsletter": reverse("core:newsletter_subscribe"),
+            "admin": reverse("admin:index"),
+        },
+    }
+
     context = {
-        "featured_jobs": active_jobs.featured().order_by("-created_at")[:4],
-        "latest_jobs": active_jobs.order_by("-created_at")[:6],
-        "featured_internships": active_internships.featured().order_by(
-            "-created_at"
-        )[:3],
-        "latest_internships": active_internships.order_by("-created_at")[:6],
-        "featured_courses": Course.objects.featured()
-        .select_related("category")
-        .order_by("-created_at")[:4],
-        "latest_resources": CareerArticle.objects.published()
-        .select_related("category")
-        .order_by("-published_at", "-created_at")[:4],
-        "popular_locations": [
-            "Bangalore",
-            "Hyderabad",
-            "Pune",
-            "Mumbai",
-            "Chennai",
-            "Delhi NCR",
-            "Remote",
-        ],
-        "popular_categories": [
-            {
-                "name": category.name,
-                "slug": category.slug,
-                "icon": category_icons.get(category.slug, "💼"),
-            }
-            for category in JobCategory.objects.order_by("name")[:8]
-        ],
+        "featured_jobs": featured_jobs,
+        "latest_jobs": latest_jobs,
+        "featured_internships": featured_internships,
+        "latest_internships": latest_internships,
+        "featured_courses": featured_courses,
+        "latest_resources": latest_resources,
+        "popular_locations": popular_locations,
+        "popular_categories": popular_categories,
+        "home_payload": home_payload,
     }
     return render(request, "pages/home.html", context)
 

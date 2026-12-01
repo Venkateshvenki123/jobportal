@@ -56,6 +56,7 @@
     </script>
     {% endif %}
 
+    {% block tailwind_cdn %}
     <!-- Tailwind Play CDN & Extensions -->
     <script>
         tailwind = {
@@ -85,7 +86,9 @@
         };
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
+    {% endblock %}
 
+    {% block base_theme_styles %}
     <style>
         /* Essential Theme Surface Resets via CSS Variables */
         body {
@@ -130,22 +133,30 @@
             color: var(--text-muted, #94a3b8) !important;
         }
     </style>
+    {% endblock %}
     {% block schema_markup %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="flex min-h-screen flex-col font-sans selection:bg-blue-600 selection:text-white">
+<body class="{% block body_class %}flex min-h-screen flex-col font-sans selection:bg-blue-600 selection:text-white{% endblock %}">
+    {% block site_progress_bar %}
     <!-- Top Razor-Thin Reading Progress Bar -->
     <div id="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; background: #2563eb; z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
+    {% endblock %}
 
     {% include "components/_messages.html" %}
+    {% block site_navbar %}
     {% include "components/_navbar.html" %}
+    {% endblock %}
 
     <main class="flex-grow">
         {% block content %}{% endblock %}
     </main>
 
+    {% block site_footer %}
     {% include "components/_footer.html" %}
+    {% endblock %}
 
+    {% block site_floating_widgets %}
     <!-- Floating Back to Roles Pill -->
     <button type="button" id="back-to-roles-pill" class="back-to-roles-pill" aria-label="Back to open roles" title="Back to open roles">
         <span>↑</span> <span>Roles</span>
@@ -177,7 +188,10 @@
     </aside>
 
     <!-- Public Interactive 60fps Controller -->
+    {% block public_portal_script %}
     <script src="{% static 'js/public_portal.js' %}"></script>
+    {% endblock %}
+    {% endblock site_floating_widgets %}
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
