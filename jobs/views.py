@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, redirect, render
 from django.core.paginator import Paginator
 from django.db.models import F, Q
+from django.urls import reverse
 from django.utils.html import strip_tags
 
 from core.utils import is_safe_http_url, query_debugger
@@ -86,10 +87,80 @@ def job_list_view(request):
 
     paginator = Paginator(queryset, 10)
     jobs_page = paginator.get_page(request.GET.get("page"))
+    page_jobs = list(jobs_page.object_list)
+    categories_list = list(JobCategory.objects.order_by("name"))
+
+    def _page_url(page_num):
+        params = request.GET.copy()
+        params["page"] = page_num
+        return f"?{params.urlencode()}"
+
+    has_active_filters = any(
+        [
+            query,
+            category_slug,
+            work_mode,
+            job_type,
+            experience,
+            location,
+            is_featured,
+        ]
+    )
+
+    serialized_jobs = [
+        {
+            "id": job.id,
+            "title": job.title,
+            "slug": job.slug,
+            "company": job.company.name,
+            "company_subtitle": job.category.name,
+            "company_initial": job.company.name[:1].upper() or "C",
+            "category": job.category.name,
+            "work_mode": job.get_work_mode_display(),
+            "job_type": job.get_job_type_display(),
+            "experience": job.get_experience_level_display(),
+            "location": job.location,
+            "salary": job.salary or "Competitive",
+            "skills": [s.strip() for s in job.skills.split(",") if s.strip()][:5],
+            "description": strip_tags(job.description)[:280],
+            "status_badge": "FEATURED · PRIORITY" if job.is_featured else "OPEN · ACCEPTING",
+            "footer_note": "DIRECT EMPLOYER PIPELINE · ZERO CONSULTANCY FEES",
+            "is_featured": job.is_featured,
+            "url": reverse("jobs:job_detail", args=[job.slug]),
+            "apply_url": reverse("jobs:job_apply", args=[job.slug]),
+        }
+        for job in page_jobs
+    ]
+
+    jobs_payload = {
+        "jobs": serialized_jobs,
+        "search_query": query,
+        "has_active_filters": has_active_filters,
+        "pagination": {
+            "number": jobs_page.number,
+            "num_pages": paginator.num_pages,
+            "prev_url": _page_url(jobs_page.previous_page_number())
+            if jobs_page.has_previous()
+            else None,
+            "next_url": _page_url(jobs_page.next_page_number())
+            if jobs_page.has_next()
+            else None,
+        },
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:request_opportunity"),
+            "contact": f"{reverse('core:home')}#newsletter",
+            "search": reverse("global_search"),
+        },
+    }
 
     context = {
         "jobs": jobs_page,
-        "categories": JobCategory.objects.order_by("name"),
+        "categories": categories_list,
         "total_count": paginator.count,
         "work_modes": Job.WorkMode.choices,
         "job_types": Job.JobType.choices,
@@ -100,6 +171,7 @@ def job_list_view(request):
         "selected_experience": experience,
         "selected_location": location,
         "selected_featured": is_featured,
+        "jobs_payload": jobs_payload,
     }
     return render(request, "jobs/job_list.html", context)
 

@@ -7,10 +7,25 @@
 }
 
 html,
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+button,
+input,
+select,
+textarea,
+table {
+  font-family: "Arvo", Georgia, serif;
+}
+
+html,
 body {
   background-color: #050505;
   color: #ffffff;
-  font-family: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: "Arvo", Georgia, serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;

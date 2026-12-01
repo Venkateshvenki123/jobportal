@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "build:js": "esbuild src/main.jsx --bundle --minify --format=iife --outfile=../static/js/careerhub_home.js",
+    "build:js": "esbuild src/main.jsx --bundle --minify --format=iife --outfile=../static/js/careerhub_home.js && esbuild src/jobsMain.jsx --bundle --minify --format=iife --outfile=../static/js/careerhub_jobs.js",
     "build:css": "tailwindcss -i src/index.css -o ../static/css/careerhub_home.css --minify",
     "build": "npm run build:css && npm run build:js",
     "dev": "esbuild src/main.jsx --bundle --watch --format=iife --outfile=../static/js/careerhub_home.js"
