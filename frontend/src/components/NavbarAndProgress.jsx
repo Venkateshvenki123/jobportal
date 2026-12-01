@@ -61,7 +61,7 @@ export default function NavbarAndProgress({ urls }) {
         initial={{ y: -24, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="sticky top-4 z-50 mx-auto w-full max-w-6xl px-4 sm:px-6"
+        className="sticky top-4 z-50 mx-auto w-full max-w-7xl px-4 sm:px-6"
       >
         <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#0E0E11]/85 px-3 py-2 backdrop-blur-xl shadow-[0_12px_40px_rgba(0,0,0,0.55)]">
           {/* Left: Lime Geometric Icon + career/hub */}
@@ -119,7 +119,7 @@ export default function NavbarAndProgress({ urls }) {
             })}
           </nav>
 
-          {/* Right: Search (Cmd + K) Pill Trigger + Link + Electric Lime CTA Pill */}
+          {/* Right: Search (Cmd + K) Pill Trigger + Electric Lime Request Course / Internship CTA Pill */}
           <div className="hidden sm:flex items-center gap-2 shrink-0">
             <button
               type="button"
@@ -135,17 +135,10 @@ export default function NavbarAndProgress({ urls }) {
             </button>
 
             <a
-              href={urls.resources}
-              className="hidden xl:inline-flex items-center rounded-full px-2.5 py-1.5 text-xs font-medium text-[#A1A1AA] transition hover:text-white"
+              href={urls.request || "/request/"}
+              className="lime-shimmer inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-4 py-1.5 text-xs font-bold text-[#050505] shadow-[0_0_20px_rgba(204,255,0,0.16)] transition hover:scale-[1.03] hover:shadow-[0_0_28px_rgba(204,255,0,0.34)] active:scale-[0.98]"
             >
-              Archive
-            </a>
-
-            <a
-              href={urls.jobs}
-              className="lime-shimmer inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-4 py-1.5 text-xs font-bold text-[#050505] transition-transform hover:scale-[1.03] active:scale-[0.98]"
-            >
-              <span>Explore Roles</span>
+              <span>Request Course / Internship</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -205,10 +198,10 @@ export default function NavbarAndProgress({ urls }) {
                   <span>Search (Cmd + K)</span>
                 </button>
                 <a
-                  href={urls.jobs}
+                  href={urls.request || "/request/"}
                   className="flex-1 rounded-xl bg-[#CCFF00] py-2 text-center text-xs font-bold text-[#050505]"
                 >
-                  Explore Roles
+                  Request Course / Internship
                 </a>
               </div>
             </motion.nav>

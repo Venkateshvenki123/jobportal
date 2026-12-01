@@ -456,6 +456,7 @@ def request_opportunity_view(request):
     Renders the dedicated "Request a Free Course or Internship" page and processes
     user submissions for free technical courses, non-technical tracks, and internship programs.
     """
+    from django.http import JsonResponse
     from django.urls import reverse
     from core.forms import CourseInternshipRequestForm
 
@@ -464,16 +465,42 @@ def request_opportunity_view(request):
     if req_type in ["Course", "Internship"]:
         initial_data["request_type"] = req_type
 
+    is_ajax = (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("Accept", "")
+    )
+
     if request.method == "POST":
         form = CourseInternshipRequestForm(request.POST)
         if form.is_valid():
             req_obj = form.save()
+            if is_ajax:
+                return JsonResponse(
+                    {
+                        "success": True,
+                        "tracking_code": req_obj.tracking_code,
+                        "email": req_obj.email,
+                        "title": req_obj.title,
+                        "request_type": req_obj.request_type,
+                        "status": req_obj.status,
+                    }
+                )
             messages.success(
                 request,
                 "Your request has been submitted successfully. Our team will review your request and try to make it available on our website.",
             )
-            return redirect(f"{reverse('core:request_opportunity')}?submitted=1")
+            return redirect(
+                f"{reverse('core:request_opportunity')}?submitted=1&code={req_obj.tracking_code}"
+            )
         else:
+            if is_ajax:
+                return JsonResponse(
+                    {
+                        "success": False,
+                        "errors": form.errors,
+                    },
+                    status=400,
+                )
             messages.error(
                 request,
                 "Please correct the errors in the form before submitting.",
@@ -492,6 +519,24 @@ def request_opportunity_view(request):
         {"title": "Industry-Based Training", "desc": "Real-world engineering challenges guided by seasoned industry practitioners.", "icon": "🏭"},
     ]
 
+    request_payload = {
+        "initial_type": req_type if req_type in ["Course", "Internship"] else "Course",
+        "submitted": request.GET.get("submitted") == "1",
+        "tracking_code": request.GET.get("code", "").strip(),
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "track": reverse("core:track_request"),
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "pages/request_opportunity.html",
@@ -499,6 +544,109 @@ def request_opportunity_view(request):
             "form": form,
             "categories_list": categories_list,
             "submitted": request.GET.get("submitted") == "1",
+            "tracking_code": request.GET.get("code", "").strip(),
+            "request_payload": request_payload,
+        },
+    )
+
+
+def track_request_view(request):
+    """Look up an existing course/internship request by tracking code + email and submit a follow-up reply."""
+    from django.http import JsonResponse
+    from django.urls import reverse
+    from core.models import CourseInternshipRequest
+
+    code = (request.POST.get("code") or request.GET.get("code") or "").strip().upper()
+    email = (request.POST.get("email") or request.GET.get("email") or "").strip().lower()
+    reply_text = (request.POST.get("user_reply") or "").strip()
+
+    is_ajax = (
+        request.headers.get("X-Requested-With") == "XMLHttpRequest"
+        or "application/json" in request.headers.get("Accept", "")
+    )
+
+    found_obj = None
+    lookup_error = ""
+    reply_saved = False
+
+    if code and email:
+        found_obj = (
+            CourseInternshipRequest.objects.select_related(
+                "published_course", "published_internship"
+            )
+            .filter(tracking_code__iexact=code, email__iexact=email)
+            .first()
+        )
+        if not found_obj:
+            lookup_error = "No request found matching that tracking code and email address."
+        elif request.method == "POST" and reply_text:
+            found_obj.user_reply = reply_text
+            found_obj.save(update_fields=["user_reply", "updated_at"])
+            reply_saved = True
+
+    serialized_record = None
+    if found_obj:
+        published_url = None
+        if found_obj.published_course:
+            published_url = reverse(
+                "courses:course_detail", args=[found_obj.published_course.slug]
+            )
+        elif found_obj.published_internship:
+            published_url = reverse(
+                "internships:internship_detail",
+                args=[found_obj.published_internship.slug],
+            )
+        serialized_record = {
+            "tracking_code": found_obj.tracking_code,
+            "title": found_obj.title,
+            "request_type": found_obj.request_type,
+            "category": found_obj.program_type or found_obj.technology_domain,
+            "status": found_obj.status,
+            "status_display": found_obj.get_status_display(),
+            "admin_notes": found_obj.admin_notes,
+            "user_reply": found_obj.user_reply,
+            "published_url": published_url,
+            "created_at": found_obj.created_at.strftime("%b %d, %Y"),
+        }
+
+    if is_ajax:
+        return JsonResponse(
+            {
+                "found": bool(serialized_record),
+                "record": serialized_record,
+                "error": lookup_error,
+                "reply_saved": reply_saved,
+            },
+            status=200 if serialized_record or not (code and email) else 404,
+        )
+
+    track_payload = {
+        "initial_code": code,
+        "initial_email": email,
+        "record": serialized_record,
+        "error": lookup_error,
+        "reply_saved": reply_saved,
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "track": reverse("core:track_request"),
+            "search": reverse("global_search"),
+        },
+    }
+
+    return render(
+        request,
+        "pages/track_request.html",
+        {
+            "track_payload": track_payload,
+            "record": found_obj,
+            "lookup_error": lookup_error,
         },
     )
 

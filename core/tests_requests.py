@@ -96,6 +96,50 @@ class CourseInternshipRequestTests(TestCase):
         )
         created_req = CourseInternshipRequest.objects.get(email="marcus@example.com")
         self.assertEqual(created_req.title, "DevOps & Cloud Infrastructure Internship")
+        self.assertTrue(created_req.tracking_code.startswith("REQ-"))
+
+    def test_ajax_request_submission_and_track_request_lookup_and_reply(self):
+        ajax_resp = self.client.post(
+            reverse("core:request_opportunity"),
+            {
+                "full_name": "Elena Rostova",
+                "email": "elena@example.com",
+                "request_type": "Course",
+                "program_type": "Technical Course",
+                "title": "Advanced React & Next.js Bootcamp",
+                "skill_level": "Intermediate",
+                "learning_mode": "Remote",
+                "preferred_duration": "6 weeks",
+                "additional_requirements": "App Router and TypeScript",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(ajax_resp.status_code, 200)
+        payload = ajax_resp.json()
+        self.assertTrue(payload["success"])
+        code = payload["tracking_code"]
+        self.assertTrue(code.startswith("REQ-"))
+
+        track_resp = self.client.get(
+            reverse("core:track_request"),
+            {"code": code, "email": "ELENA@example.com"},
+        )
+        self.assertEqual(track_resp.status_code, 200)
+        self.assertContains(track_resp, "Advanced React &amp; Next.js Bootcamp")
+
+        reply_resp = self.client.post(
+            reverse("core:track_request"),
+            {
+                "code": code,
+                "email": "elena@example.com",
+                "user_reply": "Prefer evening sessions",
+            },
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(reply_resp.status_code, 200)
+        self.assertTrue(reply_resp.json()["reply_saved"])
+        req_obj = CourseInternshipRequest.objects.get(tracking_code=code)
+        self.assertEqual(req_obj.user_reply, "Prefer evening sessions")
 
     def test_admin_dashboard_shows_request_metrics(self):
         CourseInternshipRequest.objects.create(

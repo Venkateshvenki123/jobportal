@@ -148,6 +148,7 @@ class NewsletterSubscriberAdmin(admin.ModelAdmin):
 @admin.register(CourseInternshipRequest)
 class CourseInternshipRequestAdmin(admin.ModelAdmin):
     list_display = (
+        "tracking_code",
         "title_display",
         "user_contact_display",
         "request_type_badge",
@@ -165,6 +166,7 @@ class CourseInternshipRequestAdmin(admin.ModelAdmin):
         "created_at",
     )
     search_fields = (
+        "tracking_code",
         "title",
         "full_name",
         "email",
@@ -174,12 +176,13 @@ class CourseInternshipRequestAdmin(admin.ModelAdmin):
         "admin_notes",
     )
     list_per_page = 20
-    readonly_fields = ("created_at", "updated_at", "opportunity_publish_helper")
+    readonly_fields = ("tracking_code", "created_at", "updated_at", "opportunity_publish_helper")
     fieldsets = (
         (
             "User Details & Request Type",
             {
                 "fields": (
+                    "tracking_code",
                     "full_name",
                     "email",
                     "phone",
@@ -195,8 +198,12 @@ class CourseInternshipRequestAdmin(admin.ModelAdmin):
                 "fields": (
                     "title",
                     "technology_domain",
+                    "skill_level",
                     "learning_mode",
+                    "preferred_duration",
+                    "target_date",
                     "additional_requirements",
+                    "user_reply",
                 )
             },
         ),

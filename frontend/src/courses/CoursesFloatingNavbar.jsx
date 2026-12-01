@@ -45,7 +45,7 @@ export default function CoursesFloatingNavbar({ urls }) {
         initial={{ y: -16, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-        className="sticky top-4 z-50 mx-auto w-full max-w-6xl px-4 sm:px-6"
+        className="sticky top-4 z-50 mx-auto w-full max-w-7xl px-4 sm:px-6"
       >
         <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#0B0B0E]/90 px-3 py-2 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.65)]">
           {/* Left: Electric Lime rounded-square geometric star icon + pathwise. */}
@@ -107,10 +107,10 @@ export default function CoursesFloatingNavbar({ urls }) {
             </button>
 
             <a
-              href={urls.jobs}
-              className="lime-shimmer inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-4 py-1.5 text-xs font-bold text-[#050505] transition-transform hover:scale-[1.03] active:scale-[0.97]"
+              href="/request/"
+              className="lime-shimmer inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00] px-4 py-1.5 text-xs font-bold text-[#050505] shadow-[0_0_20px_rgba(204,255,0,0.16)] transition hover:scale-[1.03] hover:shadow-[0_0_28px_rgba(204,255,0,0.34)] active:scale-[0.97]"
             >
-              <span>Browse Jobs</span>
+              <span>Request Course / Internship</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </a>
           </div>
@@ -163,10 +163,10 @@ export default function CoursesFloatingNavbar({ urls }) {
                   Search (⌘ K)
                 </button>
                 <a
-                  href={urls.jobs}
+                  href="/request/"
                   className="flex-1 rounded-full bg-[#CCFF00] py-2 text-center text-xs font-bold text-[#050505]"
                 >
-                  Browse Jobs &rarr;
+                  Request Course / Internship
                 </a>
               </div>
             </motion.nav>

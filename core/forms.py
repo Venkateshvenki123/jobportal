@@ -12,6 +12,11 @@ class NewsletterSubscriptionForm(forms.Form):
 
 class CourseInternshipRequestForm(forms.ModelForm):
     website = forms.CharField(required=False, widget=forms.HiddenInput)
+    program_type = forms.CharField(required=False)
+    technology_domain = forms.CharField(required=False)
+    skill_level = forms.CharField(required=False)
+    preferred_duration = forms.CharField(required=False)
+    target_date = forms.DateField(required=False)
 
     class Meta:
         model = CourseInternshipRequest
@@ -23,7 +28,10 @@ class CourseInternshipRequestForm(forms.ModelForm):
             "program_type",
             "title",
             "technology_domain",
+            "skill_level",
             "learning_mode",
+            "preferred_duration",
+            "target_date",
             "additional_requirements",
         ]
         widgets = {
@@ -72,4 +80,8 @@ class CourseInternshipRequestForm(forms.ModelForm):
         cleaned_data = super().clean()
         if cleaned_data.get("website"):
             raise forms.ValidationError("Spam detected.")
+        if not cleaned_data.get("technology_domain") and cleaned_data.get("program_type"):
+            cleaned_data["technology_domain"] = cleaned_data["program_type"]
+        if not cleaned_data.get("technology_domain"):
+            cleaned_data["technology_domain"] = cleaned_data.get("request_type") or "General"
         return cleaned_data

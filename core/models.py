@@ -1,3 +1,6 @@
+import secrets
+import string
+
 from django.db import models
 
 from core.utils import unique_slugify
@@ -76,6 +79,9 @@ class CourseInternshipRequest(TimeStampedModel):
 
     class LearningMode(models.TextChoices):
         ONLINE = "Online", "Online"
+        REMOTE = "Remote", "Remote"
+        HYBRID = "Hybrid", "Hybrid"
+        ON_SITE = "On-site", "On-site"
         OFFLINE = "Offline", "Offline / Hybrid"
 
     class Status(models.TextChoices):
@@ -84,6 +90,13 @@ class CourseInternshipRequest(TimeStampedModel):
         REJECTED = "Rejected", "Rejected"
         PUBLISHED = "Published", "Published to Website"
 
+    tracking_code = models.CharField(
+        max_length=16,
+        unique=True,
+        blank=True,
+        db_index=True,
+        verbose_name="Tracking Code",
+    )
     full_name = models.CharField(max_length=150, verbose_name="Full Name")
     email = models.EmailField(verbose_name="Email Address")
     phone = models.CharField(
@@ -108,19 +121,39 @@ class CourseInternshipRequest(TimeStampedModel):
     title = models.CharField(max_length=255, verbose_name="Course or Internship Name")
     technology_domain = models.CharField(
         max_length=100,
+        blank=True,
         verbose_name="Technology or Domain",
         help_text="e.g. Python, Java, Testing, Data Analytics, Cybersecurity, DevOps, AI/ML",
     )
+    skill_level = models.CharField(
+        max_length=40,
+        blank=True,
+        verbose_name="Skill Level",
+    )
     learning_mode = models.CharField(
-        max_length=20,
+        max_length=30,
         choices=LearningMode.choices,
         default=LearningMode.ONLINE,
         verbose_name="Preferred Learning Mode",
+    )
+    preferred_duration = models.CharField(
+        max_length=80,
+        blank=True,
+        verbose_name="Preferred Duration",
+    )
+    target_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="Target Date",
     )
     additional_requirements = models.TextField(
         blank=True,
         verbose_name="Additional Requirements",
         help_text="Specific topics, certification needs, or schedule preferences",
+    )
+    user_reply = models.TextField(
+        blank=True,
+        verbose_name="Requester Follow-Up Reply",
     )
     status = models.CharField(
         max_length=20,
@@ -154,6 +187,16 @@ class CourseInternshipRequest(TimeStampedModel):
         ordering = ["-created_at"]
         verbose_name = "Course & Internship Request"
         verbose_name_plural = "Course & Internship Requests"
+
+    def save(self, *args, **kwargs):
+        if not self.tracking_code:
+            alphabet = string.ascii_uppercase + string.digits
+            for _ in range(10):
+                candidate = "REQ-" + "".join(secrets.choice(alphabet) for _ in range(4))
+                if not CourseInternshipRequest.objects.filter(tracking_code=candidate).exists():
+                    self.tracking_code = candidate
+                    break
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"[{self.get_request_type_display()}] {self.title} - {self.full_name} ({self.status})"
