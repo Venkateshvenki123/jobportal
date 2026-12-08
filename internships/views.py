@@ -85,10 +85,15 @@ def internship_list_view(request):
             "work_mode": item.get_work_mode_display(),
             "stipend": item.stipend,
             "location": item.location,
+            "eligibility": item.eligibility or item.qualification or "Open to students and fresh graduates",
+            "description": strip_tags(item.description)[:320],
+            "skills": [s.strip() for s in item.skills.split(",") if s.strip()][:6],
             "deadline": item.deadline.strftime("%B %d").replace(" 0", " ")
             if item.deadline
             else "Rolling",
             "url": reverse("internships:internship_detail", args=[item.slug]),
+            "apply_url": reverse("internships:internship_apply", args=[item.slug]),
+            "application_url": item.application_url,
         }
         for item in page_internships
     ]
@@ -205,15 +210,74 @@ def internship_detail_view(request, slug):
                 "name": "India",
             }
 
+    similar_list = list(similar_internships)
+    internship_detail_payload = {
+        "internship": {
+            "id": internship.id,
+            "title": internship.title,
+            "slug": internship.slug,
+            "company": internship.company.name,
+            "company_initial": internship.company.name[:1].upper() or "I",
+            "company_location": internship.company.location or internship.location,
+            "company_about": internship.company.about or "Verified employer partner offering early-career programs.",
+            "company_website": internship.company.website,
+            "category": internship.category.name,
+            "category_url": f"{reverse('internships:internship_list')}?category={internship.category.slug}",
+            "duration": internship.duration,
+            "work_mode": internship.get_work_mode_display(),
+            "stipend": internship.stipend,
+            "location": internship.location,
+            "eligibility": internship.eligibility or internship.qualification or "Open to students and recent graduates.",
+            "description": strip_tags(internship.description),
+            "responsibilities": [
+                l.lstrip("-*• ").strip()
+                for l in strip_tags(internship.responsibilities or "").splitlines()
+                if l.strip()
+            ],
+            "skills": skills_list,
+            "deadline": internship.deadline.strftime("%b %d, %Y") if internship.deadline else "Open until filled",
+            "posted_date": internship.posted_date.strftime("%b %d, %Y") if internship.posted_date else "",
+            "views": internship.view_count,
+            "is_featured": internship.is_featured,
+            "is_expired": is_expired,
+            "apply_url": reverse("internships:internship_apply", args=[internship.slug]),
+            "application_url": internship.application_url,
+            "url": reverse("internships:internship_detail", args=[internship.slug]),
+        },
+        "similar_internships": [
+            {
+                "id": sim.id,
+                "title": sim.title,
+                "company": sim.company.name,
+                "stipend": sim.stipend,
+                "duration": sim.duration,
+                "url": reverse("internships:internship_detail", args=[sim.slug]),
+            }
+            for sim in similar_list
+        ],
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "internships/internship_detail.html",
         {
             "internship": internship,
             "is_expired": is_expired,
-            "similar_internships": similar_internships,
+            "similar_internships": similar_list,
             "skills_list": skills_list,
             "internship_schema": internship_schema,
+            "internship_detail_payload": internship_detail_payload,
             "company_logo_url": (
                 request.build_absolute_uri(internship.company.logo.url)
                 if internship.company.logo

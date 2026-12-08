@@ -1,6 +1,7 @@
 from django.core.paginator import Paginator
 from django.db.models import F, Q
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.html import strip_tags
 
 from .models import CareerArticle, ResourceCategory
@@ -127,14 +128,54 @@ def resource_detail_view(request, slug):
         if article.featured_image
         else ""
     )
+    related_list = list(related_articles)
+    article_detail_payload = {
+        "article": {
+            "id": article.id,
+            "title": article.title,
+            "slug": article.slug,
+            "resource_type": article.get_resource_type_display(),
+            "section_url": reverse("resources:section_list", kwargs={"section": section_slug}),
+            "category": article.category.name if article.category else "Tech Career",
+            "summary": article.summary,
+            "content": strip_tags(article.content),
+            "reading_time": f"{article.reading_time_minutes} min read",
+            "updated_at": article.updated_at.strftime("%b %d, %Y"),
+            "featured_image": featured_image_url,
+            "absolute_url": request.build_absolute_uri(),
+        },
+        "related_articles": [
+            {
+                "id": rel.id,
+                "title": rel.title,
+                "summary": rel.summary,
+                "reading_time": f"{rel.reading_time_minutes} min read",
+                "url": reverse("resources:article_detail", args=[rel.slug]),
+            }
+            for rel in related_list
+        ],
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "resources/article_detail.html",
         {
             "article": article,
-            "related_articles": related_articles,
+            "related_articles": related_list,
             "article_schema": article_schema,
             "section_slug": section_slug,
             "featured_image_url": featured_image_url,
+            "article_detail_payload": article_detail_payload,
         },
     )

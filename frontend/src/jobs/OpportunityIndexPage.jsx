@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, ArrowUpRight, Search, X } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { ROLE_FILTER_TABS } from "./jobsFallbackData";
+import JdPreviewContent from "./JdPreviewContent";
 
 const CONTAINER_VARIANTS = {
   hidden: { opacity: 0 },
@@ -34,6 +35,15 @@ export default function OpportunityIndexPage({
 }) {
   const [activeFilter, setActiveFilter] = useState("All roles");
   const [localSearch, setLocalSearch] = useState(searchQuery || "");
+  const [drawerJob, setDrawerJob] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setDrawerJob(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const filteredJobs = useMemo(() => {
     const q = localSearch.trim().toLowerCase();
@@ -93,7 +103,6 @@ export default function OpportunityIndexPage({
         </motion.div>
 
         <div className="mt-5 grid grid-cols-1 items-end gap-6 lg:grid-cols-12">
-          {/* Left (~60% -> 7 cols): Oversized 2-line display headline in Arvo */}
           <h1 className="text-5xl font-bold tracking-tight sm:text-6xl lg:col-span-7 lg:text-[4.25rem] lg:leading-[1.03]">
             <span className="block overflow-hidden pb-1">
               <motion.span
@@ -121,7 +130,6 @@ export default function OpportunityIndexPage({
             </span>
           </h1>
 
-          {/* Right (~40% -> 5 cols, bottom-aligned): Concise 2-line supporting copy */}
           <motion.p
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -140,7 +148,6 @@ export default function OpportunityIndexPage({
         className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 sm:pb-24 lg:px-8"
       >
         <div className="flex flex-col justify-between gap-4 border-b border-white/10 pb-5 sm:flex-row sm:items-center">
-          {/* Left: Rectangular Filter Buttons with layoutId="role-filter" */}
           <div className="flex flex-wrap items-center gap-2">
             {ROLE_FILTER_TABS.map((tab) => {
               const isActive = activeFilter === tab;
@@ -167,7 +174,6 @@ export default function OpportunityIndexPage({
               );
             })}
 
-            {/* Compact inline keyword filter input */}
             <div className="relative ml-0 sm:ml-2">
               <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-[#71717A]" />
               <input
@@ -191,7 +197,6 @@ export default function OpportunityIndexPage({
             </div>
           </div>
 
-          {/* Right: Muted Uppercase Count Indicator */}
           <div className="flex items-center gap-3">
             {isFallbackShowcase && (
               <span className="rounded border border-[#27272F] bg-[#18181D] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
@@ -204,7 +209,7 @@ export default function OpportunityIndexPage({
           </div>
         </div>
 
-        {/* E. Master-Detail Split Jobs Workspace (~56% Left / ~44% Right Sticky) */}
+        {/* E. Master-Detail Split Jobs Workspace */}
         {filteredJobs.length === 0 ? (
           <motion.div
             initial={{ opacity: 0, y: 12 }}
@@ -262,7 +267,12 @@ export default function OpportunityIndexPage({
                         layout
                         variants={ROW_VARIANTS}
                         exit={{ opacity: 0, scale: 0.98 }}
-                        onClick={() => setSelectedId(job.id)}
+                        onClick={() => {
+                          setSelectedId(job.id);
+                          if (window.innerWidth < 1024) {
+                            setDrawerJob(job);
+                          }
+                        }}
                         role="button"
                         tabIndex={0}
                         onKeyDown={(e) => {
@@ -277,7 +287,6 @@ export default function OpportunityIndexPage({
                             : "border-[#1F1F26] bg-[#0B0B0E] hover:border-white/15 hover:bg-[#131318]"
                         }`}
                       >
-                        {/* Sliding 3px Electric Lime Left Accent Bar */}
                         {isSelected && (
                           <motion.span
                             layoutId="active-role-bar"
@@ -292,7 +301,6 @@ export default function OpportunityIndexPage({
                         )}
 
                         <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
-                          {/* Index Number (01, 02, 03) */}
                           <span
                             className={`hidden font-mono text-xs tabular-nums sm:inline-block ${
                               isSelected ? "text-[#CCFF00]" : "text-[#71717A]"
@@ -301,7 +309,6 @@ export default function OpportunityIndexPage({
                             {formatIndex(idx)}
                           </span>
 
-                          {/* Rounded-Square Company Monogram Tile */}
                           <div
                             className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border text-sm font-bold ${
                               job.tint ||
@@ -311,7 +318,6 @@ export default function OpportunityIndexPage({
                             {job.company_initial}
                           </div>
 
-                          {/* Top micro-label + Job Title + Sub-line metadata */}
                           <div className="min-w-0">
                             <p className="truncate font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-[#71717A]">
                               {job.company} / {job.work_mode}
@@ -325,7 +331,6 @@ export default function OpportunityIndexPage({
                           </div>
                         </div>
 
-                        {/* Right Side: Compensation Range + Electric Lime Right Arrow */}
                         <div className="flex shrink-0 items-center gap-3 pl-2">
                           <span className="hidden font-mono text-xs font-medium text-white tabular-nums sm:inline-block">
                             {job.salary}
@@ -338,7 +343,6 @@ export default function OpportunityIndexPage({
                 </AnimatePresence>
               </motion.div>
 
-              {/* Server Pagination Bar (when backend pagination > 1 page) */}
               {pagination && pagination.num_pages > 1 && (
                 <div className="mt-6 flex items-center justify-between rounded-lg border border-[#1F1F26] bg-[#0B0B0E] px-4 py-3 text-xs">
                   <span className="font-mono text-[#71717A] tabular-nums">
@@ -367,104 +371,22 @@ export default function OpportunityIndexPage({
               )}
             </div>
 
-            {/* Right Column (~44% -> 5 cols): Sticky "Role Detail / Live Preview" Card */}
+            {/* Right Column (~44% -> 5 cols): Sticky Carbon Noir Live JD Preview */}
             <aside className="lg:col-span-5">
-              <div className="sticky top-28 rounded-xl border border-[#1F1F26] bg-[#0B0B0E] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
+              <div className="sticky top-28 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-6 shadow-[0_24px_60px_rgba(0,0,0,0.55)]">
                 <AnimatePresence mode="wait">
                   {activeJob && (
                     <motion.div
                       key={activeJob.id}
-                      initial={{ opacity: 0, y: 8 }}
+                      initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
+                      exit={{ opacity: 0, y: -8 }}
                       transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      {/* Header Row */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#71717A]">
-                          ROLE DETAIL / LIVE PREVIEW
-                        </span>
-                        <span className="rounded border border-[#CCFF00]/40 bg-[#CCFF00]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#CCFF00]">
-                          {activeJob.status_badge || "OPEN · ACCEPTING"}
-                        </span>
-                      </div>
-
-                      {/* Company Header */}
-                      <div className="mt-6 flex items-center gap-3.5">
-                        <div
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-base font-bold ${
-                            activeJob.tint ||
-                            "border-[#27272F] bg-[#18181D] text-[#CCFF00]"
-                          }`}
-                        >
-                          {activeJob.company_initial}
-                        </div>
-                        <div className="min-w-0">
-                          <p className="truncate text-xs text-[#A1A1AA]">
-                            {activeJob.company} &middot;{" "}
-                            {activeJob.company_subtitle || activeJob.location}
-                          </p>
-                          <h2 className="mt-0.5 text-xl font-bold leading-snug text-white sm:text-2xl">
-                            {activeJob.title}
-                          </h2>
-                        </div>
-                      </div>
-
-                      {/* 3 Crisp Dark Outlined Metadata Chips */}
-                      <div className="mt-5 flex flex-wrap items-center gap-2">
-                        {[
-                          activeJob.job_type,
-                          activeJob.work_mode,
-                          activeJob.experience,
-                        ].map((chip) => (
-                          <span
-                            key={chip}
-                            className="rounded-md border border-[#27272F] bg-[#18181D] px-3 py-1 text-xs text-[#A1A1AA]"
-                          >
-                            {chip}
-                          </span>
-                        ))}
-                      </div>
-
-                      {/* Compensation Block between hairline dividers */}
-                      <div className="my-6 border-y border-[#1F1F26] py-4">
-                        <span className="block font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-[#71717A]">
-                          ESTIMATED COMPENSATION
-                        </span>
-                        <span className="mt-1.5 block font-mono text-2xl font-bold text-white tabular-nums">
-                          {activeJob.salary}
-                        </span>
-                      </div>
-
-                      {/* Description & Action */}
-                      <p className="text-sm leading-relaxed text-[#A1A1AA]">
-                        {activeJob.description}
-                      </p>
-
-                      <div className="mt-6 flex flex-wrap items-center gap-3">
-                        <motion.a
-                          href={activeJob.apply_url || activeJob.url}
-                          whileTap={{ scale: 0.97 }}
-                          className="group inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#CCFF00] px-6 py-3 text-xs font-bold text-[#050505] shadow-[0_0_24px_rgba(204,255,0,0.18)] transition-shadow hover:shadow-[0_0_32px_rgba(204,255,0,0.38)]"
-                        >
-                          <span>Apply Now</span>
-                          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
-                        </motion.a>
-                        <a
-                          href={activeJob.url}
-                          className="inline-flex items-center justify-center rounded-full border border-[#27272F] bg-[#18181D] px-5 py-3 text-xs font-bold text-white transition hover:border-white/25"
-                        >
-                          Quick preview
-                        </a>
-                      </div>
-
-                      {/* Card Footer Micro-Note */}
-                      <div className="mt-6 border-t border-[#1F1F26] pt-4">
-                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#71717A]">
-                          {activeJob.footer_note ||
-                            "DIRECT EMPLOYER PIPELINE · ZERO CONSULTANCY FEES"}
-                        </p>
-                      </div>
+                      <JdPreviewContent
+                        job={activeJob}
+                        onOpenDrawer={() => setDrawerJob(activeJob)}
+                      />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -473,6 +395,37 @@ export default function OpportunityIndexPage({
           </div>
         )}
       </section>
+
+      {/* Slide-Over Quick-Preview JD Drawer */}
+      <AnimatePresence>
+        {drawerJob && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex justify-end bg-black/80 backdrop-blur-md"
+            onClick={() => setDrawerJob(null)}
+          >
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              onClick={(e) => e.stopPropagation()}
+              className="h-full w-full max-w-xl overflow-y-auto border-l border-[#1F1F26] bg-[#0B0B0E] p-6 sm:p-8 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Job Preview: ${drawerJob.title}`}
+            >
+              <JdPreviewContent
+                job={drawerJob}
+                isDrawer
+                onClose={() => setDrawerJob(null)}
+              />
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,6 +1,6 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowRight, Briefcase, Search, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Briefcase, ExternalLink, Search, X } from "lucide-react";
 
 const GRID_VARIANTS = {
   hidden: { opacity: 0 },
@@ -29,6 +29,15 @@ export default function InternshipsIndexPage({
 }) {
   const [query, setQuery] = useState(searchQuery || "");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [previewItem, setPreviewItem] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setPreviewItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const filteredInternships = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -273,13 +282,22 @@ export default function InternshipsIndexPage({
                       <span className="text-[#71717A] tabular-nums">
                         Deadline: {item.deadline}
                       </span>
-                      <a
-                        href={item.url}
-                        className="inline-flex items-center gap-1.5 font-bold text-[#CCFF00]"
-                      >
-                        <span>View details</span>
-                        <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[5px]" />
-                      </a>
+                      <div className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setPreviewItem(item)}
+                          className="font-mono text-[11px] text-zinc-400 transition hover:text-white"
+                        >
+                          Quick preview
+                        </button>
+                        <a
+                          href={item.url}
+                          className="inline-flex items-center gap-1.5 font-bold text-[#CCFF00]"
+                        >
+                          <span>View details</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[5px]" />
+                        </a>
+                      </div>
                     </div>
                   </div>
                 </motion.article>
@@ -316,6 +334,133 @@ export default function InternshipsIndexPage({
           </div>
         )}
       </section>
+
+      {/* Internship Slide-Over Quick-Preview Drawer */}
+      <AnimatePresence>
+        {previewItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex justify-end bg-black/80 backdrop-blur-md"
+            onClick={() => setPreviewItem(null)}
+          >
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 340, damping: 34 }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex h-full w-full max-w-lg flex-col justify-between overflow-y-auto border-l border-[#1F1F26] bg-[#0B0B0E] p-6 sm:p-8 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[11px] uppercase tracking-widest text-zinc-500">
+                    INTERNSHIP / QUICK PREVIEW
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewItem(null)}
+                    aria-label="Close Preview"
+                    className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F1F26] bg-[#16161B] text-zinc-400 hover:text-white"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-6 flex items-center gap-3.5">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-[#161620] text-[#CCFF00]">
+                    <Briefcase className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-xs text-zinc-400">
+                      {previewItem.company} &bull; {previewItem.location || previewItem.work_mode}
+                    </p>
+                    <h2 className="mt-0.5 text-2xl font-bold text-white">
+                      {previewItem.title}
+                    </h2>
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {[previewItem.duration, previewItem.work_mode, previewItem.stipend].map(
+                    (chip, idx) => (
+                      <span
+                        key={idx}
+                        className="rounded-md border border-white/10 bg-[#121218] px-3 py-1 text-xs text-zinc-200 tabular-nums"
+                      >
+                        {chip}
+                      </span>
+                    )
+                  )}
+                </div>
+
+                <div className="my-5 flex items-center justify-between border-y border-[#1F1F26] py-4">
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                      MONTHLY STIPEND
+                    </span>
+                    <span className="mt-1 block font-mono text-xl font-bold text-[#CCFF00] tabular-nums">
+                      {previewItem.stipend}
+                    </span>
+                  </div>
+                  <div className="text-right">
+                    <span className="block font-mono text-[10px] uppercase tracking-widest text-zinc-500">
+                      DEADLINE
+                    </span>
+                    <span className="mt-1 block font-mono text-xs text-zinc-200 tabular-nums">
+                      {previewItem.deadline}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                      OVERVIEW
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                      {previewItem.description ||
+                        "Hands-on early-career internship working directly with product and engineering teams."}
+                    </p>
+                  </div>
+                  {previewItem.eligibility && (
+                    <div>
+                      <h3 className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                        ELIGIBILITY
+                      </h3>
+                      <p className="mt-2 text-xs text-zinc-300">
+                        {previewItem.eligibility}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="mt-8 flex items-center gap-3 border-t border-[#1F1F26] pt-5">
+                <a
+                  href={previewItem.apply_url || previewItem.url}
+                  target={previewItem.apply_url ? "_blank" : undefined}
+                  rel="noopener noreferrer nofollow"
+                  className="group inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#CCFF00] px-5 py-3 text-xs font-bold text-[#050505]"
+                >
+                  <span>Apply Now</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
+                </a>
+                <a
+                  href={previewItem.url}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#27272F] bg-[#141418] px-4 py-3 text-xs font-bold text-white"
+                >
+                  <span>Full Details</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

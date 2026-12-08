@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -17,6 +17,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-1",
     title: "Resume templates",
+    fileType: "DOCX",
+    description:
+      "Clean, ATS-validated engineering and product resume templates structured to pass automated screening and highlight measurable outcomes.",
     keywords: "resume ats cv templates layout cover letter",
     icon: FileText,
     badgeClass: "bg-[#1C1633] text-indigo-300 border-indigo-400/20",
@@ -25,6 +28,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-2",
     title: "Interview preparation",
+    fileType: "PDF",
+    description:
+      "Curated technical, HR, and system design question banks with structured model answers from senior practitioners.",
     keywords: "interview preparation hr behavioral dsa questions answers",
     icon: MessageSquare,
     badgeClass: "bg-[#2C1C18] text-orange-300 border-orange-400/20",
@@ -33,6 +39,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-3",
     title: "Technical notes",
+    fileType: "PDF",
+    description:
+      "Concise engineering reference sheets covering SQL performance, distributed APIs, Linux tooling, and cloud architectures.",
     keywords: "technical notes architecture cloud sql python cheat sheets",
     icon: Terminal,
     badgeClass: "bg-[#152238] text-sky-300 border-sky-400/20",
@@ -41,6 +50,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-4",
     title: "E-books",
+    fileType: "PDF",
+    description:
+      "Comprehensive playbooks on navigating technical career pivots, portfolio storytelling, and offer negotiation.",
     keywords: "ebooks handbooks guides career playbooks strategy",
     icon: BookOpen,
     badgeClass: "bg-[#132922] text-emerald-300 border-emerald-400/20",
@@ -49,6 +61,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-5",
     title: "Excel resources",
+    fileType: "XLSX",
+    description:
+      "Ready-to-use job search tracking workbooks, compensation comparison sheets, and data analytics practice datasets.",
     keywords: "excel sheets tracker models spreadsheets formulas pivot",
     icon: Table,
     badgeClass: "bg-[#29152B] text-fuchsia-300 border-fuchsia-400/20",
@@ -57,6 +72,9 @@ const RESOURCE_CATEGORIES = [
   {
     id: "res-6",
     title: "Programming guides",
+    fileType: "PDF",
+    description:
+      "Step-by-step developer roadmaps taking you from core syntax fundamentals to production-ready engineering systems.",
     keywords: "programming guides code python javascript react roadmap",
     icon: Code2,
     badgeClass: "bg-[#282413] text-amber-300 border-amber-400/20",
@@ -84,6 +102,15 @@ const CARD_VARIANTS = {
 export default function ResourcesIndexPage({ urls }) {
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [previewResource, setPreviewResource] = useState(null);
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") setPreviewResource(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const filteredItems = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -244,15 +271,23 @@ export default function ResourcesIndexPage({ urls }) {
               {filteredItems.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <motion.a
+                  <motion.div
                     key={item.id}
-                    href={item.href}
                     layout
                     variants={CARD_VARIANTS}
                     exit={{ opacity: 0, scale: 0.96 }}
                     whileHover={{ y: -4 }}
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                    className="group flex items-center justify-between rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] px-5 py-4 transition-colors duration-200 hover:border-white/20 hover:bg-[#111116]"
+                    onClick={() => setPreviewResource(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setPreviewResource(item);
+                      }
+                    }}
+                    className="group flex cursor-pointer items-center justify-between rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] px-5 py-4 transition-colors duration-200 hover:border-white/20 hover:bg-[#111116]"
                   >
                     <div className="flex items-center gap-3.5">
                       <span
@@ -266,21 +301,82 @@ export default function ResourcesIndexPage({ urls }) {
                     </div>
 
                     <div className="flex items-center gap-2.5 pl-3">
-                      <motion.span
-                        className="text-[#71717A] transition-colors group-hover:text-white"
-                        whileHover={{ y: [0, 3, 0] }}
-                      >
+                      <span className="text-[#71717A] transition-colors group-hover:text-white">
                         <Download className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-y-0.5" />
-                      </motion.span>
+                      </span>
                       <ArrowRight className="h-4 w-4 text-[#A78BFA] transition-transform duration-200 group-hover:translate-x-[5px]" />
                     </div>
-                  </motion.a>
+                  </motion.div>
                 );
               })}
             </AnimatePresence>
           </motion.div>
         )}
       </section>
+
+      {/* Dark-Blur Resource Preview Modal */}
+      <AnimatePresence>
+        {previewResource && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 px-4 backdrop-blur-md"
+            onClick={() => setPreviewResource(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 10 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ type: "spring", stiffness: 360, damping: 28 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-md rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-6 shadow-[0_24px_80px_rgba(0,0,0,0.85)]"
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl border ${previewResource.badgeClass}`}
+                  >
+                    <previewResource.icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <span className="rounded border border-[#27272F] bg-[#16161B] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
+                      {previewResource.fileType}
+                    </span>
+                    <h3 className="mt-1.5 text-lg font-bold text-white">
+                      {previewResource.title}
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewResource(null)}
+                  aria-label="Close Resource Preview"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F1F26] bg-[#16161B] text-zinc-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-4 text-xs leading-relaxed text-zinc-300">
+                {previewResource.description}
+              </p>
+
+              <div className="mt-6 flex items-center gap-2.5 border-t border-[#1F1F26] pt-5">
+                <a
+                  href={previewResource.href}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#CCFF00] px-5 py-3 text-xs font-bold text-[#050505]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>Download &amp; Open Archive</span>
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.main>
   );
 }

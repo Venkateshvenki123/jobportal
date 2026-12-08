@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 {% load static %}
-<html lang="en" class="h-full antialiased" data-theme="light">
+<html lang="en" class="h-full antialiased dark" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,12 +15,12 @@
     <meta property="og:description" content="{% block og_description %}Explore verified tech career opportunities, curated courses, and interview preparation guides.{% endblock %}">
     <meta property="og:url" content="{{ request.build_absolute_uri }}">
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
-    <meta property="og:image" content="{% block og_image %}https://dummyimage.com/1200x630/4f46e5/ffffff&amp;text=CareerPortal{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}https://dummyimage.com/1200x630/050505/ccff00&amp;text=career%2Fhub{% endblock %}">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}Find opportunities, courses, and practical career resources.{% endblock %}">
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232563eb' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='14' rx='2' ry='2'%3E%3C/rect%3E%3Cpath d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'%3E%3C/path%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23CCFF00' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7' width='20' height='14' rx='2' ry='2'%3E%3C/rect%3E%3Cpath d='M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16'%3E%3C/path%3E%3C/svg%3E">
 
     <!-- Google Fonts: Arvo (Global Display & Body) + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,13 +29,12 @@
 
     <!-- Public Design System & 60fps Micro-Animation Stylesheet -->
     <link rel="stylesheet" href="{% static 'css/public_animations.css' %}">
+    <link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
 
     <script>
-      // Apply theme before DOM rendering to eliminate any light/dark flash
       (function() {
         try {
-          const saved = localStorage.getItem('career_portal_public_theme') || 'light';
-          document.documentElement.setAttribute('data-theme', saved);
+          document.documentElement.setAttribute('data-theme', 'dark');
         } catch(e) {}
       })();
     </script>
@@ -56,95 +55,30 @@
     </script>
     {% endif %}
 
-    {% block tailwind_cdn %}
-    <!-- Tailwind Play CDN & Extensions -->
-    <script>
-        tailwind = {
-            darkMode: ['selector', '[data-theme="dark"]'],
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['"Arvo"', 'Georgia', 'serif'],
-                        display: ['"Arvo"', 'Georgia', 'serif'],
-                        mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: "#eff6ff",
-                            100: "#dbeafe",
-                            200: "#bfdbfe",
-                            300: "#93c5fd",
-                            400: "#60a5fa",
-                            500: "#3b82f6",
-                            600: "#2563eb",
-                            700: "#1d4ed8",
-                            800: "#1e40af",
-                            900: "#1e3a8a",
-                            950: "#172554"
-                        }
-                    }
-                }
-            }
-        };
-    </script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    {% endblock %}
+    {% block tailwind_cdn %}{% endblock %}
 
     {% block base_theme_styles %}
     <style>
-        /* Essential Theme Surface Resets via CSS Variables */
-        body, h1, h2, h3, h4, p, button, input, select, textarea, table {
-            font-family: 'Arvo', Georgia, serif;
+        html, body, h1, h2, h3, h4, p, button, input, select, textarea, table {
+            font-family: 'Arvo', Georgia, serif !important;
         }
-        body {
-            background-color: var(--bg-canvas, #fafafa);
-            color: var(--text-primary, #0f172a);
-            letter-spacing: -0.01em;
-            transition: background-color 0.25s ease, color 0.25s ease;
+        html, body {
+            background-color: #050505 !important;
+            color: #ffffff !important;
+            color-scheme: dark;
         }
-        h1, h2, h3, h4, h5, h6 {
-            letter-spacing: -0.025em;
-        }
-        [data-theme="dark"] body {
-            background-color: var(--bg-canvas, #090d16);
-            color: var(--text-primary, #f8fafc);
-        }
-        [data-theme="dark"] .bg-white {
-            background-color: var(--bg-surface, #111827) !important;
-            color: var(--text-primary, #f8fafc);
-        }
-        [data-theme="dark"] .bg-slate-50,
-        [data-theme="dark"] .bg-slate-50\/70,
-        [data-theme="dark"] .bg-slate-50\/50 {
-            background-color: var(--bg-subtle, #0f172a) !important;
-        }
-        [data-theme="dark"] .border-slate-200,
-        [data-theme="dark"] .border-slate-200\/80,
-        [data-theme="dark"] .border-slate-200\/90,
-        [data-theme="dark"] .border-slate-100 {
-            border-color: var(--border-subtle, #1e293b) !important;
-        }
-        [data-theme="dark"] .text-slate-900 {
-            color: var(--text-primary, #f8fafc) !important;
-        }
-        [data-theme="dark"] .text-slate-800 {
-            color: #e2e8f0 !important;
-        }
-        [data-theme="dark"] .text-slate-700 {
-            color: var(--text-secondary, #cbd5e1) !important;
-        }
-        [data-theme="dark"] .text-slate-600 {
-            color: var(--text-muted, #94a3b8) !important;
-        }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #1f1f26; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #32323d; }
     </style>
     {% endblock %}
     {% block schema_markup %}{% endblock %}
     {% block extra_head %}{% endblock %}
 </head>
-<body class="{% block body_class %}flex min-h-screen flex-col font-sans selection:bg-blue-600 selection:text-white{% endblock %}">
+<body class="{% block body_class %}flex min-h-screen flex-col bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}">
     {% block site_progress_bar %}
-    <!-- Top Razor-Thin Reading Progress Bar -->
-    <div id="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 2.5px; width: 0%; background: #2563eb; z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
+    <div id="top-scroll-progress-bar" style="position: fixed; top: 0; left: 0; height: 2px; width: 0%; background: #CCFF00; z-index: 9999; pointer-events: none; transition: width 0.08s linear;"></div>
     {% endblock %}
 
     {% include "components/_messages.html" %}
@@ -161,37 +95,36 @@
     {% endblock %}
 
     {% block site_floating_widgets %}
-    <!-- Floating Back to Roles Pill -->
-    <button type="button" id="back-to-roles-pill" class="back-to-roles-pill" aria-label="Back to open roles" title="Back to open roles">
-        <span>↑</span> <span>Roles</span>
+    <!-- Floating Back to Top Pill -->
+    <button type="button" id="back-to-roles-pill" class="back-to-roles-pill !border-[#1F1F26] !bg-[#0B0B0E] !text-[#CCFF00]" aria-label="Back to open roles" title="Back to open roles">
+        <span>&uarr;</span> <span>Top</span>
     </button>
 
-    <!-- Saved Roles Slide-Over Drawer -->
+    <!-- Saved Roles Slide-Over Drawer (Carbon Noir) -->
     <div id="saved-roles-drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
-    <aside id="saved-roles-drawer" class="slide-drawer" role="dialog" aria-labelledby="saved-roles-title" aria-modal="true" aria-hidden="true">
-        <div class="drawer-header">
+    <aside id="saved-roles-drawer" class="slide-drawer !border-l !border-[#1F1F26] !bg-[#0B0B0E] !text-white" role="dialog" aria-labelledby="saved-roles-title" aria-modal="true" aria-hidden="true">
+        <div class="drawer-header !border-b !border-[#1F1F26]">
             <div class="flex items-center gap-2.5">
-                <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
+                <span class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#CCFF00]/30 bg-[#101407] text-[#CCFF00]">
                     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path>
                     </svg>
                 </span>
-                <h3 id="saved-roles-title" class="text-base font-extrabold text-slate-900">Saved Job Roles</h3>
+                <h3 id="saved-roles-title" class="text-base font-bold text-white">Saved Roles</h3>
             </div>
-            <button type="button" id="saved-roles-drawer-close" class="flex h-8 w-8 items-center justify-center rounded-xl border border-slate-200 text-slate-400 hover:bg-slate-100 hover:text-slate-800" aria-label="Close saved roles drawer">
+            <button type="button" id="saved-roles-drawer-close" class="flex h-8 w-8 items-center justify-center rounded-xl border border-[#1F1F26] bg-[#16161B] text-[#A1A1AA] hover:text-white" aria-label="Close saved roles drawer">
                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
         </div>
         <div class="drawer-body" id="saved-roles-list">
-            <p class="text-center text-sm text-slate-400 py-12">No saved roles yet. Click the bookmark icon on any job card to save it for later.</p>
+            <p class="py-12 text-center text-sm text-[#71717A]">No saved roles yet.</p>
         </div>
-        <div class="drawer-footer flex items-center justify-between">
-            <button type="button" id="clear-all-saved-btn" class="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50">Clear All</button>
-            <a href="/jobs/" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-blue-700">Browse Jobs &rarr;</a>
+        <div class="drawer-footer flex items-center justify-between !border-t !border-[#1F1F26]">
+            <button type="button" id="clear-all-saved-btn" class="rounded-xl border border-[#1F1F26] bg-[#16161B] px-4 py-2 text-xs font-bold text-[#A1A1AA] hover:text-white">Clear All</button>
+            <a href="/jobs/" class="rounded-full bg-[#CCFF00] px-4 py-2 text-xs font-bold text-[#050505]">Browse Jobs &rarr;</a>
         </div>
     </aside>
 
-    <!-- Public Interactive 60fps Controller -->
     {% block public_portal_script %}
     <script src="{% static 'js/public_portal.js' %}"></script>
     {% endblock %}
@@ -248,14 +181,14 @@
     {% if GA_TRACKING_ID %}
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            document.querySelectorAll("a[data-track-click]").forEach(function (link) {
-                link.addEventListener("click", function () {
-                    gtag("event", link.dataset.trackClick, {
-                        event_category: "Outbound Lead",
-                        event_label: link.dataset.targetName,
-                        destination_url: link.dataset.destinationUrl || link.href,
-                        transport_type: "beacon"
-                    });
+            document.addEventListener("click", function (event) {
+                const link = event.target.closest("a[data-track-click]");
+                if (!link) return;
+                gtag("event", link.dataset.trackClick, {
+                    event_category: "Outbound Lead",
+                    event_label: link.dataset.targetName,
+                    destination_url: link.dataset.destinationUrl || link.href,
+                    transport_type: "beacon"
                 });
             });
         });

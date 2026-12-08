@@ -1,61 +1,56 @@
-<footer class="border-t border-slate-200 bg-white pb-12 pt-16 text-slate-500 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-400">
+<footer class="border-t border-white/10 bg-[#050505] pt-14 pb-10 text-[#71717A]">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-10 border-b border-slate-200 dark:border-slate-800/80 pb-14 md:grid-cols-2 lg:grid-cols-5">
+        <div class="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
             <!-- Brand Column -->
-            <div class="space-y-4 lg:col-span-2">
-                <a href="/" class="flex items-center gap-2.5" aria-label="CareerPortal home">
-                    <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-xs font-black text-white shadow-sm">CP</span>
-                    <span class="text-xl font-black tracking-tight text-slate-900 dark:text-white">Career<span class="text-blue-600 dark:text-blue-400">Portal</span></span>
-                </a>
-                <p class="max-w-sm text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-                    Connecting tech talent, students, and engineers with verified private-sector jobs, high-stipend internships, curated technical courses, and practical career roadmaps.
-                </p>
-                <div class="flex items-center gap-3 pt-2">
-                    <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Zero Spam &bull; 100% Direct Employers</span>
+            <div class="lg:col-span-5">
+                <a href="/" class="inline-flex items-center gap-2.5" aria-label="career/hub home">
+                    <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-[#CCFF00] text-[#050505]">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" />
+                        </svg>
                     </span>
-                </div>
+                    <span class="font-mono text-base font-bold tracking-tight text-white">career<span class="text-[#CCFF00]">/</span>hub</span>
+                </a>
+                <p class="mt-4 max-w-xs text-xs leading-relaxed text-[#71717A]">
+                    Curated roles, skill courses, and career toolkits built to help ambitious builders move forward with clarity.
+                </p>
             </div>
 
-            <!-- Opportunities Column -->
-            <div>
-                <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">Opportunities</h3>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="/jobs/" class="transition-colors hover:text-blue-600 dark:hover:text-white">Software Jobs</a></li>
-                    <li><a href="/jobs/?work_mode=remote" class="transition-colors hover:text-blue-600 dark:hover:text-white">Remote Tech Jobs</a></li>
-                    <li><a href="/jobs/?exp=fresher" class="transition-colors hover:text-blue-600 dark:hover:text-white">Fresher Hiring</a></li>
-                    <li><a href="/internships/" class="transition-colors hover:text-blue-600 dark:hover:text-white">Internship Programs</a></li>
+            <!-- EXPLORE -->
+            <div class="lg:col-span-2">
+                <h3 class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white">EXPLORE</h3>
+                <ul class="mt-4 space-y-2.5 text-xs text-[#A1A1AA]">
+                    <li><a href="/jobs/" class="hover:text-[#CCFF00] transition-colors">Find jobs</a></li>
+                    <li><a href="/courses/" class="hover:text-[#CCFF00] transition-colors">Browse courses</a></li>
+                    <li><a href="/internships/" class="hover:text-[#CCFF00] transition-colors">Internships</a></li>
+                    <li><a href="/career-resources/" class="hover:text-[#CCFF00] transition-colors">Resources</a></li>
                 </ul>
             </div>
 
-            <!-- Learning & Growth Column -->
-            <div>
-                <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">Learning Paths</h3>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="/courses/" class="transition-colors hover:text-blue-600 dark:hover:text-white">Curated Tech Courses</a></li>
-                    <li><a href="/courses/?price_type=free" class="transition-colors hover:text-blue-600 dark:hover:text-white">Free Tech Courses</a></li>
-                    <li><a href="{% url 'resources:section_list' section='interview' %}" class="transition-colors hover:text-blue-600 dark:hover:text-white">Interview Questions</a></li>
-                    <li><a href="{% url 'resources:section_list' section='resume' %}" class="transition-colors hover:text-blue-600 dark:hover:text-white">ATS Resume Guides</a></li>
-                    <li><a href="{% url 'resources:section_list' section='roadmap' %}" class="transition-colors hover:text-blue-600 dark:hover:text-white">Developer Roadmaps</a></li>
+            <!-- COMPANY -->
+            <div class="lg:col-span-2">
+                <h3 class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white">COMPANY</h3>
+                <ul class="mt-4 space-y-2.5 text-xs text-[#A1A1AA]">
+                    <li><a href="/about/" class="hover:text-[#CCFF00] transition-colors">About us</a></li>
+                    <li><a href="/contact/" class="hover:text-[#CCFF00] transition-colors">Contact</a></li>
+                    <li><a href="/request/" class="hover:text-[#CCFF00] transition-colors">Request track</a></li>
+                    <li><a href="/track-request/" class="hover:text-[#CCFF00] transition-colors">Track request</a></li>
                 </ul>
             </div>
 
-            <!-- Platform & Community Column -->
-            <div>
-                <h3 class="text-xs font-extrabold uppercase tracking-widest text-slate-900 dark:text-white">Platform</h3>
-                <ul class="mt-4 space-y-2.5 text-sm">
-                    <li><a href="/request/" class="inline-flex items-center gap-1 font-bold text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">Request Free Course &rarr;</a></li>
-                    <li><a href="/sitemap.xml" class="transition-colors hover:text-blue-600 dark:hover:text-white">XML Sitemap</a></li>
-                    <li><a href="/robots.txt" class="transition-colors hover:text-blue-600 dark:hover:text-white">Robots Configuration</a></li>
-                    <li><a href="/portal-admin/" class="transition-colors hover:text-blue-600 dark:hover:text-white">Publisher Login</a></li>
+            <!-- THE FINE PRINT -->
+            <div class="lg:col-span-3">
+                <h3 class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-white">THE FINE PRINT</h3>
+                <ul class="mt-4 space-y-2.5 text-xs text-[#A1A1AA]">
+                    <li><a href="/robots.txt" class="hover:text-[#CCFF00] transition-colors">Privacy policy</a></li>
+                    <li><a href="/sitemap.xml" class="hover:text-[#CCFF00] transition-colors">Terms &amp; conditions</a></li>
                 </ul>
             </div>
         </div>
 
-        <div class="flex flex-col items-center justify-between pt-8 text-xs text-slate-500 md:flex-row">
-            <p>&copy; {% now "Y" %} CareerPortal. All rights reserved. Built for professional career progression.</p>
-            <p class="mt-4 md:mt-0 font-medium">Empowering the next generation of engineers &amp; tech leaders.</p>
+        <div class="flex flex-col items-start justify-between gap-3 border-t border-[#1F1F26] pt-6 text-xs text-[#71717A] sm:flex-row sm:items-center">
+            <p class="tabular-nums">&copy; {% now "Y" %} CareerPortal. All rights reserved.</p>
+            <p class="font-mono text-[11px] text-[#A1A1AA]">Dream big. Start small. Keep going. <span class="text-[#CCFF00]">*</span></p>
         </div>
     </div>
 </footer>

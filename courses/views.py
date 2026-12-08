@@ -81,7 +81,11 @@ def course_list_view(request):
             "level": course.get_level_display(),
             "pricing": course.price_text or course.get_pricing_type_display(),
             "is_free": course.pricing_type == Course.PricingType.FREE,
+            "certificate_available": course.certificate_available,
+            "description": strip_tags(course.description)[:320],
+            "skills": [s.strip() for s in course.skills_covered.split(",") if s.strip()][:6],
             "url": reverse("courses:course_detail", args=[course.slug]),
+            "enroll_url": reverse("courses:course_enroll", args=[course.slug]),
         }
         for course in page_courses
     ]
@@ -203,15 +207,62 @@ def course_detail_view(request, slug):
         else ""
     )
 
+    related_list = list(related_courses)
+    course_detail_payload = {
+        "course": {
+            "id": course.id,
+            "title": course.title,
+            "slug": course.slug,
+            "provider": course.provider,
+            "category": course.category.name,
+            "category_url": f"{reverse('courses:course_list')}?category={course.category.slug}",
+            "duration": course.duration,
+            "level": course.get_level_display(),
+            "pricing": course.price_text or course.get_pricing_type_display(),
+            "is_free": course.pricing_type == Course.PricingType.FREE,
+            "certificate_available": course.certificate_available,
+            "thumbnail": course_thumbnail_url,
+            "description": strip_tags(course.description),
+            "skills": skills_list,
+            "views": course.view_count,
+            "enroll_url": reverse("courses:course_enroll", args=[course.slug]),
+            "course_url": course.course_url,
+            "url": reverse("courses:course_detail", args=[course.slug]),
+        },
+        "related_courses": [
+            {
+                "id": rel.id,
+                "title": rel.title,
+                "provider": rel.provider,
+                "pricing": "100% FREE" if rel.pricing_type == Course.PricingType.FREE else rel.price_text,
+                "duration": rel.duration,
+                "url": reverse("courses:course_detail", args=[rel.slug]),
+            }
+            for rel in related_list
+        ],
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "courses/course_detail.html",
         {
             "course": course,
-            "related_courses": related_courses,
+            "related_courses": related_list,
             "skills_list": skills_list,
             "course_schema": course_schema,
             "course_thumbnail_url": course_thumbnail_url,
+            "course_detail_payload": course_detail_payload,
         },
     )
 

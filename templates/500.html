@@ -1,135 +1,110 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>500 - Server Error | Career Portal Admin</title>
+<title>Application Alert (500) | career/hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Arvo:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --bg-base: #070913;
-    --text-title: #ffffff;
-    --text-body: #cbd5e1;
-    --text-muted: #94a3b8;
-    --surface: rgba(17, 24, 43, 0.75);
-    --border: rgba(255, 255, 255, 0.12);
-    --accent: #6366f1;
-    --accent-blue: #38bdf8;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg-base);
-    background-image: radial-gradient(ellipse at 50% 0%, #1e1035 0%, #0d1124 50%, #070913 100%);
-    color: var(--text-body);
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
     min-height: 100vh;
+    background-color: #050505;
+    color: #ffffff;
+    font-family: 'Arvo', Georgia, serif;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 24px;
   }
   .error-card {
-    background: var(--surface);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 48px 40px;
-    max-width: 580px;
     width: 100%;
+    max-width: 560px;
+    background: #0B0B0E;
+    border: 1px solid #1F1F26;
+    border-radius: 18px;
+    padding: 40px 32px;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(0,0,0,0.5), 0 0 40px rgba(99, 102, 241, 0.15);
   }
   .error-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(239, 68, 68, 0.15);
-    border: 1px solid rgba(239, 68, 68, 0.35);
-    color: #f87171;
-    padding: 6px 14px;
-    border-radius: 9999px;
-    font-size: 0.82rem;
+    display: inline-block;
+    border-radius: 999px;
+    border: 1px solid rgba(204, 255, 0, 0.35);
+    background: rgba(204, 255, 0, 0.08);
+    color: #CCFF00;
+    padding: 4px 12px;
+    font-size: 11px;
     font-weight: 700;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 20px;
+    margin-bottom: 14px;
   }
   .error-code {
-    font-size: 4.5rem;
-    font-weight: 800;
+    font-size: 64px;
+    font-weight: 700;
     line-height: 1;
+    color: #CCFF00;
     margin-bottom: 12px;
-    background: linear-gradient(135deg, #f87171 0%, #fb923c 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
   }
   .error-title {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--text-title);
-    margin-bottom: 12px;
-    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 700;
+    color: #ffffff;
   }
   .error-desc {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-muted);
-    margin-bottom: 32px;
+    margin: 0 0 28px;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #A1A1AA;
   }
   .action-buttons {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
     justify-content: center;
+    gap: 10px;
   }
   .btn {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 12px 22px;
-    border-radius: 12px;
+    gap: 6px;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 12px;
     font-weight: 700;
-    font-size: 0.9rem;
     text-decoration: none;
     cursor: pointer;
-    border: 1px solid transparent;
-    transition: all 0.2s ease;
+    border: 1px solid #1F1F26;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
   }
   .btn-primary {
-    background: linear-gradient(135deg, #6366f1 0%, #38bdf8 100%);
-    color: #ffffff;
-    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.35);
-  }
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
+    background: #CCFF00;
+    color: #050505;
+    border-color: #CCFF00;
   }
   .btn-secondary {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.15);
-    color: var(--text-title);
+    background: #141418;
+    color: #D4D4D8;
   }
   .btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.14);
-    transform: translateY(-2px);
+    border-color: #3F3F46;
+    color: #ffffff;
   }
   .btn-danger {
     background: rgba(239, 68, 68, 0.12);
     border-color: rgba(239, 68, 68, 0.3);
     color: #fca5a5;
   }
-  .btn-danger:hover {
-    background: rgba(239, 68, 68, 0.22);
-  }
 </style>
 </head>
 <body>
 <div class="error-card">
-    <div class="error-badge">⚠️ Application Alert</div>
+    <div class="error-badge">Application Alert</div>
     <div class="error-code">500</div>
     <h1 class="error-title">Server Error Encountered</h1>
     <p class="error-desc">
@@ -137,18 +112,18 @@
     </p>
     <div class="action-buttons">
         <button type="button" class="btn btn-primary" onclick="window.history.back()">
-            <span>←</span> Back to Previous Page
+            &larr; Back to Previous Page
         </button>
         <a href="/portal-admin/courses/course/" class="btn btn-secondary">
-            <span>📚</span> Manage Courses
+            Manage Courses
         </a>
         <a href="/portal-admin/" class="btn btn-secondary">
-            <span>⚡</span> Dashboard
+            Dashboard
         </a>
         <form method="post" action="/portal-admin/logout/" style="display: inline;">
             {% csrf_token %}
             <button type="submit" class="btn btn-danger">
-                <span>↪</span> Sign Out
+                Sign Out
             </button>
         </form>
     </div>

@@ -107,6 +107,13 @@ def job_list_view(request):
         ]
     )
 
+    def _lines(raw_text):
+        return [
+            line.lstrip("-*• ").strip()
+            for line in strip_tags(raw_text or "").splitlines()
+            if line.strip()
+        ]
+
     serialized_jobs = [
         {
             "id": job.id,
@@ -115,19 +122,27 @@ def job_list_view(request):
             "company": job.company.name,
             "company_subtitle": job.category.name,
             "company_initial": job.company.name[:1].upper() or "C",
+            "company_logo": job.company.logo.url if job.company.logo else "",
+            "is_verified": job.company.is_verified,
             "category": job.category.name,
             "work_mode": job.get_work_mode_display(),
             "job_type": job.get_job_type_display(),
             "experience": job.get_experience_level_display(),
             "location": job.location,
-            "salary": job.salary or "Competitive",
-            "skills": [s.strip() for s in job.skills.split(",") if s.strip()][:5],
-            "description": strip_tags(job.description)[:280],
-            "status_badge": "FEATURED · PRIORITY" if job.is_featured else "OPEN · ACCEPTING",
+            "salary": job.salary or "Not Disclosed",
+            "deadline": job.deadline.strftime("%b %d, %Y") if job.deadline else "Rolling",
+            "posted_date": job.posted_date.strftime("%b %d, %Y") if job.posted_date else "",
+            "qualification": job.qualification,
+            "skills": [s.strip() for s in job.skills.split(",") if s.strip()][:8],
+            "description": strip_tags(job.description),
+            "responsibilities": _lines(job.responsibilities),
+            "requirements": _lines(job.requirements),
+            "status_badge": "FEATURED" if job.is_featured else "OPEN",
             "footer_note": "DIRECT EMPLOYER PIPELINE · ZERO CONSULTANCY FEES",
             "is_featured": job.is_featured,
             "url": reverse("jobs:job_detail", args=[job.slug]),
             "apply_url": reverse("jobs:job_apply", args=[job.slug]),
+            "application_url": job.application_url,
         }
         for job in page_jobs
     ]
@@ -244,15 +259,85 @@ def job_detail_view(request, slug):
                 "name": "India",
             }
 
+    def _split_lines(raw_text):
+        return [
+            line.lstrip("-*• ").strip()
+            for line in strip_tags(raw_text or "").splitlines()
+            if line.strip()
+        ]
+
+    similar_list = list(similar_jobs)
+    job_detail_payload = {
+        "job": {
+            "id": job.id,
+            "title": job.title,
+            "slug": job.slug,
+            "company": job.company.name,
+            "company_initial": job.company.name[:1].upper() or "C",
+            "company_logo": job.company.logo.url if job.company.logo else "",
+            "company_description": (
+                getattr(job.company, "description", "")
+                or getattr(job.company, "about", "")
+                or "Verified employer partner hiring directly through official pipelines."
+            ),
+            "company_website": job.company.website,
+            "is_verified": job.company.is_verified,
+            "category": job.category.name,
+            "category_url": f"{reverse('jobs:job_list')}?category={job.category.slug}",
+            "work_mode": job.get_work_mode_display(),
+            "job_type": job.get_job_type_display(),
+            "experience": job.get_experience_level_display(),
+            "location": job.location,
+            "salary": job.salary or "Not Disclosed",
+            "qualification": job.qualification,
+            "skills": skills_list,
+            "description": strip_tags(job.description),
+            "responsibilities": _split_lines(job.responsibilities),
+            "requirements": _split_lines(job.requirements),
+            "deadline": job.deadline.strftime("%b %d, %Y") if job.deadline else "Rolling",
+            "posted_date": job.posted_date.strftime("%b %d, %Y") if job.posted_date else "",
+            "views": job.view_count,
+            "is_featured": job.is_featured,
+            "is_expired": is_expired,
+            "apply_url": reverse("jobs:job_apply", args=[job.slug]),
+            "application_url": job.application_url,
+            "url": reverse("jobs:job_detail", args=[job.slug]),
+        },
+        "similar_jobs": [
+            {
+                "id": sim.id,
+                "title": sim.title,
+                "company": sim.company.name,
+                "location": sim.location,
+                "salary": sim.salary or sim.get_job_type_display(),
+                "work_mode": sim.get_work_mode_display(),
+                "url": reverse("jobs:job_detail", args=[sim.slug]),
+            }
+            for sim in similar_list
+        ],
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+        },
+    }
+
     return render(
         request,
         "jobs/job_detail.html",
         {
             "job": job,
             "is_expired": is_expired,
-            "similar_jobs": similar_jobs,
+            "similar_jobs": similar_list,
             "skills_list": skills_list,
             "job_schema": job_schema,
+            "job_detail_payload": job_detail_payload,
             "company_logo_url": (
                 request.build_absolute_uri(job.company.logo.url)
                 if job.company.logo

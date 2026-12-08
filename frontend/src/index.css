@@ -6,6 +6,27 @@
   color-scheme: dark;
 }
 
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #050505;
+}
+::-webkit-scrollbar-thumb {
+  background: #1f1f26;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #32323d;
+}
+
+input,
+select,
+textarea {
+  color-scheme: dark;
+}
+
 html,
 body,
 h1,

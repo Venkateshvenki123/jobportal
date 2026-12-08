@@ -6,6 +6,7 @@ import {
   Asterisk,
   Clock,
   Code2,
+  ExternalLink,
   Search,
   Sparkles,
   X,
@@ -52,6 +53,7 @@ export default function CoursesIndexPage({
 }) {
   const [query, setQuery] = useState(searchQuery || "");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [previewCourse, setPreviewCourse] = useState(null);
 
   const filteredCourses = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -325,14 +327,21 @@ export default function CoursesIndexPage({
                       </div>
 
                       {/* Subtle Hairline Divider + Lime CTA Row */}
-                      <div className="mt-5 border-t border-white/5 pt-4">
+                      <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/5 pt-4">
                         <a
                           href={course.url}
-                          className="flex items-center justify-between text-xs font-bold text-[#CCFF00]"
+                          className="inline-flex items-center gap-2 text-xs font-bold text-[#CCFF00]"
                         >
                           <span>Explore course</span>
                           <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[5px]" />
                         </a>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewCourse(course)}
+                          className="rounded-lg border border-[#1F1F26] bg-[#141418] px-2.5 py-1 text-[11px] font-bold text-zinc-300 transition hover:border-[#CCFF00]/50 hover:text-white"
+                        >
+                          Quick preview
+                        </button>
                       </div>
                     </div>
                   </motion.article>
@@ -370,6 +379,122 @@ export default function CoursesIndexPage({
           </div>
         )}
       </section>
+
+      {/* Course Quick-Preview Dark-Blur Modal */}
+      <AnimatePresence>
+        {previewCourse && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[90] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            onClick={() => setPreviewCourse(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-6 shadow-2xl sm:p-8"
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#CCFF00]">
+                    {previewCourse.provider || "CURATED COURSE"} &bull;{" "}
+                    {previewCourse.category || "TECH TRACK"}
+                  </span>
+                  <h2 className="mt-2 text-2xl font-bold text-white">
+                    {previewCourse.title}
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPreviewCourse(null)}
+                  aria-label="Close Preview"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#1F1F26] bg-[#141418] text-zinc-400 hover:text-white"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="mt-5 flex flex-wrap gap-2">
+                {previewCourse.duration && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#121218] px-3 py-1 text-xs text-zinc-200 tabular-nums">
+                    <Clock className="h-3.5 w-3.5 text-[#71717A]" />
+                    {previewCourse.duration}
+                  </span>
+                )}
+                {previewCourse.level && (
+                  <span className="rounded-md border border-white/10 bg-[#121218] px-3 py-1 text-xs text-zinc-200">
+                    {previewCourse.level}
+                  </span>
+                )}
+                {previewCourse.price_label && (
+                  <span className="rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-3 py-1 text-xs font-bold text-[#CCFF00] tabular-nums">
+                    {previewCourse.price_label}
+                  </span>
+                )}
+                {previewCourse.certificate_available && (
+                  <span className="rounded-md border border-white/10 bg-[#121218] px-3 py-1 text-xs text-zinc-300">
+                    Certificate Included
+                  </span>
+                )}
+              </div>
+
+              <div className="mt-5 border-t border-[#1F1F26] pt-5">
+                <h3 className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                  SYLLABUS &amp; OVERVIEW
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                  {previewCourse.description ||
+                    "Structured curriculum with hands-on projects and real-world workflows built for modern engineering and product careers."}
+                </p>
+              </div>
+
+              {Array.isArray(previewCourse.skills) &&
+                previewCourse.skills.length > 0 && (
+                  <div className="mt-5">
+                    <h3 className="font-mono text-[10px] uppercase tracking-widest text-zinc-400">
+                      SKILLS COVERED
+                    </h3>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {previewCourse.skills.slice(0, 8).map((skill, idx) => (
+                        <span
+                          key={idx}
+                          className="rounded-md border border-[#1F1F26] bg-[#141418] px-2.5 py-1 text-[11px] text-zinc-200"
+                        >
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+              <div className="mt-7 flex items-center gap-3 border-t border-[#1F1F26] pt-5">
+                <a
+                  href={previewCourse.enroll_url || previewCourse.url}
+                  target={previewCourse.enroll_url ? "_blank" : undefined}
+                  rel="noopener noreferrer nofollow"
+                  className="group inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#CCFF00] px-5 py-3 text-xs font-bold text-[#050505]"
+                >
+                  <span>Enroll Now</span>
+                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
+                </a>
+                <a
+                  href={previewCourse.url}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#27272F] bg-[#141418] px-4 py-3 text-xs font-bold text-white hover:border-white/25"
+                >
+                  <span>Open Full Page</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

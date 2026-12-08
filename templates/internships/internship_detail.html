@@ -1,261 +1,121 @@
 {% extends "base.html" %}
-{% load portal_tags %}
+{% load static portal_tags %}
 
-{% block meta_title %}{{ internship.seo_title|default:internship.title }} at {{ internship.company.name }} | CareerPortal{% endblock %}
+{% block meta_title %}{{ internship.seo_title|default:internship.title }} at {{ internship.company.name }} | career/hub{% endblock %}
 {% block meta_description %}{{ internship.seo_description|default:internship.description|striptags|truncatewords:25 }}{% endblock %}
 {% block canonical_url %}{{ request.build_absolute_uri }}{% endblock %}
 {% block og_title %}{{ internship.title }} Internship at {{ internship.company.name }}{% endblock %}
 {% block og_description %}Stipend: {{ internship.stipend }} | Duration: {{ internship.duration }} | Location: {{ internship.location }}{% endblock %}
 {% block og_type %}article{% endblock %}
-{% block og_image %}{{ company_logo_url|default:"https://dummyimage.com/1200x630/059669/ffffff&text=CareerPortal+Internships" }}{% endblock %}
-{% block twitter_title %}{{ internship.title }} Internship at {{ internship.company.name }} | CareerPortal{% endblock %}
+{% block og_image %}{{ company_logo_url|default:"" }}{% endblock %}
+{% block twitter_title %}{{ internship.title }} Internship at {{ internship.company.name }} | career/hub{% endblock %}
 {% block twitter_description %}Stipend: {{ internship.stipend }} | Duration: {{ internship.duration }} | Location: {{ internship.location }}{% endblock %}
 
 {% block schema_markup %}
 {% if internship_schema %}{% json_ld internship_schema %}{% endif %}
 {% endblock %}
 
+{% block tailwind_cdn %}{% endblock %}
+{% block base_theme_styles %}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/careerhub_home.css' %}">
+<style>
+  html, body { background-color: #050505 !important; color: #FFFFFF !important; font-family: 'Arvo', Georgia, serif !important; }
+</style>
+{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#050505] text-white antialiased selection:bg-[#CCFF00] selection:text-[#050505]{% endblock %}
+
+{% block site_progress_bar %}{% endblock %}
+{% block site_navbar %}{% endblock %}
+
 {% block content %}
-<!-- Modern Breadcrumb Bar -->
-<nav class="border-b border-slate-200/80 bg-white/80 backdrop-blur-md py-3.5" aria-label="Breadcrumb">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        <ol class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <li><a href="/" class="hover:text-emerald-700 font-semibold">Home</a></li>
-            <li aria-hidden="true" class="text-slate-300">/</li>
-            <li><a href="{% url 'internships:internship_list' %}" class="hover:text-emerald-700 font-semibold">Internships</a></li>
-            <li aria-hidden="true" class="text-slate-300">/</li>
-            <li><a href="{% url 'internships:internship_list' %}?category={{ internship.category.slug|urlencode }}" class="hover:text-emerald-700 font-semibold">{{ internship.category.name }}</a></li>
-            <li aria-hidden="true" class="text-slate-300">/</li>
-            <li class="max-w-xs truncate font-bold text-slate-900" aria-current="page">{{ internship.title }}</li>
-        </ol>
-        <a href="{% url 'internships:internship_list' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition">
-            <span>&larr;</span> <span>Back to Internships</span>
+{{ internship_detail_payload|json_script:"careerhub-internship-detail-data" }}
+
+<div id="internship-detail-root" class="min-h-screen bg-[#050505] text-white">
+  <!-- Semantic SSR Fallback & SEO Shell (replaced seamlessly when React mounts) -->
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <nav class="mb-6 flex items-center justify-between text-xs text-[#71717A]" aria-label="Breadcrumb">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="/" class="hover:text-white">Home</a>
+        <span>/</span>
+        <a href="{% url 'internships:internship_list' %}" class="hover:text-white">Internships</a>
+        <span>/</span>
+        <a href="{% url 'internships:internship_list' %}?category={{ internship.category.slug|urlencode }}" class="hover:text-white">{{ internship.category.name }}</a>
+        <span>/</span>
+        <span class="text-white">{{ internship.title }}</span>
+      </div>
+      <a href="{% url 'internships:internship_list' %}" class="rounded-lg border border-[#1F1F26] bg-[#0B0B0E] px-3 py-1.5 text-xs font-bold text-[#A1A1AA] hover:text-white">&larr; Back to Internships</a>
+    </nav>
+
+    {% if is_expired %}
+    <div class="mb-6 rounded-xl border border-rose-500/30 bg-rose-950/30 px-4 py-3 text-xs font-bold text-rose-200" role="status">
+      This internship has expired and is no longer accepting applications.
+      <a href="{% url 'internships:internship_list' %}?category={{ internship.category.slug|urlencode }}" class="ml-3 underline text-[#CCFF00]">Explore Active Internships &rarr;</a>
+    </div>
+    {% endif %}
+
+    <article class="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-6 sm:p-8">
+      <p class="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">{{ internship.company.name }} &middot; {{ internship.get_work_mode_display }}</p>
+      <h1 class="mt-2 text-3xl font-bold text-white sm:text-4xl">{{ internship.title }}</h1>
+
+      <div class="mt-4 flex flex-wrap gap-2 text-xs text-[#A1A1AA]">
+        <span class="rounded-md border border-[#CCFF00]/30 bg-[#CCFF00]/10 px-3 py-1 font-bold text-[#CCFF00]">Stipend: {{ internship.stipend }}</span>
+        <span class="rounded-md border border-[#1F1F26] bg-[#141418] px-3 py-1">Duration: {{ internship.duration }}</span>
+        <span class="rounded-md border border-[#1F1F26] bg-[#141418] px-3 py-1">{{ internship.location|default:"Remote" }}</span>
+      </div>
+
+      {% if internship.eligibility %}
+      <div class="mt-5 rounded-xl border border-[#1F1F26] bg-[#121218] p-4">
+        <p class="font-mono text-[10px] uppercase tracking-widest text-[#A1A1AA]">Eligibility</p>
+        <p class="mt-1 text-xs text-[#D4D4D8]">{{ internship.eligibility }}</p>
+      </div>
+      {% endif %}
+
+      <div class="mt-6 border-t border-[#1F1F26] pt-6 text-sm leading-relaxed text-[#D4D4D8]">
+        {{ internship.description|linebreaks }}
+      </div>
+
+      <div class="mt-8 border-t border-[#1F1F26] pt-6">
+        {% if is_expired %}
+        <span class="inline-flex items-center rounded-xl border border-[#27272F] bg-[#141418] px-5 py-3 text-xs font-bold text-[#71717A]">Application Closed</span>
+        {% else %}
+        <a
+          href="{% url 'internships:internship_apply' internship.slug %}"
+          target="_blank"
+          rel="noopener noreferrer nofollow"
+          data-track-click="internship_apply_click"
+          data-target-name="{{ internship.title }} ({{ internship.company.name }})"
+          data-destination-url="{{ internship.application_url }}"
+          class="inline-flex items-center gap-2 rounded-xl bg-[#CCFF00] px-6 py-3 text-xs font-bold text-[#050505]"
+        >
+          Apply Now &nearr;
         </a>
-    </div>
-</nav>
+        {% endif %}
+      </div>
+    </article>
 
-{% if is_expired %}
-<div class="border-b border-rose-200 bg-rose-50" role="status">
-    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
-        <p class="text-sm font-bold text-rose-800 flex items-center gap-2">
-            <span class="flex h-6 w-6 items-center justify-center rounded-full bg-rose-200 text-rose-700" aria-hidden="true">!</span>
-            This internship has expired and is no longer accepting applications.
-        </p>
-        <a href="{% url 'internships:internship_list' %}" class="hidden text-xs font-bold text-rose-700 underline hover:text-rose-900 sm:block">View active internships &rarr;</a>
-    </div>
+    {% if similar_internships %}
+    <section class="mt-8">
+      <h2 class="text-lg font-bold text-white">Similar Internships</h2>
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        {% for sim in similar_internships %}
+        <a href="{% url 'internships:internship_detail' sim.slug %}" class="rounded-xl border border-[#1F1F26] bg-[#0B0B0E] p-4 hover:border-[#CCFF00]/50">
+          <p class="font-mono text-[11px] text-[#71717A]">{{ sim.company.name }}</p>
+          <p class="mt-1 text-sm font-bold text-white">{{ sim.title }}</p>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
 </div>
-{% endif %}
+{% endblock %}
 
-<div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 gap-10 lg:grid-cols-3">
-        <!-- Main Column -->
-        <main class="space-y-8 lg:col-span-2">
-            <!-- Header Card -->
-            <section class="spotlight-card relative overflow-hidden rounded-3xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-sm">
-                <div class="top-shimmer-bar !opacity-100 bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500"></div>
+{% block site_footer %}{% endblock %}
+{% block site_floating_widgets %}{% endblock %}
 
-                <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
-                    <div class="flex items-start gap-4">
-                        {% if internship.company.logo %}
-                        <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }}" class="h-20 w-20 flex-shrink-0 rounded-2xl border border-slate-100 bg-white object-contain p-2 shadow-sm">
-                        {% else %}
-                        <div class="flex h-20 w-20 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-2xl font-black text-white shadow-md shadow-emerald-500/20" aria-hidden="true">
-                            {{ internship.company.name|slice:":2"|upper }}
-                        </div>
-                        {% endif %}
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">{{ internship.company.name }}</span>
-                                {% if internship.company.is_verified %}
-                                <span class="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-200/60">✓ Verified Partner</span>
-                                {% endif %}
-                            </div>
-                            <h1 class="mt-1 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">{{ internship.title }}</h1>
-                            <p class="mt-1.5 text-xs text-slate-400 font-medium">Posted {{ internship.posted_date|timesince }} ago · {{ internship.view_count }} views</p>
-                        </div>
-                    </div>
-
-                    {% if internship.is_featured %}
-                    <span class="inline-flex items-center gap-1 rounded-full border border-amber-300 bg-gradient-to-r from-amber-50 to-orange-50 px-3.5 py-1 text-xs font-extrabold text-amber-800 shadow-sm">
-                        ★ Featured Opportunity
-                    </span>
-                    {% endif %}
-                </div>
-
-                <!-- 4 Quick Specs Boxes -->
-                <div class="mt-8 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                    <div class="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Stipend:</span>
-                        <div class="mt-1 font-black text-emerald-900 text-base">
-                            {{ internship.stipend }}
-                        </div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Duration</span>
-                        <div class="mt-1 font-extrabold text-slate-800 text-base">
-                            ⏳ {{ internship.duration }}
-                        </div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Work Mode</span>
-                        <div class="mt-1 font-extrabold text-slate-800 text-base flex items-center gap-1.5">
-                            <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                            {{ internship.get_work_mode_display }}
-                        </div>
-                    </div>
-                    <div class="rounded-2xl border border-slate-200/80 bg-slate-50/80 p-4">
-                        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Location</span>
-                        <div class="mt-1 font-extrabold text-slate-800 text-base truncate">
-                            📍 {{ internship.location }}
-                        </div>
-                    </div>
-                </div>
-
-                <!-- CTA Row -->
-                <div class="mt-8 flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-6 sm:flex-row">
-                    {% if not is_expired %}
-                    <a href="{% url 'internships:internship_apply' internship.slug %}" target="_blank" rel="nofollow noopener noreferrer" data-track-click="internship_apply_click" data-target-name="{{ internship.title }} ({{ internship.company.name }})" data-destination-url="{{ internship.application_url }}" class="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 px-8 py-4 text-center text-sm font-extrabold text-white shadow-xl shadow-emerald-600/25 transition-all hover:scale-[1.02] hover:shadow-2xl sm:w-auto">
-                        <span>Apply for Internship</span>
-                        <span>&rarr;</span>
-                    </a>
-                    {% else %}
-                    <button disabled class="w-full cursor-not-allowed rounded-2xl bg-slate-200 px-8 py-4 text-sm font-bold text-slate-400 sm:w-auto">Application Closed</button>
-                    {% endif %}
-
-                    {% if internship.deadline %}
-                    <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-                        ⏰ Deadline: <span class="font-bold text-slate-800">{{ internship.deadline|date:"M d, Y" }}</span>
-                    </span>
-                    {% endif %}
-                </div>
-            </section>
-
-            <!-- Eligibility & Requirements -->
-            <section class="space-y-6 rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <div>
-                    <h2 class="mb-3 text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                        Eligibility Criteria
-                    </h2>
-                    <div class="rounded-xl border border-slate-100 bg-slate-50/80 p-4 text-xs sm:text-sm leading-relaxed text-slate-700 font-medium dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-300">
-                        {{ internship.eligibility|default:internship.qualification|default:"Open to students and recent graduates." }}
-                    </div>
-                </div>
-
-                {% if internship.skills %}
-                <div class="border-t border-slate-100 dark:border-slate-800 pt-5">
-                    <h2 class="mb-2.5 text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
-                        Target Skills &amp; Technologies
-                    </h2>
-                    <p class="text-xs sm:text-sm font-semibold text-slate-800 leading-relaxed dark:text-slate-200">{{ internship.skills }}</p>
-                </div>
-                {% endif %}
-
-                <div class="border-t border-slate-100 dark:border-slate-800 pt-5">
-                    <h2 class="mb-2.5 text-sm font-bold text-slate-900 dark:text-white">
-                        Internship Details &amp; Scope
-                    </h2>
-                    <div class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-600 font-normal dark:text-slate-300">
-                        {{ internship.description }}
-                    </div>
-                </div>
-
-                {% if internship.responsibilities %}
-                <div class="border-t border-slate-100 dark:border-slate-800 pt-5">
-                    <h2 class="mb-2.5 text-sm font-bold text-slate-900 dark:text-white">
-                        What You Will Work On
-                    </h2>
-                    <div class="whitespace-pre-line text-xs sm:text-sm leading-relaxed text-slate-600 font-normal dark:text-slate-300">
-                        {{ internship.responsibilities }}
-                    </div>
-                </div>
-                {% endif %}
-            </section>
-        </main>
-
-        <!-- Sidebar -->
-        <aside class="space-y-6">
-            <!-- Summary Box -->
-            <section class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                <h2 class="border-b border-slate-100 pb-3 text-xs font-black uppercase tracking-wider text-slate-400">
-                    Internship Highlights
-                </h2>
-                <dl class="mt-4 space-y-3.5 text-xs">
-                    <div class="flex justify-between gap-3 border-b border-slate-50 pb-2.5">
-                        <dt class="text-slate-500 font-medium">Domain</dt>
-                        <dd class="font-bold text-slate-800">{{ internship.category.name }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-3 border-b border-slate-50 pb-2.5">
-                        <dt class="text-slate-500 font-medium">Stipend</dt>
-                        <dd class="font-black text-emerald-700">{{ internship.stipend }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-3 border-b border-slate-50 pb-2.5">
-                        <dt class="text-slate-500 font-medium">Duration</dt>
-                        <dd class="font-bold text-slate-800">{{ internship.duration }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-3 border-b border-slate-50 pb-2.5">
-                        <dt class="text-slate-500 font-medium">Work Mode</dt>
-                        <dd class="font-bold text-slate-800">{{ internship.get_work_mode_display }}</dd>
-                    </div>
-                    <div class="flex justify-between gap-3 pt-1">
-                        <dt class="text-slate-500 font-medium">Application Deadline</dt>
-                        <dd class="font-black {% if is_expired %}text-rose-600{% else %}text-emerald-700{% endif %}">
-                            {{ internship.deadline|date:"M d, Y"|default:"Open until filled" }}
-                        </dd>
-                    </div>
-                </dl>
-
-                {% if not is_expired %}
-                <a href="{% url 'internships:internship_apply' internship.slug %}" target="_blank" rel="nofollow noopener noreferrer" data-track-click="internship_apply_click" data-target-name="{{ internship.title }} ({{ internship.company.name }})" data-destination-url="{{ internship.application_url }}" class="mt-6 block w-full rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 py-3 text-center text-xs font-extrabold text-white shadow-md shadow-emerald-600/20 transition hover:from-emerald-700 hover:to-teal-700">
-                    Apply Directly on Company Site &rarr;
-                </a>
-                {% endif %}
-            </section>
-
-            <!-- Company Card -->
-            <section class="rounded-3xl border border-slate-200/90 bg-white p-6 text-center shadow-sm">
-                {% if internship.company.logo %}
-                <img src="{{ internship.company.logo.url }}" alt="{{ internship.company.name }}" class="mx-auto mb-3 h-16 w-16 rounded-2xl border border-slate-100 object-contain p-2 shadow-sm">
-                {% else %}
-                <div class="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-xl font-black text-white shadow-sm">
-                    {{ internship.company.name|slice:":2"|upper }}
-                </div>
-                {% endif %}
-                <h3 class="text-base font-extrabold text-slate-900">{{ internship.company.name }}</h3>
-                <p class="mt-1 text-xs text-slate-500">{{ internship.company.location|default:"Private Sector Employer" }}</p>
-
-                {% if internship.company.about %}
-                <p class="mt-3 text-xs leading-relaxed text-slate-500 line-clamp-3">{{ internship.company.about }}</p>
-                {% endif %}
-
-                {% if internship.company.website %}
-                <a href="{{ internship.company.website }}" target="_blank" rel="nofollow noopener noreferrer" class="mt-4 inline-flex items-center gap-1 rounded-xl bg-slate-50 border border-slate-200 px-4 py-2 text-xs font-bold text-emerald-700 hover:bg-emerald-50 transition">
-                    Visit Official Website &rarr;
-                </a>
-                {% endif %}
-            </section>
-
-            <!-- Similar Internships -->
-            {% if similar_internships %}
-            <section class="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-sm">
-                <h3 class="mb-4 text-xs font-black uppercase tracking-wider text-slate-400">
-                    Similar Internships
-                </h3>
-                <div class="space-y-4">
-                    {% for sim in similar_internships %}
-                    <div class="border-b border-slate-100 pb-3 last:border-0 last:pb-0">
-                        <h4 class="text-xs font-bold text-slate-800 hover:text-emerald-700 transition">
-                            <a href="{% url 'internships:internship_detail' sim.slug %}">{{ sim.title }}</a>
-                        </h4>
-                        <div class="mt-1 flex items-center justify-between text-xs text-slate-400">
-                            <span>{{ sim.company.name }}</span>
-                            <span class="font-black text-emerald-700">{{ sim.stipend }}</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-            {% endif %}
-        </aside>
-    </div>
-</div>
+{% block extra_scripts %}
+<script defer src="{% static 'js/careerhub_detail.js' %}"></script>
 {% endblock %}
