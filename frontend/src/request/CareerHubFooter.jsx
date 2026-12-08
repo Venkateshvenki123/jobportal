@@ -97,12 +97,12 @@ export default function CareerHubFooter({ urls }) {
               </h3>
               <ul className="mt-4 space-y-2.5 text-xs text-[#A1A1AA]">
                 <li>
-                  <a href="/robots.txt" className="hover:text-[#CCFF00] transition-colors">
+                  <a href={`${urls.about}#privacy`} className="hover:text-[#CCFF00] transition-colors">
                     Privacy Policy
                   </a>
                 </li>
                 <li>
-                  <a href="/sitemap.xml" className="hover:text-[#CCFF00] transition-colors">
+                  <a href={`${urls.about}#terms`} className="hover:text-[#CCFF00] transition-colors">
                     Terms &amp; Conditions
                   </a>
                 </li>

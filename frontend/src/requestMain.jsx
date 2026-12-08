@@ -32,7 +32,7 @@ if (reqRoot) {
   createRoot(reqRoot).render(
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col justify-between bg-[#050505] text-white">
-        <PathwiseNavbar activeKey="request" urls={urls} />
+        <PathwiseNavbar activeKey="request" urls={urls} brand="careerhub" />
         <div className="flex-1">
           <RequestOpportunityPage
             urls={urls}
@@ -66,7 +66,7 @@ if (trackRoot) {
   createRoot(trackRoot).render(
     <MotionConfig reducedMotion="user">
       <div className="flex min-h-screen flex-col justify-between bg-[#050505] text-white">
-        <PathwiseNavbar activeKey="request" urls={urls} />
+        <PathwiseNavbar activeKey="request" urls={urls} brand="careerhub" />
         <div className="flex-1">
           <TrackRequestPage
             urls={urls}

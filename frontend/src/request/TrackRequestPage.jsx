@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Check, Loader2, Search, Send } from "lucide-react";
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#1E1E24] bg-[#070709] px-4 py-3 text-sm text-white placeholder-[#71717A] transition-colors focus:border-[#CCFF00]/60 focus:outline-none";
+  "w-full rounded-xl border border-[#1E1E24] bg-[#070709] px-4 py-3 text-sm text-white placeholder-[#71717A] transition-all duration-200 focus:border-[#CCFF00]/60 focus:shadow-[0_0_0_3px_rgba(204,255,0,0.08)] focus:outline-none";
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));

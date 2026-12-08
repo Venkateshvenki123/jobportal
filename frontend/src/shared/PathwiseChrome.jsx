@@ -8,7 +8,7 @@ const NAV_ITEMS = [
   { label: "Courses", href: "/courses/", key: "courses" },
   { label: "Internships", href: "/internships/", key: "internships" },
   { label: "Resources", href: "/career-resources/", key: "resources" },
-  { label: "About Us", href: "/about/", key: "about" },
+  { label: "About", href: "/about/", key: "about" },
   { label: "Contact", href: "/contact/", key: "contact" },
 ];
 
@@ -24,7 +24,11 @@ export const PATHWISE_DEFAULT_URLS = {
   search: "/search/",
 };
 
-export function PathwiseNavbar({ activeKey = "resources", urls = PATHWISE_DEFAULT_URLS }) {
+export function PathwiseNavbar({
+  activeKey = "resources",
+  urls = PATHWISE_DEFAULT_URLS,
+  brand = "pathwise",
+}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [modalQuery, setModalQuery] = useState("");
@@ -60,18 +64,24 @@ export function PathwiseNavbar({ activeKey = "resources", urls = PATHWISE_DEFAUL
         className="sticky top-4 z-50 mx-auto w-full max-w-7xl px-4 sm:px-6"
       >
         <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#0B0B0E]/90 px-3 py-2 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.65)]">
-          {/* Left: Electric Lime geometric star icon + pathwise. */}
+          {/* Left: Brand Icon + pathwise. or career/hub */}
           <a
             href={urls.home}
             className="group flex items-center gap-2.5 pl-1 pr-2 shrink-0"
-            aria-label="pathwise. Home"
+            aria-label={brand === "careerhub" ? "career/hub Home" : "pathwise. Home"}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#CCFF00] text-[#050505] transition-transform duration-300 group-hover:rotate-12">
               <Sparkles className="h-3.5 w-3.5 fill-current" />
             </span>
-            <span className="text-sm font-bold tracking-tight text-white">
-              pathwise<span className="text-[#CCFF00]">.</span>
-            </span>
+            {brand === "careerhub" ? (
+              <span className="font-mono text-sm font-bold tracking-tight text-white">
+                career<span className="text-[#CCFF00]">/</span>hub
+              </span>
+            ) : (
+              <span className="text-sm font-bold tracking-tight text-white">
+                pathwise<span className="text-[#CCFF00]">.</span>
+              </span>
+            )}
           </a>
 
           {/* Center Nav Links with layoutId="nav-pill" */}

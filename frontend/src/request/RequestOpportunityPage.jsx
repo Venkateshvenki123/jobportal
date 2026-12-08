@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
@@ -71,7 +71,7 @@ function getCookie(name) {
 }
 
 const INPUT_CLASS =
-  "w-full rounded-xl border border-[#1E1E24] bg-[#070709] px-4 py-3 text-sm text-white placeholder-[#71717A] transition-colors focus:border-[#CCFF00]/60 focus:outline-none";
+  "w-full rounded-xl border border-[#1E1E24] bg-[#070709] px-4 py-3 text-sm text-white placeholder-[#71717A] transition-all duration-200 focus:border-[#CCFF00]/60 focus:shadow-[0_0_0_3px_rgba(204,255,0,0.08)] focus:outline-none";
 
 const LABEL_CLASS =
   "mb-2 block font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A1A1AA]";
@@ -95,9 +95,12 @@ export default function RequestOpportunityPage({
   const [duration, setDuration] = useState("");
   const [details, setDetails] = useState("");
   const [targetDate, setTargetDate] = useState("");
+  const [dateInputActive, setDateInputActive] = useState(false);
+  const dateInputRef = useRef(null);
+  const sentTimerRef = useRef(null);
   const [submitState, setSubmitState] = useState(
     initialSubmitted && initialTrackingCode ? "success" : "idle"
-  ); // idle | submitting | success | error
+  ); // idle | submitting | sent | success | error
   const [errorMessage, setErrorMessage] = useState("");
   const [confirmedResult, setConfirmedResult] = useState(
     initialSubmitted && initialTrackingCode
@@ -110,6 +113,12 @@ export default function RequestOpportunityPage({
       : null
   );
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (sentTimerRef.current) clearTimeout(sentTimerRef.current);
+    };
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -152,11 +161,18 @@ export default function RequestOpportunityPage({
       const data = await response.json();
       if (response.ok && data.success) {
         setConfirmedResult(data);
-        setSubmitState("success");
+        setSubmitState("sent");
+        sentTimerRef.current = setTimeout(() => {
+          setSubmitState("success");
+        }, 550);
       } else {
         setSubmitState("error");
+        const firstErr = data?.errors
+          ? Object.values(data.errors).flat().find(Boolean)
+          : "";
         setErrorMessage(
-          "Please fill in all required fields with a valid email address."
+          firstErr ||
+            "Please fill in all required fields with a valid email address."
         );
       }
     } catch {
@@ -176,7 +192,13 @@ export default function RequestOpportunityPage({
     <div className="relative overflow-hidden bg-[#050505] text-white">
       {/* A. Hero Header with Faint Architectural Grid Lines */}
       <section className="relative border-b border-white/10">
-        <div className="bg-faint-grid pointer-events-none absolute inset-0 opacity-60" />
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.6 }}
+          transition={{ duration: 0.7, delay: 0.08 }}
+          className="bg-faint-grid pointer-events-none absolute inset-0"
+          aria-hidden="true"
+        />
         <div className="relative mx-auto max-w-7xl px-4 pt-12 pb-12 sm:px-6 sm:pt-16 sm:pb-14 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -486,14 +508,40 @@ export default function RequestOpportunityPage({
                     </label>
                     <div className="relative">
                       <input
+                        ref={dateInputRef}
                         id="req-target-date"
-                        type="date"
+                        type={dateInputActive || targetDate ? "date" : "text"}
                         value={targetDate}
+                        placeholder="Pick a date"
+                        onFocus={() => setDateInputActive(true)}
+                        onBlur={() => setDateInputActive(false)}
                         onChange={(e) => setTargetDate(e.target.value)}
                         aria-label="Target Date"
-                        className={`${INPUT_CLASS} pr-10 [color-scheme:dark]`}
+                        className={`${INPUT_CLASS} pr-10 [color-scheme:dark] [&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-calendar-picker-indicator]:cursor-pointer`}
                       />
-                      <Calendar className="pointer-events-none absolute right-3.5 top-3.5 h-4 w-4 text-[#71717A]" />
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-label="Open date picker"
+                        onClick={() => {
+                          setDateInputActive(true);
+                          requestAnimationFrame(() => {
+                            if (dateInputRef.current) {
+                              dateInputRef.current.focus();
+                              if (typeof dateInputRef.current.showPicker === "function") {
+                                try {
+                                  dateInputRef.current.showPicker();
+                                } catch {
+                                  // Browser blocked programmatic picker; focus handles input
+                                }
+                              }
+                            }
+                          });
+                        }}
+                        className="absolute right-3.5 top-3.5 text-[#71717A] transition-colors hover:text-[#CCFF00]"
+                      >
+                        <Calendar className="h-4 w-4" />
+                      </button>
                     </div>
                   </div>
 
@@ -506,16 +554,25 @@ export default function RequestOpportunityPage({
                   {/* 8. Full-Width Solid Electric Lime Submit Button */}
                   <motion.button
                     type="submit"
-                    disabled={submitState === "submitting"}
+                    disabled={submitState === "submitting" || submitState === "sent"}
                     whileHover={{ scale: 1.01 }}
                     whileTap={{ scale: 0.98 }}
-                    className="group lime-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-[#CCFF00] px-6 py-3.5 text-sm font-bold text-[#050505] shadow-[0_0_24px_rgba(204,255,0,0.18)] transition-shadow hover:shadow-[0_0_34px_rgba(204,255,0,0.36)] disabled:opacity-75"
+                    className="group lime-shimmer flex w-full items-center justify-center gap-2 rounded-xl bg-[#CCFF00] px-6 py-3.5 text-sm font-bold text-[#050505] shadow-[0_0_24px_rgba(204,255,0,0.18)] transition-shadow hover:shadow-[0_0_34px_rgba(204,255,0,0.36)] disabled:opacity-90"
                   >
                     {submitState === "submitting" ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin" />
                         <span>Submitting...</span>
                       </>
+                    ) : submitState === "sent" ? (
+                      <motion.span
+                        initial={{ opacity: 0, scale: 0.92 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="inline-flex items-center gap-2"
+                      >
+                        <Check className="h-4 w-4" />
+                        <span>Request Sent &check;</span>
+                      </motion.span>
                     ) : (
                       <>
                         <Send className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]" />
