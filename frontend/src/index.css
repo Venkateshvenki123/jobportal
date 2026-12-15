@@ -154,9 +154,26 @@ body {
   opacity: 1;
 }
 
+/* Dark carbon loading skeletons (#121216 -> #1E1E26) */
+@keyframes carbon-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.carbon-skeleton {
+  background: linear-gradient(90deg, #121216 25%, #1e1e26 50%, #121216 75%);
+  background-size: 200% 100%;
+  animation: carbon-shimmer 1.6s infinite linear;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track-left,
-  .marquee-track-right {
+  .marquee-track-right,
+  .carbon-skeleton {
     animation: none !important;
   }
   .lime-shimmer::after {

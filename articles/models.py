@@ -112,8 +112,15 @@ class CareerArticle(TimeStampedModel, SEOModel):
         default=Status.PUBLISHED,
         db_index=True,
     )
+    attachment = models.FileField(
+        upload_to="articles/files/",
+        blank=True,
+        null=True,
+        help_text="Downloadable file (PDF, DOCX, XLSX, ZIP)",
+    )
     is_featured = models.BooleanField(default=False, db_index=True)
     view_count = models.PositiveIntegerField(default=0, editable=False)
+    download_count = models.PositiveIntegerField(default=0, editable=False)
     published_at = models.DateTimeField(default=timezone.now)
 
     objects = CareerArticleQuerySet.as_manager()

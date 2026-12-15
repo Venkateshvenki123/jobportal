@@ -1,9 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { ArrowRight, Briefcase, MapPin, Sparkles } from "lucide-react";
-import { STATS_ITEMS } from "../data/fallbackData";
 
-function RollingCounter({ target, suffix }) {
+function RollingCounter({ target, suffix = "" }) {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.4 });
   const [value, setValue] = useState(0);
@@ -41,7 +40,51 @@ function handleSpotlightMove(e) {
   e.currentTarget.style.setProperty("--mouse-y", `${e.clientY - rect.top}px`);
 }
 
-export default function OpportunitiesGlance({ jobs, urls }) {
+export default function OpportunitiesGlance({
+  jobs,
+  coursesCount = 0,
+  internshipsCount = 0,
+  resourcesCount = 0,
+  urls,
+}) {
+  const [liveStats, setLiveStats] = useState({
+    jobs: jobs.length,
+    courses: coursesCount,
+    internships: internshipsCount,
+    resources: resourcesCount,
+    learners: 0,
+  });
+
+  useEffect(() => {
+    const endpoint = urls.live_stats || "/api/live-stats/";
+    let cancelled = false;
+    fetch(endpoint, { credentials: "same-origin" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && !cancelled) {
+          setLiveStats({
+            jobs: Number(data.jobs || 0),
+            courses: Number(data.courses || 0),
+            internships: Number(data.internships || 0),
+            resources: Number(data.resources || 0),
+            learners: Number(data.learners || 0),
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [urls.live_stats]);
+
+  const statItems = [
+    { label: "Jobs Available", target: liveStats.jobs },
+    { label: "Courses Published", target: liveStats.courses },
+    { label: "Internships Open", target: liveStats.internships },
+    { label: "Resources", target: liveStats.resources },
+    { label: "Newsletter Subscribers", target: liveStats.learners },
+  ];
+
   const featuredJob = jobs[0];
   const compactJobs = jobs.slice(1, 5);
 
@@ -78,7 +121,7 @@ export default function OpportunitiesGlance({ jobs, urls }) {
 
         {/* Top Row: 5 Equal Dark Hairline Stat Tiles */}
         <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {STATS_ITEMS.map((stat, idx) => (
+          {statItems.map((stat, idx) => (
             <motion.div
               key={stat.label}
               initial={{ opacity: 0, y: 18 }}
@@ -88,7 +131,7 @@ export default function OpportunitiesGlance({ jobs, urls }) {
               onMouseMove={handleSpotlightMove}
               className="spotlight-bento rounded-2xl border border-[#232329] bg-[#0E0E11] p-5"
             >
-              <RollingCounter target={stat.target} suffix={stat.suffix} />
+              <RollingCounter target={stat.target} suffix="" />
               <p className="mt-1.5 text-xs font-medium text-[#71717A]">
                 {stat.label}
               </p>
@@ -96,7 +139,25 @@ export default function OpportunitiesGlance({ jobs, urls }) {
           ))}
         </div>
 
-        {/* Asymmetric Bento Grid: Left 50% Tall Featured Job + Right 50% 2x2 Compact Jobs */}
+        {/* Asymmetric Bento Grid OR Carbon Noir Empty State */}
+        {!featuredJob ? (
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.25 }}
+            className="mt-6 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center"
+          >
+            <p className="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">
+              [ 00 ROLES LIVE ]
+            </p>
+            <h3 className="mt-3 text-xl font-bold text-white">
+              No open roles right now.
+            </h3>
+            <p className="mx-auto mt-2 max-w-md text-xs text-[#A1A1AA]">
+              New opportunities will appear here as soon as they&apos;re published.
+            </p>
+          </motion.div>
+        ) : (
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-12">
           {/* Left: Tall 2x2 Featured Job Card */}
           <motion.article
@@ -238,6 +299,7 @@ export default function OpportunitiesGlance({ jobs, urls }) {
             ))}
           </div>
         </div>
+        )}
       </div>
     </section>
   );

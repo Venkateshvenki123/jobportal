@@ -24,7 +24,6 @@ export default function InternshipsIndexPage({
   urls,
   searchQuery,
   hasActiveFilters,
-  isFallbackShowcase,
   pagination,
 }) {
   const [query, setQuery] = useState(searchQuery || "");
@@ -165,11 +164,6 @@ export default function InternshipsIndexPage({
             </p>
           </div>
           <div className="flex items-center gap-3">
-            {isFallbackShowcase && (
-              <span className="rounded border border-[#27272F] bg-[#0B0B0E] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
-                CURATED PREVIEW
-              </span>
-            )}
             <span className="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-[#71717A] tabular-nums">
               {countLabel}
             </span>
@@ -181,33 +175,47 @@ export default function InternshipsIndexPage({
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-8 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-12 text-center"
+            className="mt-8 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center"
           >
             <p className="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">
               [ 00 INTERNSHIPS ]
             </p>
             <h3 className="mt-3 text-xl font-bold text-white">
-              No matching internships found
+              {internships.length === 0 && !hasActiveFilters
+                ? "No internships open right now."
+                : "No results match your search."}
             </h3>
             <p className="mx-auto mt-2 max-w-md text-xs text-[#A1A1AA]">
-              Try adjusting your search keywords or resetting active filters.
+              {internships.length === 0 && !hasActiveFilters
+                ? "Looking for a specific domain or mentorship program? Let our team know."
+                : "Try adjusting your search keywords or resetting active filters."}
             </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="rounded-full bg-[#CCFF00] px-5 py-2 text-xs font-bold text-[#050505]"
-              >
-                Reset Search
-              </button>
-              {hasActiveFilters && (
-                <a
-                  href={urls.internships}
-                  className="rounded-full border border-[#1F1F26] bg-[#141418] px-5 py-2 text-xs font-bold text-white"
-                >
-                  View All Internships
-                </a>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+              {(query.trim() || hasActiveFilters) && (
+                hasActiveFilters ? (
+                  <a
+                    href={urls.internships}
+                    className="rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-white transition hover:border-white/25"
+                  >
+                    Reset filters
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setQuery("")}
+                    className="rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-white transition hover:border-white/25"
+                  >
+                    Reset filters
+                  </button>
+                )
               )}
+              <a
+                href={`${urls.request || "/request/"}?type=Internship`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#CCFF00] px-5 py-2.5 text-xs font-bold text-[#050505]"
+              >
+                <span>Request an internship</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
             </div>
           </motion.div>
         ) : (

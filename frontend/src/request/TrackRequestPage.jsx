@@ -188,20 +188,73 @@ export default function TrackRequestPage({
                   {record.created_at}
                 </p>
               </div>
-              <span className="rounded-full border border-[#CCFF00]/35 bg-[#101407] px-3 py-1 font-mono text-xs font-bold text-[#CCFF00]">
+              <span
+                className={`rounded-full border px-3 py-1 font-mono text-xs font-bold ${
+                  record.status === "Approved" || record.status === "Published"
+                    ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                    : record.status === "Clarification Needed"
+                      ? "border-amber-500/40 bg-amber-500/10 text-amber-300"
+                      : record.status === "Rejected"
+                        ? "border-rose-500/40 bg-rose-500/10 text-rose-300"
+                        : "border-[#CCFF00]/35 bg-[#101407] text-[#CCFF00]"
+                }`}
+              >
                 {record.status_display}
               </span>
             </div>
 
-            {record.admin_notes && (
-              <div className="mt-5 rounded-xl border border-[#1E1E24] bg-[#070709] p-4">
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#CCFF00]">
-                  TEAM UPDATE / QUESTION
+            {record.rejection_reason && (
+              <div className="mt-5 rounded-xl border border-rose-500/30 bg-rose-950/30 p-4">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-rose-300">
+                  DECISION NOTE / REASON
                 </p>
-                <p className="mt-1.5 text-sm text-[#D4D4D8]">
-                  {record.admin_notes}
+                <p className="mt-1.5 text-sm text-rose-100">
+                  {record.rejection_reason}
                 </p>
               </div>
+            )}
+
+            {Array.isArray(record.comments) && record.comments.length > 0 ? (
+              <div className="mt-5 space-y-2.5">
+                <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                  DISCUSSION THREAD
+                </p>
+                {record.comments.map((entry, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-xl border p-4 ${
+                      entry.author === "admin"
+                        ? "border-[#CCFF00]/25 bg-[#101407]"
+                        : "border-[#1E1E24] bg-[#070709]"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                      <span
+                        className={
+                          entry.author === "admin"
+                            ? "font-bold text-[#CCFF00]"
+                            : "font-bold text-white"
+                        }
+                      >
+                        {entry.author === "admin" ? "ADMIN TEAM" : "YOU"}
+                      </span>
+                      <span className="text-[#71717A]">{entry.timestamp}</span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-[#D4D4D8]">{entry.text}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              record.admin_notes && (
+                <div className="mt-5 rounded-xl border border-[#1E1E24] bg-[#070709] p-4">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#CCFF00]">
+                    TEAM UPDATE / QUESTION
+                  </p>
+                  <p className="mt-1.5 text-sm text-[#D4D4D8]">
+                    {record.admin_notes}
+                  </p>
+                </div>
+              )
             )}
 
             {record.published_url && (

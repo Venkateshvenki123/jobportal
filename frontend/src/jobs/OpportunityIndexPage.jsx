@@ -30,7 +30,6 @@ export default function OpportunityIndexPage({
   urls,
   searchQuery,
   hasActiveFilters,
-  isFallbackShowcase,
   pagination,
 }) {
   const [activeFilter, setActiveFilter] = useState("All roles");
@@ -198,11 +197,6 @@ export default function OpportunityIndexPage({
           </div>
 
           <div className="flex items-center gap-3">
-            {isFallbackShowcase && (
-              <span className="rounded border border-[#27272F] bg-[#18181D] px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[#71717A]">
-                SAMPLE PREVIEW
-              </span>
-            )}
             <span className="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#71717A] tabular-nums">
               {formattedCount}
             </span>
@@ -214,43 +208,57 @@ export default function OpportunityIndexPage({
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-8 rounded-xl border border-[#1F1F26] bg-[#0B0B0E] p-12 text-center"
+            className="mt-8 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center"
           >
             <p className="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">
-              [ 00 MATCHES ]
+              [ {jobs.length === 0 ? "00 ROLES" : "00 MATCHES"} ]
             </p>
             <h2 className="mt-3 text-xl font-bold text-white">
-              No matching jobs found
+              {jobs.length === 0 && !hasActiveFilters
+                ? "No open roles right now."
+                : "No results match your search."}
             </h2>
             <p className="mx-auto mt-2 max-w-md text-xs leading-relaxed text-[#A1A1AA]">
-              Try resetting your category tab or adjusting your search keywords
-              to see all active openings.
+              {jobs.length === 0 && !hasActiveFilters
+                ? "New opportunities will appear here as soon as they're published."
+                : "Try adjusting your filters or clearing your search query."}
             </p>
-            <div className="mt-6 flex items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveFilter("All roles");
-                  setLocalSearch("");
-                }}
-                className="rounded-full bg-[#CCFF00] px-5 py-2 text-xs font-bold text-[#050505]"
-              >
-                Reset Local Filters
-              </button>
-              {hasActiveFilters && (
-                <a
-                  href={urls.jobs}
-                  className="rounded-full border border-[#1F1F26] bg-[#18181D] px-5 py-2 text-xs font-bold text-white hover:border-white/25"
-                >
-                  Clear All Query Filters
-                </a>
-              )}
-            </div>
+            {(localSearch || activeFilter !== "All roles" || hasActiveFilters) && (
+              <div className="mt-6 flex items-center justify-center gap-3">
+                {hasActiveFilters ? (
+                  <a
+                    href={urls.jobs}
+                    className="rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-white transition hover:border-white/25"
+                  >
+                    Reset filters
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActiveFilter("All roles");
+                      setLocalSearch("");
+                    }}
+                    className="rounded-xl border border-[#1F1F26] bg-[#141418] px-5 py-2.5 text-xs font-bold text-white transition hover:border-white/25"
+                  >
+                    Reset filters
+                  </button>
+                )}
+              </div>
+            )}
           </motion.div>
         ) : (
           <div className="mt-8 grid grid-cols-1 items-start gap-7 lg:grid-cols-12">
             {/* Left Column (~56% -> 7 cols): Interactive Role List */}
             <div className="lg:col-span-7">
+              <div className="mb-3 flex items-center justify-between px-1">
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#71717A]">
+                  LIVE ROLES &middot; SELECT TO INSPECT
+                </span>
+                <span className="font-mono text-[10px] font-semibold text-[#CCFF00] tabular-nums">
+                  {String(filteredJobs.length).padStart(2, "0")} ROLES
+                </span>
+              </div>
               <motion.div
                 variants={CONTAINER_VARIANTS}
                 initial="hidden"

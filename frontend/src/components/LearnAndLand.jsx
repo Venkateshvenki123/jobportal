@@ -122,8 +122,10 @@ export default function LearnAndLand({ courses, internships, urls }) {
                     <p className="font-mono text-[11px] uppercase tracking-wider text-[#71717A]">
                       Active Catalog
                     </p>
-                    <p className="mt-1 font-mono text-2xl font-bold text-white">
-                      {activeTab === "courses" ? "86+ Tracks" : "320+ Roles"}
+                    <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
+                      {activeTab === "courses"
+                        ? `${courses.length} ${courses.length === 1 ? "Course" : "Courses"}`
+                        : `${internships.length} ${internships.length === 1 ? "Internship" : "Internships"}`}
                     </p>
                   </div>
                   <a
@@ -141,6 +143,40 @@ export default function LearnAndLand({ courses, internships, urls }) {
           {/* Right Scrolling Bento Feed (~60% -> 7 cols) */}
           <div className="lg:col-span-7">
             <AnimatePresence mode="wait">
+              {filteredItems.length === 0 ? (
+                <motion.div
+                  key={`${activeTab}-empty`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center"
+                >
+                  <p className="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">
+                    [ 00 LIVE ITEMS ]
+                  </p>
+                  <h3 className="mt-3 text-xl font-bold text-white">
+                    {activeTab === "courses"
+                      ? "No courses published yet."
+                      : "No internships open right now."}
+                  </h3>
+                  <p className="mx-auto mt-2 max-w-sm text-xs text-[#A1A1AA]">
+                    Want a specific topic or program sourced by our team?
+                  </p>
+                  <a
+                    href={`${urls.request}?type=${
+                      activeTab === "courses" ? "Course" : "Internship"
+                    }`}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#CCFF00] px-5 py-2.5 text-xs font-bold text-[#050505]"
+                  >
+                    <span>
+                      {activeTab === "courses"
+                        ? "Request a course"
+                        : "Request an internship"}
+                    </span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                </motion.div>
+              ) : (
               <motion.div
                 key={`${activeTab}-${selectedChip}`}
                 initial={{ opacity: 0, y: 12 }}
@@ -216,6 +252,7 @@ export default function LearnAndLand({ courses, internships, urls }) {
                   );
                 })}
               </motion.div>
+              )}
             </AnimatePresence>
           </div>
         </div>

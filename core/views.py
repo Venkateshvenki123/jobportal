@@ -166,6 +166,18 @@ def home_view(request):
             "resource_type": article.get_resource_type_display(),
             "summary": article.summary,
             "reading_time": f"{article.reading_time_minutes} min",
+            "has_file": bool(article.attachment),
+            "file_type": (
+                article.attachment.name.rsplit(".", 1)[-1].upper()
+                if article.attachment and "." in article.attachment.name
+                else "GUIDE"
+            ),
+            "file_url": (
+                reverse("resources:article_download", args=[article.slug])
+                if article.attachment
+                else ""
+            ),
+            "downloads": article.download_count,
             "url": reverse("resources:article_detail", args=[article.slug]),
         }
         for article in latest_resources
@@ -176,6 +188,7 @@ def home_view(request):
         "internships": showcase_internships,
         "courses": showcase_courses,
         "resources": showcase_resources,
+        "testimonials": [],
         "categories": popular_categories,
         "locations": popular_locations,
         "urls": {
@@ -196,6 +209,7 @@ def home_view(request):
             "request": reverse("core:request_opportunity"),
             "search": reverse("global_search"),
             "newsletter": reverse("core:newsletter_subscribe"),
+            "live_stats": reverse("core:live_stats_api"),
             "admin": reverse("admin:index"),
         },
     }
@@ -580,8 +594,19 @@ def track_request_view(request):
         if not found_obj:
             lookup_error = "No request found matching that tracking code and email address."
         elif request.method == "POST" and reply_text:
+            from django.utils import timezone
+
             found_obj.user_reply = reply_text
-            found_obj.save(update_fields=["user_reply", "updated_at"])
+            thread = list(found_obj.comments or [])
+            thread.append(
+                {
+                    "author": "user",
+                    "text": reply_text,
+                    "timestamp": timezone.now().strftime("%b %d, %Y %H:%M"),
+                }
+            )
+            found_obj.comments = thread
+            found_obj.save(update_fields=["user_reply", "comments", "updated_at"])
             reply_saved = True
 
     serialized_record = None
@@ -604,7 +629,9 @@ def track_request_view(request):
             "status": found_obj.status,
             "status_display": found_obj.get_status_display(),
             "admin_notes": found_obj.admin_notes,
+            "rejection_reason": found_obj.rejection_reason,
             "user_reply": found_obj.user_reply,
+            "comments": list(found_obj.comments or []),
             "published_url": published_url,
             "created_at": found_obj.created_at.strftime("%b %d, %Y"),
         }
@@ -651,13 +678,55 @@ def track_request_view(request):
     )
 
 
+def live_stats_api_view(request):
+    """Return exact live database totals for public counters without increasing SSR query count."""
+    from django.http import JsonResponse
+
+    return JsonResponse(
+        {
+            "jobs": Job.objects.active().count(),
+            "courses": Course.objects.active().count(),
+            "internships": Internship.objects.active().count(),
+            "resources": CareerArticle.objects.published().count(),
+            "learners": NewsletterSubscriber.objects.count(),
+        }
+    )
+
+
 def about_view(request):
     """Render the minimalist About Pathwise editorial page."""
     return render(request, "pages/about.html")
 
 
 def contact_view(request):
-    """Render the minimalist Get in touch editorial page."""
+    """Render the minimalist Get in touch editorial page and save real messages."""
+    from django.http import JsonResponse
+    from core.models import ContactMessage
+
+    if request.method == "POST":
+        name = (request.POST.get("name") or request.POST.get("full_name") or "").strip()
+        email = (request.POST.get("email") or "").strip()
+        subject = (request.POST.get("subject") or "").strip()
+        message_text = (request.POST.get("message") or "").strip()
+        is_ajax = (
+            request.headers.get("X-Requested-With") == "XMLHttpRequest"
+            or "application/json" in request.headers.get("Accept", "")
+        )
+        if name and email and message_text:
+            ContactMessage.objects.create(
+                name=name,
+                email=email,
+                subject=subject,
+                message=message_text,
+            )
+            if is_ajax:
+                return JsonResponse({"success": True})
+            messages.success(request, "Message received. Our team will get back to you soon.")
+            return redirect("core:contact")
+        if is_ajax:
+            return JsonResponse({"success": False, "error": "Please complete all required fields."}, status=400)
+        messages.error(request, "Please provide your name, email, and message.")
+
     return render(request, "pages/contact.html")
 
 

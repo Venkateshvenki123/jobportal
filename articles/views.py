@@ -1,5 +1,6 @@
 from django.core.paginator import Paginator
 from django.db.models import F, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils.html import strip_tags
@@ -24,23 +25,92 @@ SECTION_TITLES = {
 
 def resource_hub_view(request):
     """Organize the latest published resources into four career pillars."""
-    articles = CareerArticle.objects.published().select_related("category")
+    articles = list(
+        CareerArticle.objects.published()
+        .select_related("category")
+        .order_by("-published_at", "-created_at")
+    )
+    interview_questions = [
+        a for a in articles if a.resource_type == CareerArticle.ResourceType.INTERVIEW_QUESTIONS
+    ][:4]
+    resume_guides = [
+        a for a in articles if a.resource_type == CareerArticle.ResourceType.RESUME_GUIDE
+    ][:4]
+    career_guides = [
+        a for a in articles if a.resource_type == CareerArticle.ResourceType.CAREER_GUIDE
+    ][:4]
+    roadmaps = [
+        a for a in articles if a.resource_type == CareerArticle.ResourceType.SKILL_ROADMAP
+    ][:4]
+    featured_articles = [a for a in articles if a.is_featured][:3]
+
+    serialized_resources = [
+        {
+            "id": a.id,
+            "title": a.title,
+            "slug": a.slug,
+            "resource_type": a.get_resource_type_display(),
+            "category": a.category.name if a.category else "Career Resource",
+            "summary": a.summary,
+            "reading_time": f"{a.reading_time_minutes} min",
+            "has_file": bool(a.attachment),
+            "file_name": a.attachment.name.rsplit("/", 1)[-1] if a.attachment else "",
+            "file_type": (
+                a.attachment.name.rsplit(".", 1)[-1].upper()
+                if a.attachment and "." in a.attachment.name
+                else "GUIDE"
+            ),
+            "download_url": (
+                reverse("resources:article_download", args=[a.slug])
+                if a.attachment
+                else ""
+            ),
+            "downloads": a.download_count,
+            "url": reverse("resources:article_detail", args=[a.slug]),
+        }
+        for a in articles
+    ]
+
+    resources_payload = {
+        "resources": serialized_resources,
+        "urls": {
+            "home": reverse("core:home"),
+            "jobs": reverse("jobs:job_list"),
+            "courses": reverse("courses:course_list"),
+            "internships": reverse("internships:internship_list"),
+            "resources": reverse("resources:hub"),
+            "about": reverse("core:about"),
+            "contact": reverse("core:contact"),
+            "request": reverse("core:request_opportunity"),
+            "search": reverse("global_search"),
+        },
+    }
+
     context = {
-        "interview_questions": articles.filter(
-            resource_type=CareerArticle.ResourceType.INTERVIEW_QUESTIONS
-        )[:4],
-        "resume_guides": articles.filter(
-            resource_type=CareerArticle.ResourceType.RESUME_GUIDE
-        )[:4],
-        "career_guides": articles.filter(
-            resource_type=CareerArticle.ResourceType.CAREER_GUIDE
-        )[:4],
-        "roadmaps": articles.filter(
-            resource_type=CareerArticle.ResourceType.SKILL_ROADMAP
-        )[:4],
-        "featured_articles": articles.filter(is_featured=True)[:3],
+        "interview_questions": interview_questions,
+        "resume_guides": resume_guides,
+        "career_guides": career_guides,
+        "roadmaps": roadmaps,
+        "featured_articles": featured_articles,
+        "resources_payload": resources_payload,
     }
     return render(request, "resources/hub.html", context)
+
+
+def resource_download_view(request, slug):
+    """Stream attached resource files safely while tracking download counts."""
+    article = get_object_or_404(CareerArticle.objects.published(), slug=slug)
+    if not article.attachment:
+        raise Http404("No downloadable file attached to this resource.")
+    try:
+        file_handle = article.attachment.open("rb")
+    except OSError:
+        raise Http404("Resource file could not be opened.")
+    CareerArticle.objects.filter(pk=article.pk).update(
+        download_count=F("download_count") + 1
+    )
+    filename = article.attachment.name.rsplit("/", 1)[-1]
+    return FileResponse(file_handle, as_attachment=True, filename=filename)
 
 
 def resource_section_view(request, section):

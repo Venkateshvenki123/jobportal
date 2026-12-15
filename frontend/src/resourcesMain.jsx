@@ -21,6 +21,7 @@ if (dataEl && dataEl.textContent) {
 }
 
 const urls = { ...PATHWISE_DEFAULT_URLS, ...(payload?.urls || {}) };
+const rawResources = Array.isArray(payload?.resources) ? payload.resources : [];
 
 if (rootEl) {
   createRoot(rootEl).render(
@@ -28,7 +29,7 @@ if (rootEl) {
       <div className="flex min-h-screen flex-col bg-[#050505] text-white">
         <PathwiseNavbar activeKey="resources" urls={urls} />
         <div className="flex-1">
-          <ResourcesIndexPage urls={urls} />
+          <ResourcesIndexPage resources={rawResources} urls={urls} />
         </div>
         <PathwiseFooter urls={urls} />
       </div>

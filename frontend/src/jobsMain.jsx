@@ -6,7 +6,6 @@ import OpportunityIndexPage from "./jobs/OpportunityIndexPage";
 import JobsMinimalFooter from "./jobs/JobsMinimalFooter";
 import {
   JOBS_DEFAULT_URLS,
-  REFERENCE_SHOWCASE_JOBS,
   inferFilterBucket,
 } from "./jobs/jobsFallbackData";
 
@@ -39,22 +38,16 @@ const normalizedLiveJobs = rawJobs.map((job, idx) => ({
   filter_bucket: inferFilterBucket(job),
 }));
 
-const useShowcaseFallback = normalizedLiveJobs.length === 0 && !hasActiveFilters;
-const displayJobs = useShowcaseFallback
-  ? REFERENCE_SHOWCASE_JOBS
-  : normalizedLiveJobs;
-
 if (rootEl) {
   createRoot(rootEl).render(
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#050505] text-white">
         <JobsFloatingNavbar urls={urls} />
         <OpportunityIndexPage
-          jobs={displayJobs}
+          jobs={normalizedLiveJobs}
           urls={urls}
           searchQuery={payload?.search_query || ""}
           hasActiveFilters={hasActiveFilters}
-          isFallbackShowcase={useShowcaseFallback}
           pagination={payload?.pagination || null}
         />
         <JobsMinimalFooter urls={urls} />

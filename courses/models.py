@@ -129,6 +129,11 @@ class Course(TimeStampedModel, SEOModel):
         db_index=True,
     )
     is_featured = models.BooleanField(default=False, db_index=True)
+    modules = models.JSONField(
+        default=list,
+        blank=True,
+        help_text="Structured curriculum modules for the course syllabus",
+    )
     view_count = models.PositiveIntegerField(default=0, editable=False)
     enrollment_clicks = models.PositiveIntegerField(default=0, editable=False)
 

@@ -86,8 +86,9 @@ class CourseInternshipRequest(TimeStampedModel):
 
     class Status(models.TextChoices):
         PENDING = "Pending", "Pending Review"
+        CLARIFICATION_NEEDED = "Clarification Needed", "Clarification Needed"
         APPROVED = "Approved", "Approved"
-        REJECTED = "Rejected", "Rejected"
+        REJECTED = "Rejected", "Denied"
         PUBLISHED = "Published", "Published to Website"
 
     tracking_code = models.CharField(
@@ -166,6 +167,15 @@ class CourseInternshipRequest(TimeStampedModel):
         verbose_name="Admin Notes",
         help_text="Internal notes or action plans for sourcing this opportunity",
     )
+    rejection_reason = models.TextField(
+        blank=True,
+        verbose_name="Denial Reason",
+    )
+    comments = models.JSONField(
+        default=list,
+        blank=True,
+        verbose_name="Review Comment Thread",
+    )
     published_course = models.ForeignKey(
         "courses.Course",
         on_delete=models.SET_NULL,
@@ -200,3 +210,41 @@ class CourseInternshipRequest(TimeStampedModel):
 
     def __str__(self):
         return f"[{self.get_request_type_display()}] {self.title} - {self.full_name} ({self.status})"
+
+
+class ContactMessage(TimeStampedModel):
+    """Stores public contact form inquiries for review in Admin Users & Subscribers."""
+
+    name = models.CharField(max_length=150)
+    email = models.EmailField()
+    subject = models.CharField(max_length=255, blank=True)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "Contact Message"
+        verbose_name_plural = "Contact Messages"
+
+    def __str__(self):
+        return f"{self.name} ({self.email})"
+
+
+class AdminAuthorizedEmail(TimeStampedModel):
+    """Authorized emails permitted to authenticate at the Admin login gate via one-time code."""
+
+    email = models.EmailField(unique=True)
+    added_by = models.CharField(max_length=150, blank=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["email"]
+        verbose_name = "Authorized Admin Email"
+        verbose_name_plural = "Authorized Admin Emails"
+
+    def save(self, *args, **kwargs):
+        self.email = (self.email or "").strip().lower()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.email

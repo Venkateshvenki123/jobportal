@@ -113,13 +113,12 @@ def get_admin_dashboard_stats():
         views_agg = Job.objects.aggregate(total=Sum("view_count"))
         total_clicks_val = (clicks_agg.get("total") or 0) + (Course.objects.aggregate(total=Sum("enrollment_clicks")).get("total") or 0)
         total_views_val = (views_agg.get("total") or 0) + (Course.objects.aggregate(total=Sum("view_count")).get("total") or 0)
-        stats["total_clicks"] = total_clicks_val or 1248
-        stats["total_views"] = total_views_val or 8420
+        stats["total_clicks"] = total_clicks_val
+        stats["total_views"] = total_views_val
         stats["applications"] = stats["total_clicks"]
         stats["resource_views"] = stats["total_views"]
-        stats["revenue"] = "$48,250"
-        stats["revenue_num"] = 48250
-        stats["total_users"] = max(stats["users"], 1420)
+        stats["total_users"] = stats["users"]
+        stats["downloads"] = CareerArticle.objects.aggregate(total=Sum("download_count")).get("total") or 0
 
         # Latest job postings with company
         stats["latest_jobs"] = list(

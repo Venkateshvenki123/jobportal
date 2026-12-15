@@ -180,118 +180,178 @@ export default function HeroSection({ jobs, courses, internships, urls }) {
               style={{ rotateX, rotateY }}
               className="relative mx-auto flex max-w-md flex-col gap-3.5 py-2"
             >
-              {/* Card 1: Featured Job Card (Slightly Tilted) */}
-              <motion.a
-                href={heroJob.url}
-                initial={{ opacity: 0, y: 24, rotate: -2 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, -6, 0],
-                  rotate: -1.5,
-                }}
-                transition={{
-                  opacity: { duration: 0.6, delay: 0.2 },
-                  y: { duration: 5.5, repeat: Infinity, ease: "easeInOut" },
-                }}
-                whileHover={{ rotate: 0, scale: 1.02 }}
-                className="group block rounded-2xl border border-[#232329] bg-[#0E0E11]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors hover:border-[#CCFF00]/50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#CCFF00]">
-                    <Briefcase className="h-3 w-3" />
-                    Featured Role
-                  </span>
-                  <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2 py-0.5 font-mono text-[10px] text-[#38BDF8]">
-                    {heroJob.work_mode}
-                  </span>
-                </div>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
-                      {heroJob.title}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-[#A1A1AA]">
-                      {heroJob.company} &bull; {heroJob.salary}
-                    </p>
+              {/* Card 1: Live Featured Job Card or Sync Card */}
+              {heroJob ? (
+                <motion.a
+                  href={heroJob.url}
+                  initial={{ opacity: 0, y: 24, rotate: -2 }}
+                  animate={{
+                    opacity: 1,
+                    y: [0, -6, 0],
+                    rotate: -1.5,
+                  }}
+                  transition={{
+                    opacity: { duration: 0.6, delay: 0.2 },
+                    y: { duration: 5.5, repeat: Infinity, ease: "easeInOut" },
+                  }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group block rounded-2xl border border-[#232329] bg-[#0E0E11]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors hover:border-[#CCFF00]/50"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CCFF00]/15 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#CCFF00]">
+                      <Briefcase className="h-3 w-3" />
+                      Featured Role
+                    </span>
+                    <span className="rounded-full border border-[#38BDF8]/30 bg-[#38BDF8]/10 px-2 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+                      {heroJob.work_mode}
+                    </span>
                   </div>
-                  <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#232329] bg-[#16161B] font-mono text-xs font-bold text-[#CCFF00]">
-                    {heroJob.company_initial}
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
+                        {heroJob.title}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-[#A1A1AA]">
+                        {heroJob.company} &bull; {heroJob.salary}
+                      </p>
+                    </div>
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl border border-[#232329] bg-[#16161B] font-mono text-xs font-bold text-[#CCFF00]">
+                      {heroJob.company_initial}
+                    </span>
+                  </div>
+                </motion.a>
+              ) : (
+                <motion.a
+                  href={urls.jobs}
+                  initial={{ opacity: 0, y: 24, rotate: -2 }}
+                  animate={{ opacity: 1, y: 0, rotate: -1.5 }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group block rounded-2xl border border-[#1F1F26] bg-[#0B0B0E]/95 p-5 backdrop-blur-xl transition-colors hover:border-[#CCFF00]/40"
+                >
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#CCFF00]">
+                    [ LIVE JOBS INDEX ]
                   </span>
-                </div>
-              </motion.a>
+                  <h3 className="mt-2 text-sm font-bold text-white">
+                    No open roles right now.
+                  </h3>
+                  <p className="mt-1 text-xs text-[#71717A]">
+                    New opportunities will appear here as soon as they&apos;re published.
+                  </p>
+                </motion.a>
+              )}
 
-              {/* Card 2: Course Preview Card (Counter-tilted, offset right) */}
-              <motion.a
-                href={heroCourse.url}
-                initial={{ opacity: 0, y: 24, rotate: 2 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, 6, 0],
-                  rotate: 1.4,
-                }}
-                transition={{
-                  opacity: { duration: 0.6, delay: 0.34 },
-                  y: { duration: 6.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 },
-                }}
-                whileHover={{ rotate: 0, scale: 1.02 }}
-                className="group ml-4 sm:ml-7 block rounded-2xl border border-[#232329] bg-[#16161B]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-colors hover:border-[#CCFF00]/50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
-                    <BookOpen className="h-3 w-3" />
-                    Skill Track
+              {/* Card 2: Course Preview Card or Request Card */}
+              {heroCourse ? (
+                <motion.a
+                  href={heroCourse.url}
+                  initial={{ opacity: 0, y: 24, rotate: 2 }}
+                  animate={{
+                    opacity: 1,
+                    y: [0, 6, 0],
+                    rotate: 1.4,
+                  }}
+                  transition={{
+                    opacity: { duration: 0.6, delay: 0.34 },
+                    y: { duration: 6.2, repeat: Infinity, ease: "easeInOut", delay: 0.4 },
+                  }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group ml-4 sm:ml-7 block rounded-2xl border border-[#232329] bg-[#16161B]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.65)] transition-colors hover:border-[#CCFF00]/50"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#38BDF8]">
+                      <BookOpen className="h-3 w-3" />
+                      Skill Track
+                    </span>
+                    <span className="font-mono text-[10px] text-[#A1A1AA]">
+                      {heroCourse.duration} &bull; {heroCourse.pricing}
+                    </span>
+                  </div>
+                  <h3 className="mt-2.5 text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
+                    {heroCourse.title}
+                  </h3>
+                  <div className="mt-2 flex items-center justify-between text-[11px] text-[#71717A]">
+                    <span>{heroCourse.provider}</span>
+                    <span className="font-semibold text-[#CCFF00]">Explore course &rarr;</span>
+                  </div>
+                </motion.a>
+              ) : (
+                <motion.a
+                  href={urls.request}
+                  initial={{ opacity: 0, y: 24, rotate: 2 }}
+                  animate={{ opacity: 1, y: 0, rotate: 1.4 }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group ml-4 sm:ml-7 block rounded-2xl border border-[#1F1F26] bg-[#0B0B0E]/95 p-5 backdrop-blur-xl transition-colors hover:border-[#CCFF00]/40"
+                >
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
+                    [ SKILL TRACKS ]
                   </span>
-                  <span className="font-mono text-[10px] text-[#A1A1AA]">
-                    {heroCourse.duration} &bull; {heroCourse.pricing}
+                  <h3 className="mt-2 text-sm font-bold text-white">
+                    No courses published yet.
+                  </h3>
+                  <span className="mt-2 inline-block text-xs font-bold text-[#CCFF00]">
+                    Request a course &rarr;
                   </span>
-                </div>
-                <h3 className="mt-2.5 text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
-                  {heroCourse.title}
-                </h3>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-[#71717A]">
-                  <span>{heroCourse.provider}</span>
-                  <span className="font-semibold text-[#CCFF00]">Enroll free &rarr;</span>
-                </div>
-              </motion.a>
+                </motion.a>
+              )}
 
-              {/* Card 3: Internship Preview Card (Slightly tilted left) */}
-              <motion.a
-                href={heroIntern.url}
-                initial={{ opacity: 0, y: 24, rotate: -1 }}
-                animate={{
-                  opacity: 1,
-                  y: [0, -5, 0],
-                  rotate: -0.9,
-                }}
-                transition={{
-                  opacity: { duration: 0.6, delay: 0.46 },
-                  y: { duration: 5.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
-                }}
-                whileHover={{ rotate: 0, scale: 1.02 }}
-                className="group mr-3 sm:mr-6 block rounded-2xl border border-[#232329] bg-[#0E0E11]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors hover:border-[#CCFF00]/50"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
-                    <GraduationCap className="h-3.5 w-3.5 text-[#CCFF00]" />
-                    Paid Internship
+              {/* Card 3: Internship Preview Card or Request Card */}
+              {heroIntern ? (
+                <motion.a
+                  href={heroIntern.url}
+                  initial={{ opacity: 0, y: 24, rotate: -1 }}
+                  animate={{
+                    opacity: 1,
+                    y: [0, -5, 0],
+                    rotate: -0.9,
+                  }}
+                  transition={{
+                    opacity: { duration: 0.6, delay: 0.46 },
+                    y: { duration: 5.8, repeat: Infinity, ease: "easeInOut", delay: 0.8 },
+                  }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group mr-3 sm:mr-6 block rounded-2xl border border-[#232329] bg-[#0E0E11]/95 p-4 backdrop-blur-xl shadow-[0_20px_50px_rgba(0,0,0,0.6)] transition-colors hover:border-[#CCFF00]/50"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#A1A1AA]">
+                      <GraduationCap className="h-3.5 w-3.5 text-[#CCFF00]" />
+                      Paid Internship
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#CCFF00]">
+                      <Sparkles className="h-3 w-3" />
+                      {heroIntern.stipend}
+                    </span>
+                  </div>
+                  <h3 className="mt-2 text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
+                    {heroIntern.title}
+                  </h3>
+                  <div className="mt-1.5 flex items-center gap-2 text-xs text-[#71717A]">
+                    <span>{heroIntern.company}</span>
+                    <span>&bull;</span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="h-3 w-3" />
+                      {heroIntern.location}
+                    </span>
+                  </div>
+                </motion.a>
+              ) : (
+                <motion.a
+                  href={urls.request}
+                  initial={{ opacity: 0, y: 24, rotate: -1 }}
+                  animate={{ opacity: 1, y: 0, rotate: -0.9 }}
+                  whileHover={{ rotate: 0, scale: 1.02 }}
+                  className="group mr-3 sm:mr-6 block rounded-2xl border border-[#1F1F26] bg-[#0B0B0E]/95 p-5 backdrop-blur-xl transition-colors hover:border-[#CCFF00]/40"
+                >
+                  <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#A1A1AA]">
+                    [ INTERNSHIPS ]
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#CCFF00]">
-                    <Sparkles className="h-3 w-3" />
-                    {heroIntern.stipend}
+                  <h3 className="mt-2 text-sm font-bold text-white">
+                    No internships open right now.
+                  </h3>
+                  <span className="mt-2 inline-block text-xs font-bold text-[#CCFF00]">
+                    Request an internship &rarr;
                   </span>
-                </div>
-                <h3 className="mt-2 text-sm font-bold text-white group-hover:text-[#CCFF00] transition-colors">
-                  {heroIntern.title}
-                </h3>
-                <div className="mt-1.5 flex items-center gap-2 text-xs text-[#71717A]">
-                  <span>{heroIntern.company}</span>
-                  <span>&bull;</span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {heroIntern.location}
-                  </span>
-                </div>
-              </motion.a>
+                </motion.a>
+              )}
             </motion.div>
           </div>
         </div>

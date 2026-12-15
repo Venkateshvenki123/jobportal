@@ -10,25 +10,12 @@ import {
   MessageSquare,
   Table,
 } from "lucide-react";
-import {
-  ARCHIVE_RESOURCES,
-  MATRIX_FEATURES,
-  PROCESS_STEPS,
-} from "../data/fallbackData";
+import { MATRIX_FEATURES, PROCESS_STEPS } from "../data/fallbackData";
 
-const RESOURCE_ICON_MAP = {
-  fileText: FileText,
-  message: MessageSquare,
-  book: BookOpen,
-  layers: Layers,
-  table: Table,
-  code: Code2,
-};
-
-export default function ArchiveAndStepsAndMatrix({ urls }) {
+export default function ArchiveAndStepsAndMatrix({ resources = [], urls }) {
   return (
     <>
-      {/* 6. "The archive." (3x2 Learning Resources Grid) */}
+      {/* 6. "The archive." (Live Learning Resources Grid or Carbon Noir Empty State) */}
       <section className="border-t border-[#232329] py-16 sm:py-20" aria-labelledby="archive-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -52,45 +39,74 @@ export default function ArchiveAndStepsAndMatrix({ urls }) {
             </a>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {ARCHIVE_RESOURCES.map((item, idx) => {
-              const Icon = RESOURCE_ICON_MAP[item.icon] || FileText;
-              return (
-                <motion.a
-                  key={item.title}
-                  href={item.url}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.45, delay: idx * 0.06 }}
-                  className="group flex flex-col justify-between rounded-2xl border border-[#232329] bg-[#0E0E11] p-6 transition-all hover:border-[#CCFF00]/50 hover:bg-[#16161B]/70"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#232329] bg-[#16161B] text-[#CCFF00]">
-                        <Icon className="h-4 w-4" />
+          {resources.length === 0 ? (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.25 }}
+              className="mt-8 rounded-2xl border border-[#1F1F26] bg-[#0B0B0E] p-10 text-center"
+            >
+              <p className="font-mono text-xs uppercase tracking-widest text-[#CCFF00]">
+                [ 00 RESOURCES ]
+              </p>
+              <h3 className="mt-3 text-xl font-bold text-white">
+                No resources uploaded yet.
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-xs text-[#A1A1AA]">
+                Check back soon for guides, templates, and notes.
+              </p>
+            </motion.div>
+          ) : (
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {resources.map((item, idx) => {
+                const Icon =
+                  item.resource_type === "Interview Questions"
+                    ? MessageSquare
+                    : item.resource_type === "Skill Roadmap"
+                      ? Code2
+                      : item.resource_type === "Resume Guide"
+                        ? FileText
+                        : BookOpen;
+                return (
+                  <motion.a
+                    key={item.id || item.slug}
+                    href={item.file_url || item.url}
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.25 }}
+                    transition={{ duration: 0.45, delay: idx * 0.06 }}
+                    className="group flex flex-col justify-between rounded-2xl border border-[#232329] bg-[#0E0E11] p-6 transition-all hover:border-[#CCFF00]/50 hover:bg-[#16161B]/70"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#232329] bg-[#16161B] text-[#CCFF00]">
+                          <Icon className="h-4 w-4" />
+                        </span>
+                        <span className="rounded-md border border-[#232329] bg-[#050505] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
+                          {item.file_type || "GUIDE"}
+                        </span>
+                      </div>
+                      <h3 className="mt-5 text-base font-bold text-white group-hover:text-[#CCFF00] transition-colors">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-1 text-xs text-[#A1A1AA]">
+                        {item.summary}
+                      </p>
+                    </div>
+
+                    <div className="mt-5 flex items-center justify-between border-t border-[#1F1F26]/70 pt-3">
+                      <span className="font-mono text-[10px] text-[#71717A]">
+                        {item.reading_time}
                       </span>
-                      <span className="rounded-md border border-[#232329] bg-[#050505] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#38BDF8]">
-                        {item.badge}
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#232329] bg-[#16161B] text-[#A1A1AA] transition-all group-hover:translate-y-0.5 group-hover:border-[#CCFF00] group-hover:bg-[#CCFF00] group-hover:text-[#050505]">
+                        <ArrowDownToLine className="h-3.5 w-3.5" />
                       </span>
                     </div>
-                    <h3 className="mt-5 text-base font-bold text-white group-hover:text-[#CCFF00] transition-colors">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1.5 line-clamp-1 text-xs text-[#A1A1AA]">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-end">
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full border border-[#232329] bg-[#16161B] text-[#A1A1AA] transition-all group-hover:translate-y-0.5 group-hover:border-[#CCFF00] group-hover:bg-[#CCFF00] group-hover:text-[#050505]">
-                      <ArrowDownToLine className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </motion.a>
-              );
-            })}
-          </div>
+                  </motion.a>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 

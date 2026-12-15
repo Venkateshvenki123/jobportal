@@ -6,14 +6,13 @@ import {
   useTransform,
 } from "framer-motion";
 import { Check, Loader2, Quote, Star } from "lucide-react";
-import { TESTIMONIALS } from "../data/fallbackData";
 
 function getCookie(name) {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`));
   return match ? decodeURIComponent(match[2]) : "";
 }
 
-export default function SocialAndFooter({ urls, csrfToken }) {
+export default function SocialAndFooter({ testimonials = [], urls, csrfToken }) {
   const [activeQuote, setActiveQuote] = useState(0);
   const [email, setEmail] = useState("");
   const [subscribeState, setSubscribeState] = useState("idle"); // idle | loading | success | error
@@ -27,7 +26,10 @@ export default function SocialAndFooter({ urls, csrfToken }) {
   const wordmarkY = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const wordmarkOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [0.45, 0.85, 1]);
 
-  const currentTestimonial = TESTIMONIALS[activeQuote];
+  const hasTestimonials = Array.isArray(testimonials) && testimonials.length > 0;
+  const currentTestimonial = hasTestimonials
+    ? testimonials[activeQuote % testimonials.length]
+    : null;
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -64,7 +66,8 @@ export default function SocialAndFooter({ urls, csrfToken }) {
 
   return (
     <>
-      {/* 9. "In their words." (Testimonial Quote Card) */}
+      {/* 9. "In their words." (Hidden cleanly when 0 DB testimonials exist) */}
+      {hasTestimonials && currentTestimonial && (
       <section className="border-t border-[#232329] py-16 sm:py-20" aria-labelledby="testimonials-heading">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-8 flex items-end justify-between">
@@ -112,7 +115,7 @@ export default function SocialAndFooter({ urls, csrfToken }) {
                       {currentTestimonial.role}
                     </p>
                     <div className="mt-2.5 flex items-center gap-1 text-[#CCFF00]">
-                      {Array.from({ length: currentTestimonial.rating }).map((_, i) => (
+                      {Array.from({ length: currentTestimonial.rating || 5 }).map((_, i) => (
                         <Star key={i} className="h-3.5 w-3.5 fill-current" />
                       ))}
                     </div>
@@ -124,7 +127,7 @@ export default function SocialAndFooter({ urls, csrfToken }) {
 
           {/* Pagination Dots */}
           <div className="mt-5 flex items-center justify-center gap-2">
-            {TESTIMONIALS.map((t, idx) => (
+            {testimonials.map((t, idx) => (
               <button
                 key={t.name}
                 type="button"
@@ -140,6 +143,7 @@ export default function SocialAndFooter({ urls, csrfToken }) {
           </div>
         </div>
       </section>
+      )}
 
       {/* 10. "Never Miss an Opportunity." (Split Newsletter Band) */}
       <section
