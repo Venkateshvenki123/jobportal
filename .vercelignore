@@ -1,0 +1,18 @@
+# Exclude dev environments, unbuilt node dependencies, and local scratch files from Vercel lambda
+.git/
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+*.db
+*.log
+node_modules/
+frontend/
+media/
+mediafiles/
+staticfiles/
+.env
+.env.*
