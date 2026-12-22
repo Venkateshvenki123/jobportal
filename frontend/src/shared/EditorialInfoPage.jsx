@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
 export default function EditorialInfoPage({
-  eyebrow = "PATHWISE",
+  eyebrow = "CAREER/HUB",
   heading,
   description,
   homeUrl = "/",
@@ -16,7 +16,7 @@ export default function EditorialInfoPage({
       className="bg-[#050505] text-white"
     >
       <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32 lg:px-8">
-        {/* Lime Dot + PATHWISE Eyebrow */}
+        {/* Lime Dot + Brand Eyebrow */}
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

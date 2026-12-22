@@ -238,7 +238,7 @@ export default function SocialAndFooter({ testimonials = [], urls, csrfToken }) 
                 resources.
               </p>
               <p className="mt-5 font-mono text-[11px] text-[#71717A]">
-                &copy; {new Date().getFullYear()} CareerPortal. All rights reserved.
+                &copy; {new Date().getFullYear()} CareerHub. All rights reserved.
               </p>
             </div>
 

@@ -27,7 +27,7 @@ export const PATHWISE_DEFAULT_URLS = {
 export function PathwiseNavbar({
   activeKey = "resources",
   urls = PATHWISE_DEFAULT_URLS,
-  brand = "pathwise",
+  brand = "careerhub",
 }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -64,24 +64,18 @@ export function PathwiseNavbar({
         className="sticky top-4 z-50 mx-auto w-full max-w-7xl px-4 sm:px-6"
       >
         <div className="flex items-center justify-between rounded-full border border-white/10 bg-[#0B0B0E]/90 px-3 py-2 backdrop-blur-xl shadow-[0_14px_45px_rgba(0,0,0,0.65)]">
-          {/* Left: Brand Icon + pathwise. or career/hub */}
+          {/* Left: Brand Icon + career/hub */}
           <a
             href={urls.home}
             className="group flex items-center gap-2.5 pl-1 pr-2 shrink-0"
-            aria-label={brand === "careerhub" ? "career/hub Home" : "pathwise. Home"}
+            aria-label="career/hub Home"
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#CCFF00] text-[#050505] transition-transform duration-300 group-hover:rotate-12">
               <Sparkles className="h-3.5 w-3.5 fill-current" />
             </span>
-            {brand === "careerhub" ? (
-              <span className="font-mono text-sm font-bold tracking-tight text-white">
-                career<span className="text-[#CCFF00]">/</span>hub
-              </span>
-            ) : (
-              <span className="text-sm font-bold tracking-tight text-white">
-                pathwise<span className="text-[#CCFF00]">.</span>
-              </span>
-            )}
+            <span className="font-mono text-sm font-bold tracking-tight text-white">
+              career<span className="text-[#CCFF00]">/</span>hub
+            </span>
           </a>
 
           {/* Center Nav Links with layoutId="nav-pill" */}
@@ -275,14 +269,14 @@ export function PathwiseFooter({ urls = PATHWISE_DEFAULT_URLS }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Column 1: Lime star icon + pathwise. + 2-line tagline */}
+          {/* Column 1: Lime star icon + career/hub + 2-line tagline */}
           <div className="lg:col-span-5">
-            <a href={urls.home} className="inline-flex items-center gap-2.5">
+            <a href={urls.home} className="inline-flex items-center gap-2.5" aria-label="career/hub Home">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#CCFF00] text-[#050505]">
                 <Sparkles className="h-3.5 w-3.5 fill-current" />
               </span>
-              <span className="text-base font-bold tracking-tight text-white">
-                pathwise<span className="text-[#CCFF00]">.</span>
+              <span className="font-mono text-base font-bold tracking-tight text-white">
+                career<span className="text-[#CCFF00]">/</span>hub
               </span>
             </a>
             <p className="mt-4 max-w-xs text-xs leading-relaxed text-[#71717A]">
@@ -366,7 +360,7 @@ export function PathwiseFooter({ urls = PATHWISE_DEFAULT_URLS }) {
 
         {/* Bottom Copyright Bar */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[#1F1F26] pt-6 text-xs text-[#71717A] sm:flex-row sm:items-center">
-          <p className="tabular-nums">&copy; 2026 CareerPortal. All rights reserved.</p>
+          <p className="tabular-nums">&copy; 2026 CareerHub. All rights reserved.</p>
           <p className="font-mono text-[11px] text-[#A1A1AA]">
             Dream big. Start small. Keep going. <span className="text-[#CCFF00]">*</span>
           </p>

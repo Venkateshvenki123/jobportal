@@ -104,7 +104,7 @@ export default function JobsMinimalFooter({ urls }) {
 
         {/* Bottom Copyright Strip */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-[#1F1F26] pt-6 text-xs text-[#71717A] sm:flex-row sm:items-center">
-          <p className="tabular-nums">&copy; 2026 CareerPortal. All rights reserved.</p>
+          <p className="tabular-nums">&copy; 2026 CareerHub. All rights reserved.</p>
           <p className="font-mono text-[11px] text-[#A1A1AA]">
             Dream big. Start small. Keep going. <span className="text-[#CCFF00]">*</span>
           </p>

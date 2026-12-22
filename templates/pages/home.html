@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block meta_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block meta_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
 {% block meta_description %}career/hub — Matte dark career discovery workspace for audited tech jobs, free skill courses, internships, and curated career resources.{% endblock %}
-{% block og_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block og_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
 {% block og_description %}Build your career, learn new skills, and discover direct tech opportunities on career/hub.{% endblock %}
-{% block twitter_title %}CareerPortal | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
+{% block twitter_title %}career/hub | Verified Tech Jobs, Internships &amp; Skill Roadmaps{% endblock %}
 {% block twitter_description %}Build your career, learn new skills, and discover direct tech opportunities on career/hub.{% endblock %}
 
 {% block tailwind_cdn %}{% endblock %}
@@ -95,7 +95,7 @@
     <a href="{% url 'resources:section_list' section='resume' %}">Resume Guides</a>
     <a href="{% url 'resources:section_list' section='roadmap' %}">Roadmaps</a>
     <a href="/portal-admin/">Publisher Portal</a>
-    <p>&copy; {% now "Y" %} CareerPortal. All rights reserved.</p>
+    <p>&copy; {% now "Y" %} CareerHub. All rights reserved.</p>
   </footer>
 </div>
 {% endblock %}

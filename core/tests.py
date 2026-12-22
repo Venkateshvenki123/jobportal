@@ -171,7 +171,7 @@ class SEOEndpointTests(TestCase):
     def test_about_and_contact_pages_render_cleanly(self):
         about_resp = self.client.get(reverse("core:about"))
         self.assertEqual(about_resp.status_code, 200)
-        self.assertContains(about_resp, "About Pathwise")
+        self.assertContains(about_resp, "About career/hub")
 
         contact_resp = self.client.get(reverse("core:contact"))
         self.assertEqual(contact_resp.status_code, 200)
