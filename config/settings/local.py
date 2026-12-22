@@ -1,11 +1,13 @@
 """
 Local development & offline unit-test settings.
-Uses MongoDB via MONGODB_URI when provided; otherwise runs local offline dev/tests.
+Uses MongoDB (MONGODB_URI or local mongodb://127.0.0.1:27017/careerhub_dev).
+Uses an ephemeral in-memory test backend only when running manage.py test without MONGODB_URI.
 """
 
 import os
+import sys
 
-from core.db_mode import build_mongodb_database_config
+from core.db_mode import build_mongodb_database_config, use_mongodb
 
 from .base import *
 
@@ -42,10 +44,11 @@ CSRF_TRUSTED_ORIGINS = env.list(
 )
 
 MONGODB_URI = env("MONGODB_URI", default="").strip()
-if MONGODB_URI:
+if use_mongodb():
+    local_uri = MONGODB_URI or "mongodb://127.0.0.1:27017/careerhub_dev"
     DATABASES = {
         "default": build_mongodb_database_config(
-            MONGODB_URI,
+            local_uri,
             db_name_override=env("MONGODB_DB_NAME", default=""),
             default_db="careerhub_dev",
             max_pool_size=10,
@@ -60,10 +63,11 @@ if MONGODB_URI:
         }
     }
 else:
+    # Ephemeral in-memory backend strictly for offline `manage.py test` runs (no db.sqlite3 file)
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": BASE_DIR / "db.sqlite3",
+            "NAME": ":memory:",
         }
     }
     CACHES = {

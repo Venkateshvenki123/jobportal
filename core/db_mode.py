@@ -1,4 +1,5 @@
 import os
+import sys
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import certifi
@@ -11,13 +12,11 @@ def use_mongodb():
     if settings_mod == "config.settings.production":
         return True
     if settings_mod == "config.settings.local":
-        return bool(os.environ.get("MONGODB_URI", "").strip())
-    return bool(
-        os.environ.get("MONGODB_URI", "").strip()
-        or os.environ.get("VERCEL")
-        or os.environ.get("VERCEL_URL")
-        or os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
-    )
+        if os.environ.get("MONGODB_URI", "").strip():
+            return True
+        running_tests = len(sys.argv) > 1 and "test" in sys.argv[1:]
+        return not running_tests
+    return True
 
 
 def default_auto_field_path():

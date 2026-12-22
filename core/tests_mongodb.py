@@ -357,3 +357,7 @@ class MongoDBCacheAndDeploymentConfigTests(SimpleTestCase):
         wsgi_text = (BASE_DIR / "config" / "wsgi.py").read_text(encoding="utf-8")
         self.assertIn("app = application", wsgi_text)
         self.assertNotIn("sqlite", wsgi_text.lower())
+
+        self.assertFalse((BASE_DIR / "db.sqlite3").exists())
+        local_text = (BASE_DIR / "config" / "settings" / "local.py").read_text(encoding="utf-8")
+        self.assertNotIn('"NAME": BASE_DIR / "db.sqlite3"', local_text)
