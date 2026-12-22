@@ -1,11 +1,16 @@
-import hashlib
+"""
+Production settings for Vercel + MongoDB Atlas deployment.
+Strictly uses MongoDB Atlas via MONGODB_URI (zero SQLite or PostgreSQL fallback).
+"""
+
 import os
 import re
 import tempfile
 from pathlib import Path
 
-import dj_database_url
 from django.core.exceptions import ImproperlyConfigured
+
+from core.db_mode import build_mongodb_database_config
 
 from .base import *
 
@@ -36,20 +41,10 @@ if (
         "replace-this-with-a-generated-secret-key",
     }
 ):
-    if IS_VERCEL:
-        # Derive a deterministic >=50-char fallback secret on Vercel preview/unconfigured deploys
-        # so the app boots cleanly; configure DJANGO_SECRET_KEY in Vercel env for persistent sessions.
-        seed = (
-            os.environ.get("VERCEL_PROJECT_PRODUCTION_URL", "")
-            or os.environ.get("VERCEL_URL", "")
-            or str(BASE_DIR)
-        )
-        SECRET_KEY = hashlib.sha512(f"careerhub-vercel:{seed}".encode("utf-8")).hexdigest()
-    else:
-        raise ImproperlyConfigured(
-            "Set DJANGO_SECRET_KEY (or SECRET_KEY) to a strong secret of at least "
-            "50 characters in production."
-        )
+    raise ImproperlyConfigured(
+        "Set DJANGO_SECRET_KEY (or SECRET_KEY) to a strong secret of at least "
+        "50 characters in production."
+    )
 
 ALLOWED_HOSTS = env.list(
     "DJANGO_ALLOWED_HOSTS",
@@ -71,10 +66,7 @@ if IS_VERCEL:
 if not ALLOWED_HOSTS:
     raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS must contain production hosts.")
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://*.onrender.com",
-    "https://*.vercel.app",
-]
+CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"]
 for vercel_origin_host in (
     os.environ.get("VERCEL_URL", "").strip(),
     os.environ.get("VERCEL_BRANCH_URL", "").strip(),
@@ -90,6 +82,15 @@ CSRF_TRUSTED_ORIGINS += env.list(
     default=env.list("CSRF_TRUSTED_ORIGINS", default=[]),
 )
 
+CORS_ALLOWED_ORIGINS = env.list(
+    "DJANGO_CORS_ALLOWED_ORIGINS",
+    default=env.list("CORS_ALLOWED_ORIGINS", default=[]),
+)
+for origin in CSRF_TRUSTED_ORIGINS:
+    if "*" not in origin and origin not in CORS_ALLOWED_ORIGINS:
+        CORS_ALLOWED_ORIGINS.append(origin)
+CORS_ALLOWED_ORIGIN_REGEXES = [r"^https://[a-zA-Z0-9-]+\.vercel\.app$"]
+
 admin_path = env(
     "DJANGO_ADMIN_URL",
     default="portal-admin/" if IS_VERCEL else "",
@@ -100,52 +101,38 @@ if (
 ):
     raise ImproperlyConfigured(
         "Set DJANGO_ADMIN_URL to a private path of at least 12 characters "
-        "(for example, portal-command-center/)."
+        "(for example, portal-admin/ or ops-portal-center/)."
     )
 ADMIN_URL = f"{admin_path}/"
 LOGIN_URL = f"/{ADMIN_URL}login/"
 LOGIN_REDIRECT_URL = f"/{ADMIN_URL}"
 LOGOUT_REDIRECT_URL = f"/{ADMIN_URL}login/"
 
-database_url = env("DATABASE_URL", default="").strip()
-if not database_url or (IS_VERCEL and database_url == "sqlite:///db.sqlite3"):
-    if IS_VERCEL:
-        # Vercel lambdas have a read-only filesystem except /tmp; use /tmp SQLite fallback if DATABASE_URL isn't configured yet.
-        DATABASES = {
-            "default": {
-                "ENGINE": "django.db.backends.sqlite3",
-                "NAME": str(Path(tempfile.gettempdir()) / "db.sqlite3"),
-            }
-        }
-        CACHES = {
-            "default": {
-                "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
-                "LOCATION": "careerhub-vercel-cache",
-            }
-        }
-    else:
-        raise ImproperlyConfigured("DATABASE_URL must be set in production.")
-else:
-    uses_postgres = database_url.startswith(("postgres://", "postgresql://"))
-    DATABASES = {
-        "default": dj_database_url.config(
-            default=database_url,
-            conn_max_age=0 if IS_VERCEL else 600,
-            conn_health_checks=True,
-            ssl_require=uses_postgres and "localhost" not in database_url and "127.0.0.1" not in database_url,
-        )
-    }
-    if uses_postgres:
-        # Required for pooled connections (Supabase Transaction pooler / PgBouncer).
-        DATABASES["default"].setdefault("OPTIONS", {})["DISABLE_SERVER_SIDE_CURSORS"] = True
-
-cloudinary_credentials = {
-    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default="").strip(),
-    "API_KEY": env("CLOUDINARY_API_KEY", default="").strip(),
-    "API_SECRET": env("CLOUDINARY_API_SECRET", default="").strip(),
+# ---------------------------------------------------------------------------
+# MongoDB Atlas Database Configuration (Strictly Required in Production)
+# ---------------------------------------------------------------------------
+MONGODB_URI = env("MONGODB_URI", default="").strip()
+DATABASES = {
+    "default": build_mongodb_database_config(
+        MONGODB_URI,
+        db_name_override=env("MONGODB_DB_NAME", default=""),
+        default_db="careerhub",
+        max_pool_size=env.int("MONGODB_MAX_POOL_SIZE", default=10),
+        min_pool_size=env.int("MONGODB_MIN_POOL_SIZE", default=1),
+    )
 }
 
-# Avoid 500 Missing staticfiles manifest entry when collectstatic wasn't bundled (e.g., Vercel serverless).
+CACHES = {
+    "default": {
+        "BACKEND": "core.cache.MongoDBCache",
+        "LOCATION": "django_cache",
+        "TIMEOUT": 300,
+    }
+}
+
+# ---------------------------------------------------------------------------
+# Static Files (WhiteNoise) & Media Storage (Cloudinary)
+# ---------------------------------------------------------------------------
 manifest_exists = (Path(STATIC_ROOT) / "staticfiles.json").exists()
 STATIC_BACKEND = (
     "whitenoise.storage.CompressedManifestStaticFilesStorage"
@@ -157,6 +144,12 @@ WHITENOISE_MANIFEST_STRICT = False
 
 if IS_VERCEL:
     MEDIA_ROOT = Path(tempfile.gettempdir()) / "media"
+
+cloudinary_credentials = {
+    "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default="").strip(),
+    "API_KEY": env("CLOUDINARY_API_KEY", default="").strip(),
+    "API_SECRET": env("CLOUDINARY_API_SECRET", default="").strip(),
+}
 
 if any(cloudinary_credentials.values()):
     if not all(cloudinary_credentials.values()):
@@ -193,11 +186,12 @@ else:
     STATICFILES_STORAGE = STATIC_BACKEND
     DEFAULT_FILE_STORAGE = "django.core.files.storage.FileSystemStorage"
 
+# ---------------------------------------------------------------------------
+# Production Security Hardening
+# ---------------------------------------------------------------------------
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = True
 SECURE_HSTS_SECONDS = 31536000
-# Enable these only after confirming every subdomain is HTTPS and planning
-# browser preload submission; an HSTS policy can persist in clients.
 SECURE_HSTS_INCLUDE_SUBDOMAINS = False
 SECURE_HSTS_PRELOAD = False
 SESSION_COOKIE_SECURE = True

@@ -116,7 +116,7 @@ def job_list_view(request):
 
     serialized_jobs = [
         {
-            "id": job.id,
+            "id": str(job.pk),
             "title": job.title,
             "slug": job.slug,
             "company": job.company.name,
@@ -269,7 +269,7 @@ def job_detail_view(request, slug):
     similar_list = list(similar_jobs)
     job_detail_payload = {
         "job": {
-            "id": job.id,
+            "id": str(job.pk),
             "title": job.title,
             "slug": job.slug,
             "company": job.company.name,
@@ -305,7 +305,7 @@ def job_detail_view(request, slug):
         },
         "similar_jobs": [
             {
-                "id": sim.id,
+                "id": str(sim.pk),
                 "title": sim.title,
                 "company": sim.company.name,
                 "location": sim.location,

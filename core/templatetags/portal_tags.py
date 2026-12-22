@@ -226,11 +226,17 @@ def get_admin_dashboard_stats():
         ]
 
         # Top Categories Distribution
-        top_cats = list(
-            JobCategory.objects.annotate(job_count=Count("jobs"))
-            .filter(job_count__gt=0)
-            .order_by("-job_count")[:5]
-        )
+        from collections import Counter
+
+        cat_counts = Counter(Job.objects.values_list("category_id", flat=True))
+        top_ids = [cid for cid, _ in cat_counts.most_common() if cid is not None][:5]
+        cats_by_id = JobCategory.objects.in_bulk(top_ids)
+        top_cats = []
+        for cid in top_ids:
+            cat = cats_by_id.get(cid)
+            if cat is not None:
+                cat.job_count = cat_counts[cid]
+                top_cats.append(cat)
         if top_cats:
             cat_labels = [c.name for c in top_cats]
             cat_counts = [c.job_count for c in top_cats]

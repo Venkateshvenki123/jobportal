@@ -8,19 +8,23 @@ import re
 import environ
 from django.core.exceptions import ImproperlyConfigured
 
+from core.db_mode import default_auto_field_path, use_mongodb
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
-env = environ.Env(
-    DEBUG=(bool, False),
-    DATABASE_URL=(str, "sqlite:///db.sqlite3"),
-)
+env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")
 
+IS_MONGODB = use_mongodb()
+
 DJANGO_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
+    "core.mongo_apps.MongoAdminConfig" if IS_MONGODB else "django.contrib.admin",
+    "core.mongo_apps.MongoAuthConfig" if IS_MONGODB else "django.contrib.auth",
+    (
+        "core.mongo_apps.MongoContentTypesConfig"
+        if IS_MONGODB
+        else "django.contrib.contenttypes"
+    ),
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.sitemaps",
@@ -29,7 +33,7 @@ DJANGO_APPS = [
     "cloudinary",
 ]
 
-THIRD_PARTY_APPS = []
+THIRD_PARTY_APPS = ["corsheaders"]
 LOCAL_APPS = ["core", "companies", "jobs", "internships", "courses", "articles"]
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
@@ -37,6 +41,7 @@ MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -125,16 +130,22 @@ STORAGES = {
 }
 STATICFILES_STORAGE = "django.contrib.staticfiles.storage.StaticFilesStorage"
 
-CACHES = {
-    "default": {
-        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
-        "LOCATION": "django_cache_table",
-        "TIMEOUT": 300,
-        "OPTIONS": {
-            "MAX_ENTRIES": 2000,
-            "CULL_FREQUENCY": 3,
-        },
-    },
-}
+DEFAULT_AUTO_FIELD = default_auto_field_path()
 
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+if IS_MONGODB:
+    DATABASE_ROUTERS = ["django_mongodb_backend.routers.MongoRouter"]
+    MIGRATION_MODULES = {
+        "admin": "mongo_migrations.admin",
+        "auth": "mongo_migrations.auth",
+        "contenttypes": "mongo_migrations.contenttypes",
+        "sessions": "mongo_migrations.sessions",
+        "core": "mongo_migrations.core",
+        "companies": "mongo_migrations.companies",
+        "jobs": "mongo_migrations.jobs",
+        "internships": "mongo_migrations.internships",
+        "courses": "mongo_migrations.courses",
+        "articles": "mongo_migrations.articles",
+    }
+
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOW_CREDENTIALS = True

@@ -46,7 +46,7 @@ def resource_hub_view(request):
 
     serialized_resources = [
         {
-            "id": a.id,
+            "id": str(a.pk),
             "title": a.title,
             "slug": a.slug,
             "resource_type": a.get_resource_type_display(),
@@ -201,7 +201,7 @@ def resource_detail_view(request, slug):
     related_list = list(related_articles)
     article_detail_payload = {
         "article": {
-            "id": article.id,
+            "id": str(article.pk),
             "title": article.title,
             "slug": article.slug,
             "resource_type": article.get_resource_type_display(),
@@ -216,7 +216,7 @@ def resource_detail_view(request, slug):
         },
         "related_articles": [
             {
-                "id": rel.id,
+                "id": str(rel.pk),
                 "title": rel.title,
                 "summary": rel.summary,
                 "reading_time": f"{rel.reading_time_minutes} min read",

@@ -1,5 +1,4 @@
 from django.core.management.base import BaseCommand
-from django.db import transaction
 
 from articles.models import ResourceCategory
 from courses.models import CourseCategory
@@ -80,7 +79,6 @@ CATEGORIES = (
 class Command(BaseCommand):
     help = "Create default categories for jobs, internships, courses, and resources."
 
-    @transaction.atomic
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("Seeding default categories..."))
         totals = {"created": 0, "existing": 0}

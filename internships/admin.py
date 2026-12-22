@@ -1,5 +1,6 @@
+from collections import Counter
+
 from django.contrib import admin
-from django.db.models import Count
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -14,18 +15,23 @@ class InternshipCategoryAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).annotate(
-            _internship_count=Count("internships")
-        )
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        counts = Counter(Internship.objects.values_list("category_id", flat=True))
+        for obj in cl.result_list:
+            obj._internship_count = counts.get(obj.pk, 0)
+        return cl
 
-    @admin.display(description="Active Count", ordering="_internship_count")
+    @admin.display(description="Active Count")
     def internship_count(self, obj):
+        count = getattr(obj, "_internship_count", None)
+        if count is None:
+            count = obj.internships.count()
         return format_html(
             '<span style="background: #ecfdf5; color: #047857; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #a7f3d0;">'
             "<b>{}</b> internships"
             "</span>",
-            obj._internship_count,
+            count,
         )
 
 

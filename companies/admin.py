@@ -1,5 +1,6 @@
+from collections import Counter
+
 from django.contrib import admin
-from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -38,15 +39,17 @@ class CompanyAdmin(admin.ModelAdmin):
         ),
     )
 
-    def get_queryset(self, request):
-        return (
-            super()
-            .get_queryset(request)
-            .annotate(
-                _job_count=Count("jobs", distinct=True),
-                _internship_count=Count("internships", distinct=True),
-            )
-        )
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        from jobs.models import Job
+        from internships.models import Internship
+
+        job_counts = Counter(Job.objects.values_list("company_id", flat=True))
+        intern_counts = Counter(Internship.objects.values_list("company_id", flat=True))
+        for obj in cl.result_list:
+            obj._job_count = job_counts.get(obj.pk, 0)
+            obj._internship_count = intern_counts.get(obj.pk, 0)
+        return cl
 
     @admin.display(description="Logo")
     def logo_preview(self, obj):
@@ -77,9 +80,13 @@ class CompanyAdmin(admin.ModelAdmin):
 
     @admin.display(description="Active Roles")
     def positions_count(self, obj):
-        jobs = getattr(obj, "_job_count", 0)
-        internships = getattr(obj, "_internship_count", 0)
-        job_url = f"{reverse('admin:jobs_job_changelist')}?company__id__exact={obj.id}"
+        jobs = getattr(obj, "_job_count", None)
+        if jobs is None:
+            jobs = obj.jobs.count()
+        internships = getattr(obj, "_internship_count", None)
+        if internships is None:
+            internships = obj.internships.count()
+        job_url = f"{reverse('admin:jobs_job_changelist')}?company__id__exact={obj.pk}"
         return format_html(
             '<a href="{}" style="text-decoration: none;">'
             '<span style="background: #eef2ff; color: #4338ca; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700;">'

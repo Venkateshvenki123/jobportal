@@ -1,5 +1,6 @@
+from collections import Counter
+
 from django.contrib import admin
-from django.db.models import Count
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import format_html
@@ -14,16 +15,23 @@ class JobCategoryAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).annotate(_job_count=Count("jobs"))
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        counts = Counter(Job.objects.values_list("category_id", flat=True))
+        for obj in cl.result_list:
+            obj._job_count = counts.get(obj.pk, 0)
+        return cl
 
-    @admin.display(description="Associated Jobs", ordering="_job_count")
+    @admin.display(description="Associated Jobs")
     def job_count(self, obj):
+        count = getattr(obj, "_job_count", None)
+        if count is None:
+            count = obj.jobs.count()
         return format_html(
             '<span style="background: #eef2ff; color: #4338ca; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #c7d2fe;">'
             '<b>{}</b> jobs'
             '</span>',
-            obj._job_count,
+            count,
         )
 
 

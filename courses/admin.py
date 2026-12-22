@@ -1,6 +1,7 @@
 import logging
+from collections import Counter
+
 from django.contrib import admin
-from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -17,16 +18,23 @@ class CourseCategoryAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).annotate(_course_count=Count("courses"))
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        counts = Counter(Course.objects.values_list("category_id", flat=True))
+        for obj in cl.result_list:
+            obj._course_count = counts.get(obj.pk, 0)
+        return cl
 
-    @admin.display(description="Courses Count", ordering="_course_count")
+    @admin.display(description="Courses Count")
     def course_count(self, obj):
+        count = getattr(obj, "_course_count", None)
+        if count is None:
+            count = obj.courses.count()
         return format_html(
             '<span style="background: #eff6ff; color: #1d4ed8; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #bfdbfe;">'
             "<b>{}</b> courses"
             "</span>",
-            obj._course_count,
+            count,
         )
 
 

@@ -75,7 +75,7 @@ def internship_list_view(request):
 
     serialized_internships = [
         {
-            "id": item.id,
+            "id": str(item.pk),
             "title": item.title,
             "slug": item.slug,
             "company": item.company.name,
@@ -213,7 +213,7 @@ def internship_detail_view(request, slug):
     similar_list = list(similar_internships)
     internship_detail_payload = {
         "internship": {
-            "id": internship.id,
+            "id": str(internship.pk),
             "title": internship.title,
             "slug": internship.slug,
             "company": internship.company.name,
@@ -246,7 +246,7 @@ def internship_detail_view(request, slug):
         },
         "similar_internships": [
             {
-                "id": sim.id,
+                "id": str(sim.pk),
                 "title": sim.title,
                 "company": sim.company.name,
                 "stipend": sim.stipend,

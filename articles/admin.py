@@ -1,5 +1,6 @@
+from collections import Counter
+
 from django.contrib import admin
-from django.db.models import Count
 from django.urls import reverse
 from django.utils.html import format_html
 
@@ -13,16 +14,23 @@ class ResourceCategoryAdmin(admin.ModelAdmin):
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}
 
-    def get_queryset(self, request):
-        return super().get_queryset(request).annotate(_article_count=Count("articles"))
+    def get_changelist_instance(self, request):
+        cl = super().get_changelist_instance(request)
+        counts = Counter(CareerArticle.objects.values_list("category_id", flat=True))
+        for obj in cl.result_list:
+            obj._article_count = counts.get(obj.pk, 0)
+        return cl
 
-    @admin.display(description="Articles Count", ordering="_article_count")
+    @admin.display(description="Articles Count")
     def article_count(self, obj):
+        count = getattr(obj, "_article_count", None)
+        if count is None:
+            count = obj.articles.count()
         return format_html(
             '<span style="background: #fdf2f8; color: #be185d; padding: 3px 10px; border-radius: 9999px; font-weight: 700; font-size: 12px; border: 1px solid #fbcfe8;">'
             "<b>{}</b> articles"
             "</span>",
-            obj._article_count,
+            count,
         )
 
 

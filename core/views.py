@@ -102,7 +102,7 @@ def home_view(request):
             seen_job_ids.add(job.id)
             showcase_jobs.append(
                 {
-                    "id": job.id,
+                    "id": str(job.pk),
                     "title": job.title,
                     "slug": job.slug,
                     "company": job.company.name,
@@ -127,7 +127,7 @@ def home_view(request):
             seen_internship_ids.add(internship.id)
             showcase_internships.append(
                 {
-                    "id": internship.id,
+                    "id": str(internship.pk),
                     "title": internship.title,
                     "slug": internship.slug,
                     "company": internship.company.name,
@@ -143,7 +143,7 @@ def home_view(request):
 
     showcase_courses = [
         {
-            "id": course.id,
+            "id": str(course.pk),
             "title": course.title,
             "slug": course.slug,
             "provider": course.provider,
@@ -159,7 +159,7 @@ def home_view(request):
 
     showcase_resources = [
         {
-            "id": article.id,
+            "id": str(article.pk),
             "title": article.title,
             "slug": article.slug,
             "category": article.category.name,

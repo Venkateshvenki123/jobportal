@@ -72,7 +72,7 @@ def course_list_view(request):
 
     serialized_courses = [
         {
-            "id": course.id,
+            "id": str(course.pk),
             "title": course.title,
             "slug": course.slug,
             "provider": course.provider,
@@ -210,7 +210,7 @@ def course_detail_view(request, slug):
     related_list = list(related_courses)
     course_detail_payload = {
         "course": {
-            "id": course.id,
+            "id": str(course.pk),
             "title": course.title,
             "slug": course.slug,
             "provider": course.provider,
@@ -231,7 +231,7 @@ def course_detail_view(request, slug):
         },
         "related_courses": [
             {
-                "id": rel.id,
+                "id": str(rel.pk),
                 "title": rel.title,
                 "provider": rel.provider,
                 "pricing": "100% FREE" if rel.pricing_type == Course.PricingType.FREE else rel.price_text,

@@ -1,16 +1,17 @@
 import hashlib
 import json
 import secrets
+from collections import Counter
 from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model, login
 from django.core.cache import cache
+from django.core.exceptions import ValidationError
 from django.core.mail import send_mail
-from django.db.models import Count, Sum
-from django.db.models.functions import TruncMonth
-from django.http import JsonResponse
+from django.db.models import Sum
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -39,6 +40,14 @@ def _parse_json_body(request):
         except (ValueError, UnicodeDecodeError):
             return {}
     return request.POST.dict()
+
+
+def _get_object_or_404_safe(model, pk):
+    """Fetch by ObjectId or numeric PK without raising 500 on malformed IDs."""
+    try:
+        return get_object_or_404(model, pk=pk)
+    except (ValueError, TypeError, ValidationError):
+        raise Http404("Object not found")
 
 
 def _is_authorized_admin_email(email):
@@ -259,29 +268,43 @@ def admin_overview_api(request):
         month_buckets.insert(0, {"key": prev_dt.strftime("%Y-%m"), "label": prev_dt.strftime("%b"), "count": 0})
     month_buckets = month_buckets[-6:]
 
-    monthly_qs = (
-        CourseInternshipRequest.objects.annotate(month=TruncMonth("created_at"))
-        .values("month")
-        .annotate(total=Count("id"))
-    )
     bucket_map = {b["key"]: b for b in month_buckets}
-    for row in monthly_qs:
-        if row["month"]:
-            m_key = row["month"].strftime("%Y-%m")
+    start_dt = timezone.datetime.strptime(month_buckets[0]["key"] + "-01", "%Y-%m-%d")
+    if timezone.is_aware(timezone.now()):
+        start_dt = timezone.make_aware(start_dt, timezone.get_current_timezone())
+    for created_at in CourseInternshipRequest.objects.filter(
+        created_at__gte=start_dt
+    ).values_list("created_at", flat=True):
+        if created_at:
+            local_dt = (
+                timezone.localtime(created_at)
+                if timezone.is_aware(created_at)
+                else created_at
+            )
+            m_key = local_dt.strftime("%Y-%m")
             if m_key in bucket_map:
-                bucket_map[m_key]["count"] = row["total"]
+                bucket_map[m_key]["count"] += 1
 
-    popular_req_cats = list(
-        CourseInternshipRequest.objects.values("program_type")
-        .annotate(count=Count("id"))
-        .order_by("-count")[:5]
+    req_cat_counts = Counter(
+        CourseInternshipRequest.objects.values_list("program_type", flat=True)
     )
-    jobs_by_cat = list(
-        JobCategory.objects.annotate(count=Count("jobs"))
-        .filter(count__gt=0)
-        .values("name", "count")
-        .order_by("-count")[:6]
+    popular_req_cats = [
+        {"program_type": k, "count": v}
+        for k, v in req_cat_counts.most_common(5)
+    ]
+
+    job_cat_counts = Counter(
+        cid
+        for cid in Job.objects.values_list("category_id", flat=True)
+        if cid is not None
     )
+    top_job_cat_ids = [cid for cid, _ in job_cat_counts.most_common(6)]
+    job_cats_map = JobCategory.objects.in_bulk(top_job_cat_ids)
+    jobs_by_cat = [
+        {"name": job_cats_map[cid].name, "count": job_cat_counts[cid]}
+        for cid in top_job_cat_ids
+        if cid in job_cats_map
+    ]
 
     applications_received = (
         (Job.objects.aggregate(total=Sum("application_clicks")).get("total") or 0)
@@ -291,7 +314,7 @@ def admin_overview_api(request):
 
     recent_notifications = [
         {
-            "id": r.id,
+            "id": str(r.pk),
             "tracking_code": r.tracking_code,
             "full_name": r.full_name,
             "title": r.title,
@@ -329,7 +352,7 @@ def admin_overview_api(request):
 
 def _serialize_course(c):
     return {
-        "id": c.id,
+        "id": str(c.pk),
         "title": c.title,
         "slug": c.slug,
         "provider": c.provider,
@@ -393,7 +416,7 @@ def admin_courses_api(request):
 @staff_member_required
 @require_http_methods(["PATCH", "DELETE"])
 def admin_course_detail_api(request, pk):
-    course = get_object_or_404(Course, pk=pk)
+    course = _get_object_or_404_safe(Course, pk)
     if request.method == "DELETE":
         course.delete()
         return JsonResponse({"success": True})
@@ -428,7 +451,7 @@ def admin_course_detail_api(request, pk):
 def _serialize_job(j):
     status_display = "Closed" if j.status == Job.Status.EXPIRED else j.status
     return {
-        "id": j.id,
+        "id": str(j.pk),
         "title": j.title,
         "slug": j.slug,
         "company": j.company.name if j.company else "",
@@ -498,7 +521,7 @@ def admin_jobs_api(request):
 @staff_member_required
 @require_http_methods(["PATCH", "DELETE"])
 def admin_job_detail_api(request, pk):
-    job = get_object_or_404(Job, pk=pk)
+    job = _get_object_or_404_safe(Job, pk)
     if request.method == "DELETE":
         job.delete()
         return JsonResponse({"success": True})
@@ -546,7 +569,7 @@ def _serialize_internship(i):
         display_status = "Open"
 
     return {
-        "id": i.id,
+        "id": str(i.pk),
         "title": i.title,
         "slug": i.slug,
         "company": i.company.name if i.company else "",
@@ -623,7 +646,7 @@ def admin_internships_api(request):
 @staff_member_required
 @require_http_methods(["PATCH", "DELETE"])
 def admin_internship_detail_api(request, pk):
-    item = get_object_or_404(Internship, pk=pk)
+    item = _get_object_or_404_safe(Internship, pk)
     if request.method == "DELETE":
         item.delete()
         return JsonResponse({"success": True})
@@ -670,7 +693,7 @@ def admin_internship_detail_api(request, pk):
 def _serialize_resource(a):
     file_name = a.attachment.name.rsplit("/", 1)[-1] if a.attachment else ""
     return {
-        "id": a.id,
+        "id": str(a.pk),
         "title": a.title,
         "slug": a.slug,
         "resource_type": a.resource_type,
@@ -720,7 +743,7 @@ def admin_resources_api(request):
 @staff_member_required
 @require_http_methods(["POST", "PATCH", "DELETE"])
 def admin_resource_detail_api(request, pk):
-    article = get_object_or_404(CareerArticle, pk=pk)
+    article = _get_object_or_404_safe(CareerArticle, pk)
     if request.method == "DELETE":
         article.delete()
         return JsonResponse({"success": True})
@@ -739,7 +762,7 @@ def admin_resource_detail_api(request, pk):
 
 def _serialize_request(r):
     return {
-        "id": r.id,
+        "id": str(r.pk),
         "tracking_code": r.tracking_code,
         "full_name": r.full_name,
         "email": r.email,
@@ -773,7 +796,7 @@ def admin_requests_api(request):
 @staff_member_required
 @require_POST
 def admin_request_action_api(request, pk):
-    req_obj = get_object_or_404(CourseInternshipRequest, pk=pk)
+    req_obj = _get_object_or_404_safe(CourseInternshipRequest, pk)
     data = _parse_json_body(request)
     action = (data.get("action") or "").strip().lower()
     comment = (data.get("comment") or "").strip()
@@ -826,12 +849,12 @@ def admin_request_action_api(request, pk):
 @require_http_methods(["GET"])
 def admin_subscribers_api(request):
     subscribers = [
-        {"id": s.id, "email": s.email, "created_at": s.created_at.strftime("%b %d, %Y")}
+        {"id": str(s.pk), "email": s.email, "created_at": s.created_at.strftime("%b %d, %Y")}
         for s in NewsletterSubscriber.objects.order_by("-created_at")
     ]
     messages_list = [
         {
-            "id": m.id,
+            "id": str(m.pk),
             "name": m.name,
             "email": m.email,
             "subject": m.subject,
@@ -843,7 +866,7 @@ def admin_subscribers_api(request):
     ]
     accounts = [
         {
-            "id": u.id,
+            "id": str(u.pk),
             "username": u.username,
             "email": u.email,
             "is_superuser": u.is_superuser,
@@ -864,7 +887,7 @@ def admin_subscribers_api(request):
 @staff_member_required
 @require_http_methods(["DELETE"])
 def admin_subscriber_detail_api(request, pk):
-    sub = get_object_or_404(NewsletterSubscriber, pk=pk)
+    sub = _get_object_or_404_safe(NewsletterSubscriber, pk)
     sub.delete()
     return JsonResponse({"success": True})
 
@@ -875,7 +898,7 @@ def admin_settings_admins_api(request):
     if request.method == "GET":
         auth_emails = [
             {
-                "id": a.id,
+                "id": str(a.pk),
                 "email": a.email,
                 "added_by": a.added_by or "System",
                 "created_at": a.created_at.strftime("%b %d, %Y"),
@@ -888,8 +911,8 @@ def admin_settings_admins_api(request):
             if u.email and u.email.lower() not in known:
                 auth_emails.append(
                     {
-                        "id": f"user-{u.id}",
-                        "user_id": u.id,
+                        "id": f"user-{u.pk}",
+                        "user_id": str(u.pk),
                         "email": u.email.lower(),
                         "added_by": "Superuser" if u.is_superuser else "Staff",
                         "created_at": u.date_joined.strftime("%b %d, %Y"),
@@ -923,7 +946,7 @@ def admin_settings_admins_api(request):
         {
             "success": True,
             "item": {
-                "id": obj.id,
+                "id": str(obj.pk),
                 "email": obj.email,
                 "added_by": obj.added_by or "Admin",
                 "created_at": obj.created_at.strftime("%b %d, %Y"),
@@ -937,7 +960,7 @@ def admin_settings_admins_api(request):
 @staff_member_required
 @require_http_methods(["DELETE"])
 def admin_settings_admin_detail_api(request, pk):
-    obj = get_object_or_404(AdminAuthorizedEmail, pk=pk)
+    obj = _get_object_or_404_safe(AdminAuthorizedEmail, pk)
     if request.user.email and obj.email.lower() == request.user.email.lower():
         return JsonResponse(
             {"success": False, "error": "You cannot remove your own active admin email."},
