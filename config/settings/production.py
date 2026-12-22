@@ -9,10 +9,20 @@ from django.core.exceptions import ImproperlyConfigured
 
 from .base import *
 
-IS_VERCEL = bool(
-    os.environ.get("VERCEL")
-    or os.environ.get("VERCEL_URL")
-    or os.environ.get("VERCEL_ENV")
+IS_VERCEL = (
+    any(
+        os.environ.get(k)
+        for k in (
+            "VERCEL",
+            "VERCEL_URL",
+            "VERCEL_ENV",
+            "VERCEL_REGION",
+            "NOW_REGION",
+            "AWS_LAMBDA_FUNCTION_NAME",
+            "LAMBDA_TASK_ROOT",
+        )
+    )
+    or str(BASE_DIR).startswith("/var/task")
 )
 
 DEBUG = False
@@ -125,6 +135,9 @@ else:
             ssl_require=uses_postgres and "localhost" not in database_url and "127.0.0.1" not in database_url,
         )
     }
+    if uses_postgres:
+        # Required for pooled connections (Supabase Transaction pooler / PgBouncer).
+        DATABASES["default"].setdefault("OPTIONS", {})["DISABLE_SERVER_SIDE_CURSORS"] = True
 
 cloudinary_credentials = {
     "CLOUD_NAME": env("CLOUDINARY_CLOUD_NAME", default="").strip(),

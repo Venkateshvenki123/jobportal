@@ -6,18 +6,31 @@ Supports Gunicorn/Render (``application``) and Vercel Serverless Python (``app``
 
 import os
 
-IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_URL"))
-os.environ.setdefault(
-    "DJANGO_SETTINGS_MODULE",
-    "config.settings.production" if IS_VERCEL else "config.settings.local",
+IS_SERVERLESS = (
+    any(
+        os.environ.get(k)
+        for k in (
+            "VERCEL",
+            "VERCEL_URL",
+            "VERCEL_ENV",
+            "VERCEL_REGION",
+            "NOW_REGION",
+            "AWS_LAMBDA_FUNCTION_NAME",
+            "LAMBDA_TASK_ROOT",
+        )
+    )
+    or os.path.isdir("/var/task")
 )
+
+os.environ.setdefault("DJANGO_SETTINGS_MODULE", "config.settings.production")
 
 from django.core.wsgi import get_wsgi_application
 
 application = get_wsgi_application()
 
-# If deployed to Vercel without an external Postgres DATABASE_URL yet, ensure /tmp/db.sqlite3 is migrated.
-if IS_VERCEL and not os.environ.get("DATABASE_URL", "").strip():
+# If deployed on serverless Vercel without an external Postgres DATABASE_URL, ensure /tmp/db.sqlite3 is migrated.
+db_url = os.environ.get("DATABASE_URL", "").strip()
+if IS_SERVERLESS and (not db_url or db_url == "sqlite:///db.sqlite3"):
     try:
         from django.core.management import call_command
         from django.db import connection
